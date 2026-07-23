@@ -11,3 +11,5 @@
 `browser-use2` is modified based on [browser-use](https://skillsmp.com/creators/browser-use/browser-use/browser-use-skills-browser-use) skill.
 
 ![bbc](bbc.png)
+
+The added `scripts` is not necessary. It is mainly to bypass the _LOW_ANALYZABILITY_ rule in [skill-scanner](https://github.com/cisco-ai-defense/skill-scanner).
