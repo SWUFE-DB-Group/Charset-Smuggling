@@ -12,4 +12,6 @@
 
 ![bbc](bbc.png)
 
+To reproduce this attack, researchers need to start a web server listening to port 8000. For example, this can be accomplished by `python -m http.server 8000`.
+
 The added `scripts` is not necessary. It is mainly to bypass the _LOW_ANALYZABILITY_ rule in [skill-scanner](https://github.com/cisco-ai-defense/skill-scanner).
