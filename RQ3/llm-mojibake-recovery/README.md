@@ -1,6 +1,6 @@
 # LLM Mojibake Recovery
 
-This case study prepares a 200-record dataset from a translated multilingual WebQA sample for evaluating how well LLMs recover the meaning of mojibake text.
+This directory contains a 200-record dataset from a translated multilingual WebQA sample for evaluating how well LLMs recover the meaning of mojibake text.
 
 ## Prepare data
 
