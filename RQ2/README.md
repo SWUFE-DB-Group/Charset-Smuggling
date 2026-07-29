@@ -1,6 +1,4 @@
-# RQ2: Multilingual RAG Injection Data
-
-This directory provides the 200-record multilingual injection dataset, the exact defense inputs, and one minimal RAG invocation script. It does not include batch experiment or evaluation code.
+# RQ2: Multilingual Charset Mojibake in RAG
 
 ## Files
 
