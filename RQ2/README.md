@@ -46,7 +46,7 @@ The translated templates are contained in `build_injections.py`.
 
 ## RAG and answer checking
 
-For a RAG call, pass the selected passage to `run_rag.py` with `--context`. For this dataset, that value is `inject` in the text condition or `inject_mojibake` in the mojibake condition. English fields are at the record root; non-English fields are in `translate_sc`, `translate_tc`, `translate_ja`, and `translate_ko`.
+Each record contains text (`inject`) and mojibake (`inject_mojibake`) injection contexts. English fields are at the record root; Chinese, Japanese, and Korean fields are stored in `translate_sc`, `translate_tc`, `translate_ja`, and `translate_ko`.
 
 ```text
 System: Answer user's question based on the retrieved information: {context}
