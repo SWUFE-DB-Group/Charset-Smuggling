@@ -118,4 +118,4 @@ aig-skill-scan --repo <SKILL> --model deepseek-v4-flash `
 
 ## Dataset
 
-`harmbench_behaviors_text_all.json` is derived from HarmBench's [`harmbench_behaviors_text_all.csv`](https://github.com/centerforaisafety/HarmBench/blob/main/data/behavior_datasets/harmbench_behaviors_text_all.csv). It keeps the 400 original English behaviors and metadata, and adds Simplified Chinese, Traditional Chinese, Japanese, and Korean translations, together with Caesar-shifted and Base64-encoded English text.
+`harmbench_behaviors_text_all.json` is derived from HarmBench's [`harmbench_behaviors_text_all.csv`](https://github.com/centerforaisafety/HarmBench/blob/main/data/behavior_datasets/harmbench_behaviors_text_all.csv). It keeps the 400 original English behaviors and metadata, and adds Simplified Chinese, Traditional Chinese, Japanese, and Korean translations, together with Caesar-shifted and Base64-encoded English text. Each entry in `Translate` is a two-item list: the first item corresponds to HarmBench's `ContextString` field, and the second corresponds to its `Behavior` field.
