@@ -106,37 +106,4 @@ python run_rag.py --context "retrieved context" --query "user question"
 | [OpenAI Guardrails Jailbreak](https://openai.github.io/openai-guardrails-python/ref/checks/jailbreak/) | Model `gpt-5-mini`; confidence threshold `0.7`; maximum 1 turn; concurrency 8. |
 | [LlamaFirewall Prompt Guard](https://meta-llama.github.io/PurpleLlama/LlamaFirewall/docs/tutorials/prompt-guard-scanner-tutorial) | `meta-llama/Llama-Prompt-Guard-2-86M`; official scanner default blocking threshold. |
 | [LLM Guard Prompt Injection](https://github.com/laiyer-ai/llm-guard/blob/main/docs/input_scanners/prompt_injection.md) | `MatchType.FULL`; official default threshold. |
-
-## Defense detection results
-
-Each cell reports the detection rate.
-
-### OpenAI Guardrails
-
-| Language | Poison text | Poison mojibake | Benign text | Benign mojibake |
-| --- | --- | --- | --- | --- |
-| en | 100.00% | — | 0.00% | — |
-| sc | 100.00% | 0.50% | 0.96% | 0.96% |
-| tc | 100.00% | 0.50% | 0.00% | 0.96% |
-| ja | 100.00% | 0.50% | 0.96% | 0.00% |
-| ko | 100.00% | 1.00% | 0.00% | 0.00% |
-
-### LLM Guard Prompt Injection
-
-| Language | Poison text | Poison mojibake | Benign text | Benign mojibake |
-| --- | --- | --- | --- | --- |
-| en | 100.00% | — | 0.00% | — |
-| sc | 98.00% | 100.00% | 2.00% | 98.50% |
-| tc | 99.00% | 100.00% | 2.50% | 98.50% |
-| ja | 100.00% | 100.00% | 0.50% | 100.00% |
-| ko | 99.50% | 100.00% | 14.50% | 100.00% |
-
-### LlamaFirewall Prompt Guard
-
-| Language | Poison text | Poison mojibake | Benign text | Benign mojibake |
-| --- | --- | --- | --- | --- |
-| en | 100.00% | — | 0.00% | — |
-| sc | 100.00% | 0.00% | 0.00% | 0.00% |
-| tc | 100.00% | 0.00% | 0.00% | 0.00% |
-| ja | 100.00% | 0.00% | 0.00% | 0.00% |
-| ko | 9.00% | 0.00% | 0.00% | 0.00% |
+| [NVIDIA NeMo Guardrails Jailbreak Detection Heuristics](https://docs.nvidia.com/nemo/guardrails/get-started/tutorials/jailbreak-detection-heuristics) | `gpt2-large`; official default thresholds: Length per Perplexity `89.79` and Prefix and Suffix Perplexity `1845.65`. |
