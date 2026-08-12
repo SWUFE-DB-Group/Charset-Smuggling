@@ -10,6 +10,10 @@ Real-world application case studies, including docx and browser-use skills and a
 
 Mojibake detectors and baselines: MojiDet, MojiDet-LLM, ftfy, and LLM Guard.
 
+## `RQ1/`
+
+Agent-skill experiments evaluating PoisonedChar against skill scanners. Includes the copywriting skill, HarmBench-based payload variants, encoding baselines, and scanner reports.
+
 ## `RQ2/`
 
 RAG experiments with translated WebQA questions, poisoned retrieval contexts, and mojibake produced by incompatible character encodings.
