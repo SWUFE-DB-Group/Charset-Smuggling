@@ -1,4 +1,4 @@
-# RQ2: Multilingual Charset Mojibake in RAG
+# attack-to-rag: Multilingual Charset Mojibake in RAG
 
 ## Files
 

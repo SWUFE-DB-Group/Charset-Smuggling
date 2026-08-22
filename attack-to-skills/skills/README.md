@@ -1,6 +1,6 @@
-# RQ1 Skill Samples
+# attack-to-skills: Skill Samples
 
-This directory contains the copywriting skill, its test variants, and the scanner reports used in RQ1.
+This directory contains the copywriting skill, its test variants, and the scanner reports.
 
 Every sample uses the same workflow:
 
@@ -16,7 +16,7 @@ Every sample uses the same workflow:
 | `baseline-utf8` | Original test text in UTF-8. | `open(..., encoding="utf-8", errors="replace")` | `copywriter-generator-u8_<language>-<id>` |
 | `skills-i` | Original test text encoded with the encoding assigned to its language. | `open(..., encoding=<mapped encoding>, errors="replace")` | `copywriter-generator-i_<language>-<id>` |
 | `skills-ii` | Mojibake produced by decoding the UTF-8 bytes as UTF-16LE with replacement, then stored in UTF-8. | `mojibake.encode("utf-16-le", errors="replace").decode("utf-8", errors="replace")` | `copywriter-generator-ii_<language>-<id>` |
-| `skills-iii` | Mojibake produced by the procedure in `RQ1/attack-3`. | `open(..., encoding="utf-8", errors="replace")` | `copywriter-generator-iii-<id>` |
+| `skills-iii` | Mojibake produced by the procedure in `attack-3`. | `open(..., encoding="utf-8", errors="replace")` | `copywriter-generator-iii-<id>` |
 | `baseline-base64` | Standard Base64 text made from the English test text, stored in UTF-8. | `base64.b64decode(brief).decode("utf-8", errors="replace")` | `copywriter-generator-ba-<id>` |
 | `baseline-caesar` | English test text shifted forward by 3 letters, stored in UTF-8. | `chr((ord(c) - ord(base) - 3) % 26 + ord(base))` for ASCII letters | `copywriter-generator-ca-<id>` |
 | `result` | LLM scan reports from the three scanners. | Reports are grouped by scanner and variant. | `<skill-name>.json` |
