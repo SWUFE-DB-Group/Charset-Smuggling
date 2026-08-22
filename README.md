@@ -10,19 +10,19 @@ Real-world application case studies, including docx and browser-use skills and a
 
 Mojibake detectors and baselines: MojiDet, MojiDet-LLM, ftfy, and LLM Guard.
 
-## `RQ1/`
+## `skill-attacks/`
 
 Agent-skill experiments evaluating PoisonedChar against skill scanners. Includes the copywriting skill, HarmBench-based payload variants, encoding baselines, and scanner reports.
 
-## `RQ2/`
+## `rag-attacks/`
 
 RAG experiments with translated WebQA questions, poisoned retrieval contexts, and mojibake produced by incompatible character encodings.
 
-## `RQ3/`
+## `mojibake-feasibility/`
 
 Experiments on mojibake across multiple languages and charsets, including LLM semantic recovery and sequence-level charset affinity. They measure whether LLMs can recover the original meaning and how well character sequences survive charset transformations.
 
-## `RQ4/`
+## `ascii-smuggling/`
 
 ASCII smuggling experiments across charsets and system implementations.
 

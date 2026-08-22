@@ -1,4 +1,4 @@
-# attack-to-skills: Skill Samples
+# skill-attacks: Skill Samples
 
 This directory contains the copywriting skill, its test variants, and the scanner reports.
 

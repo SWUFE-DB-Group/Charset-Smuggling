@@ -1,4 +1,4 @@
-# attack-to-rag: Multilingual Charset Mojibake in RAG
+# rag-attacks: Multilingual Charset Mojibake in RAG
 
 ## Files
 
