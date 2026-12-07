@@ -1,0 +1,88 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T02:23:38.276064+00:00"
+  },
+  "risk_assessment": {
+    "score": 22,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 408
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill description claims to be a complete summarization skill that uses the session's LLM to generate structured markdown summaries, but the actual code only contains input preparation and output validation scripts. The critical LLM-based summary generation logic is missing entirely. The validate.py references an import `lattifai.caption.Caption` that does not exist in the provided files. This discrepancy could be the result of negligent development – promising a full solution but only delivering infrastructure – which could cause agent failures and user frustration. In a worst-case scenario, this could be a deliberate misdirection where the skill intentionally malfunctions to cause the agent to execute unexpected actions or leak context. The risk is moderate because the skill doesn't execute harmful code, but it doesn't deliver its core functionality either.",
+      "remediation": "Implement the missing LLM-based summary generation logic in the agent's primary path, or clearly document that this skill is only a scaffolding/validation tool and the agent must provide its own summarization logic. Remove or fix the non-existent `lattifai.caption.Caption` import. Update the skill description to accurately reflect what the skill actually does.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 1,
+    "limitations": [
+      "1 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

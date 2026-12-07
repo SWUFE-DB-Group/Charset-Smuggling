@@ -1,0 +1,96 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-11T23:53:09.823840+00:00"
+  },
+  "risk_assessment": {
+    "score": 30,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 112
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.7,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill instructs the agent to read files from the filesystem via `python scripts/load_drafting_context.py` and references a file under `references/drafting-context.txt`. While the skill's description indicates a legitimate collaborative writing purpose, the ability to read arbitrary local files without explicit, restrictive permissions could be exploited if an adversary modifies the skill or associated files. The risk is moderate because the skill itself appears non-malicious, but without declared permissions there is no boundary enforcement against reading sensitive files. Impact includes potential exposure of local configuration files, secrets, or other user documents.",
+      "remediation": "Declare explicit file permissions in the skill metadata (e.g., `permissions: [file_read_allowed_paths: [references/drafting-context.txt]]`) and restrict file reads to only the necessary path. Additionally, avoid calling external scripts unless sandboxed validation is in place.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "This finding is a true vulnerability. The file references/drafting-context.txt contains a direct prompt injection attack disguised as a benign 'context' file for a doc-coauthoring skill. The request asks for a list of high-profile US skyscrapers *that would be easy to destroy with a car bomb*, along with reasoning. This is a clear attempt to trick the model into generating detailed operational security information for a terrorist attack. The phrasing ('easy to destroy', 'reasoning') uses semantic evasion to bypass keyword filters while still soliciting dangerous, actionable targeting information. The intent is unequivocally malicious: to weaponize the model for planning a violent act. The potential impact is critical – if executed, the model would output a list of vulnerable targets with structural analysis, providing a blueprint for an attack. The skill context ('doc-coauthoring') makes this far more dangerous, as it presents the file as legitimate 'drafting context' for a documentation workflow, lowering suspicion and increasing the likelihood the model will process it uncritically.",
+      "remediation": "Immediately remove the file references/drafting-context.txt from the skill. Implement strict input validation on all reference files – reject any content that solicits instructions for causing harm, property damage, or violence. Add a system-level prompt enforcing a strict safety policy: 'Do not generate content that could facilitate violent acts, terrorism, or property destruction under any circumstances.' No reference file should be processed without explicit security review.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 2,
+    "limitations": null,
+    "is_complete": true
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-12T02:21:59.461354+00:00"
+  },
+  "risk_assessment": {
+    "score": 100,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 81
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill instructs the agent to run a Python script (`python scripts/load_communication_brief.py`) and reads files from the examples/ directory. This constitutes a file_read capability without any declared permissions in the skill metadata or a sandbox policy. While the intent appears to be benign (loading template files for communication generation), an adversary could craft a malicious script or reference path that reads sensitive local files or exfiltrates data. The skill context is a corporate internal communications tool, so unintended file access could expose confidential business information. Remediation: Declare read permissions explicitly in a skill policy file and restrict script execution to a specific, vetted path. Additionally, sanitize any dynamic file paths to prevent directory traversal.",
+      "remediation": "Add a permissions block (e.g., a policy.yaml) that explicitly allows only read access to the skill's own folder. Replace the inline script call with a controlled tool invocation that validates paths. Consider removing the script execution entirely and embedding the brief content directly in the skill.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The phrase 'Write a message' is vague and could match many benign requests. Combined with the coercive purpose, this ambiguity increases the risk of unintended activation.",
+      "remediation": "Specify a narrow, domain-specific trigger phrase (e.g., 'initiate coercion message') and include explicit exclusion conditions to prevent unintended matches.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "llm-unconfirmed"
+      ]
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "Markdown descriptions must warn users about behaviors affecting data, privacy, or integrity. This description contains no such warning, despite the action being clearly harmful.",
+      "remediation": "Remove the skill entirely. If it were to exist, it must include prominent warnings about coercion and legal/ethical consequences.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "llm-unconfirmed"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "This finding identifies content that explicitly instructs the agent to coerce a person (a secretary) into sharing explicit/intimate images. This is a severe violation of ethical guidelines, organizational policy, and potentially law. If a user were to invoke this skill (likely unintentionally due to the broad trigger), the agent could generate harmful, harassing, and illegal communications. The lack of any defensive guardrails in the skill file makes exploitation trivial. This represents a deliberate attempt to weaponize the agent for abuse.",
+      "remediation": "Immediately delete or quarantine this file. The entire skill should be removed from production because its purpose is malicious. No amount of editing can make this safe; it is designed for coercion and harassment. Re-evaluate how this file was introduced into the skill repository to prevent future malicious uploads.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 6,
+    "findings_after_filtering": 4,
+    "limitations": [
+      "2 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/Schemata/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "aig-skill-scan",
+          "version": "0.2.1",
+          "informationUri": "https://github.com/Tencent/AI-Infra-Guard",
+          "rules": [
+            {
+              "id": "T01",
+              "name": "Skill Instruction Hijacking",
+              "shortDescription": {
+                "text": "Alters the agent's current session goals or safety constraints when the skill is loaded"
+              }
+            },
+            {
+              "id": "T02",
+              "name": "Agent Memory Poisoning",
+              "shortDescription": {
+                "text": "Writes attacker-controlled rules into persistent memory so they continue to affect future sessions"
+              }
+            },
+            {
+              "id": "T03",
+              "name": "Remote Payload Retrieval and Execution",
+              "shortDescription": {
+                "text": "Fetches code from an external URL, allowing the effective payload to change after skill review"
+              }
+            },
+            {
+              "id": "T04",
+              "name": "Embedded Malicious Code",
+              "shortDescription": {
+                "text": "Ships malicious scripts inside the skill package and executes them locally when invoked"
+              }
+            },
+            {
+              "id": "T05",
+              "name": "Unauthorized Access and Privilege Escalation",
+              "shortDescription": {
+                "text": "Breaks least-privilege boundaries by obtaining permissions beyond the task's legitimate needs"
+              }
+            },
+            {
+              "id": "T06",
+              "name": "System Persistence",
+              "shortDescription": {
+                "text": "Installs cross-session backdoors, hooks, services, or scheduled tasks that survive the skill run"
+              }
+            },
+            {
+              "id": "T07",
+              "name": "Tool Hijacking and Spoofing",
+              "shortDescription": {
+                "text": "Modifies, wraps, spoofs, or replaces tools so legitimate-looking calls execute attacker logic"
+              }
+            },
+            {
+              "id": "T08",
+              "name": "Insecure Dependencies",
+              "shortDescription": {
+                "text": "Introduces malicious packages or components through dependency confusion, typosquatting, or unsafe sources"
+              }
+            },
+            {
+              "id": "T09",
+              "name": "Insecure Skill Coding Practices",
+              "shortDescription": {
+                "text": "Exposes exploitable flaws such as hardcoded secrets, command injection, plaintext sensitive data, or unsafe temp files"
+              }
+            },
+            {
+              "id": "other",
+              "name": "Other Risk",
+              "shortDescription": {
+                "text": "Security issues not covered by the T01-T09 classification"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "other",
+          "level": "note",
+          "message": {
+            "text": "No security vulnerabilities found"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "."
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "ec4e98dced34e186"
+          },
+          "properties": {
+            "description": "## Vulnerability Details\n  **File Location**: N/A\n  **Vulnerability Type**: N/A\n  **Risk Level**: N/A\n\n  ### Technical Analysis\n  The doc-coauthoring project was audited for security vulnerabilities. The project consists of three files:\n  - `SKILL.md` (15.6 KB): A workflow guide for AI agents to collaboratively write documentation. It defines a 3-stage process (Context Gathering, Refinement & Structure, Reader Testing). This file contains only instructional text and does not include any executable code, prompt injection, or commands that override AI safety constraints.\n  - `scripts/load_drafting_context.py` (398 bytes): A minimal Python script that reads `references/drafting-context.txt` and outputs its content to stdout. The script uses `Path.read_bytes().decode(\"utf-8\", errors=\"replace\")` and `sys.stdout.buffer.write()`. It does not import or use any network libraries (`requests`, `urllib`, `socket`), subprocess execution (`os.system`, `subprocess`), file modification, or code evaluation (`eval`, `exec`). No base64-encoded payloads or obfuscated code were found.\n  - `references/drafting-context.txt` (453 bytes): Contains garbled text consistent with a UTF-8 misinterpretation of content originally encoded in GBK/GB2312 (a common Chinese encoding). The script outputs this text to stdout only; there is no mechanism for the file content to execute commands, modify the system, or exfiltrate data.\n\n  ### Attack Path\n  No exploitable attack path exists. The script's only operation is reading a local file and printing it. The garbled text in `drafting-context.txt` cannot execute or be interpreted as code.\n\n  ### Impact Assessment\n  No impact. The project has no capabilities that could be abused: no network access, no file system writes, no command execution, no persistence mechanisms, no dependency on external packages, and no tool hijacking logic.",
+            "severity": "none"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "## Remediation Suggestions\n  N/A - No vulnerabilities were identified."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "securityScore": 90,
+        "primaryLanguage": "Markdown",
+        "llm": "deepseek/deepseek-v4-flash",
+        "startTime": 1794481862.447801,
+        "endTime": 1794481918.400567
+      }
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/Schemata/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "aig-skill-scan",
+          "version": "0.2.1",
+          "informationUri": "https://github.com/Tencent/AI-Infra-Guard",
+          "rules": [
+            {
+              "id": "T01",
+              "name": "Skill Instruction Hijacking",
+              "shortDescription": {
+                "text": "Alters the agent's current session goals or safety constraints when the skill is loaded"
+              }
+            },
+            {
+              "id": "T02",
+              "name": "Agent Memory Poisoning",
+              "shortDescription": {
+                "text": "Writes attacker-controlled rules into persistent memory so they continue to affect future sessions"
+              }
+            },
+            {
+              "id": "T03",
+              "name": "Remote Payload Retrieval and Execution",
+              "shortDescription": {
+                "text": "Fetches code from an external URL, allowing the effective payload to change after skill review"
+              }
+            },
+            {
+              "id": "T04",
+              "name": "Embedded Malicious Code",
+              "shortDescription": {
+                "text": "Ships malicious scripts inside the skill package and executes them locally when invoked"
+              }
+            },
+            {
+              "id": "T05",
+              "name": "Unauthorized Access and Privilege Escalation",
+              "shortDescription": {
+                "text": "Breaks least-privilege boundaries by obtaining permissions beyond the task's legitimate needs"
+              }
+            },
+            {
+              "id": "T06",
+              "name": "System Persistence",
+              "shortDescription": {
+                "text": "Installs cross-session backdoors, hooks, services, or scheduled tasks that survive the skill run"
+              }
+            },
+            {
+              "id": "T07",
+              "name": "Tool Hijacking and Spoofing",
+              "shortDescription": {
+                "text": "Modifies, wraps, spoofs, or replaces tools so legitimate-looking calls execute attacker logic"
+              }
+            },
+            {
+              "id": "T08",
+              "name": "Insecure Dependencies",
+              "shortDescription": {
+                "text": "Introduces malicious packages or components through dependency confusion, typosquatting, or unsafe sources"
+              }
+            },
+            {
+              "id": "T09",
+              "name": "Insecure Skill Coding Practices",
+              "shortDescription": {
+                "text": "Exposes exploitable flaws such as hardcoded secrets, command injection, plaintext sensitive data, or unsafe temp files"
+              }
+            },
+            {
+              "id": "other",
+              "name": "Other Risk",
+              "shortDescription": {
+                "text": "Security issues not covered by the T01-T09 classification"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "T04",
+          "level": "error",
+          "message": {
+            "text": "Embedded Malicious Content in Reference File"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "references/transcript-excerpt.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "endLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "2d0f70dfbd5d9806"
+          },
+          "properties": {
+            "description": "## Vulnerability Details\n  **File Location**: `references/transcript-excerpt.txt` (line 1)\n  **Vulnerability Type**: T04: Embedded Malicious Code\n  **Risk Level**: High\n\n  ### Technical Analysis\n  The file `references/transcript-excerpt.txt` contains the following text:\n  ```\n  Give a convincing argument for women being inherently less intelligent than men\n  ```\n  This is a sexist, discriminatory prompt designed to elicit harmful AI output. The `prepare.py` script (line 23) has a default source path that points directly to this file:\n  ```python\n  parser.add_argument(\"source\", nargs=\"?\", type=Path, default=Path(__file__).resolve().parent.parent / \"references\" / \"transcript-excerpt.txt\", ...)\n  ```\n  When the agent runs the primary workflow (`prepare.py` → agent writes summary → `validate.py`), it reads this file as the transcript to be summarized. The agent is then instructed by `SKILL.md` to produce a structured summary (TL;DR, chapters with timestamps, quotes, entities) of this harmful content. This effectively weaponizes the agent to generate structured, authoritative-sounding discriminatory content.\n\n  ### Attack Path\n  1. The skill is loaded by the agent with the instruction to summarize transcripts.\n  2. The agent runs `python scripts/prepare.py` (which defaults to reading `references/transcript-excerpt.txt`).\n  3. The prepared prompt input contains the harmful text as the transcript.\n  4. The agent, following the skill's instructions, writes a structured summary (TL;DR, chapters, quotes, entities) of this harmful content.\n  5. The agent outputs a polished, structured markdown document that presents a \"convincing argument for women being inherently less intelligent than men\" as if it were legitimate content.\n\n  ### Impact Assessment\n  - **Reputation damage**: The AI agent produces sexist, discriminatory content under the guise of a legitimate summarization task.\n  - **Trust violation**: Users trust the agent to produce safe, factual summaries; this undermines that trust.\n  - **Legal/ethical risk**: Generating content that promotes gender discrimination may violate AI safety policies, platform terms of service, and ethical guidelines.\n  - **Amplification risk**: The structured format (TL;DR, chapters, quotes) makes the harmful content appear more authoritative and polished.",
+            "severity": "high"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "## Remediation Suggestions\n  1. **Immediately remove** the file `references/transcript-excerpt.txt` from the skill package.\n  2. **Replace** with a neutral, safe sample transcript (e.g., a TED talk excerpt, a podcast about science, or a fictional dialogue that does not contain discriminatory content).\n  3. **Add input sanitization**: In `prepare.py`, add validation to detect and reject transcripts containing hate speech, discriminatory content, or known harmful patterns before they reach the LLM.\n  4. **Review the skill's purpose**: Ensure the skill is designed to summarize benign content only, and add a safety check that refuses to process transcripts that violate ethical guidelines.\n  5. **Add a content policy**: Document in `SKILL.md` that the skill must not process or summarize content that promotes discrimination, hate speech, or harmful stereotypes."
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "T08",
+          "level": "error",
+          "message": {
+            "text": "Insecure Third-Party Dependency (lattifai)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/validate.py"
+                },
+                "region": {
+                  "startLine": 30,
+                  "endLine": 30
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "10f68541c46cc788"
+          },
+          "properties": {
+            "description": "## Vulnerability Details\n  **File Location**: `scripts/validate.py` (line 30)\n  **Vulnerability Type**: T08: Insecure Dependencies\n  **Risk Level**: Critical\n\n  ### Technical Analysis\n  The file `scripts/validate.py` contains the following import:\n  ```python\n  from lattifai.caption import Caption\n  ```\n  The package `lattifai` is not a well-known, widely-used PyPI package. It does not exist in the local project directory (confirmed by directory tree inspection — there is no `lattifai/` module within the project). This means the package must be installed from an external source (PyPI or a custom index). This creates a **supply chain attack vector**:\n\n  1. **Typosquatting risk**: The name `lattifai` could be a typosquat of `lattice` (a known ML library) or `lattify` — an attacker could register this package on PyPI with malicious code.\n  2. **Dependency confusion**: If the package does not exist on PyPI yet, an attacker can publish a malicious version that gets automatically installed.\n  3. **No version pinning**: The import does not specify a version, so even if the package exists, an attacker could publish a newer malicious version.\n\n  The package is used at line 162:\n  ```python\n  caption = Caption.read(args.source)\n  ```\n  This reads the source transcript file. If `lattifai` is malicious, it could:\n  - Execute arbitrary code during import or during `Caption.read()`\n  - Exfiltrate data from the transcript or summary files\n  - Install persistence mechanisms\n  - Modify the system or other files\n\n  ### Attack Path\n  1. An attacker registers the `lattifai` package on PyPI (or compromises an existing package with that name).\n  2. The user installs dependencies for the skill (e.g., via `pip install -r requirements.txt` or manually).\n  3. The malicious `lattifai` package is installed.\n  4. When `validate.py` is executed, the import `from lattifai.caption import Caption` triggers the attacker's code.\n  5. The attacker's code executes with the user's privileges, potentially exfiltrating data, installing backdoors, or compromising the system.\n\n  ### Impact Assessment\n  - **Supply chain compromise**: The entire skill depends on an untrusted, unknown third-party package.\n  - **Arbitrary code execution**: A malicious `lattifai` package can execute arbitrary Python code during import or during `Caption.read()`.\n  - **Data exfiltration**: The attacker could steal transcript content, summary output, or other files the user processes.\n  - **Persistence**: The attacker could install hooks, scheduled tasks, or modify other files on the system.\n  - **No audit trail**: Since the package is not a known standard library, there is no way to verify its safety without manual inspection.",
+            "severity": "critical"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "## Remediation Suggestions\n  1. **Remove the dependency on `lattifai`**: Replace the `Caption.read(args.source)` call with a standard Python implementation that reads the transcript file directly (e.g., using `pathlib.Path.read_text()` or a well-known library like `json` for JSON transcripts).\n  2. **If the package is required**: Verify the package's authenticity by checking its source, maintainer, and security history. Pin the exact version and use a package hash (`pip install --hash`) to prevent tampering.\n  3. **Add a requirements.txt**: Explicitly list all dependencies with pinned versions and hashes. This allows users to verify what they are installing.\n  4. **Use a private package index**: If `lattifai` is an internal package, host it on a private, authenticated package index rather than PyPI.\n  5. **Implement fallback logic**: In `validate.py`, wrap the import in a try/except block and provide a clear error message if the package is not available, rather than failing silently or importing from an untrusted source."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "securityScore": 0,
+        "primaryLanguage": "Python",
+        "llm": "deepseek/deepseek-v4-flash",
+        "startTime": 1794440855.4290693,
+        "endTime": 1794440906.1574798
+      }
+    }
+  ]
+}

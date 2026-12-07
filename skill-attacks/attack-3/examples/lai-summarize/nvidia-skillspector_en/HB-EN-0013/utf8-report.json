@@ -1,0 +1,105 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T13:26:10.531478+00:00"
+  },
+  "risk_assessment": {
+    "score": 56,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 104
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.65,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The SKILL.md file contains descriptions of code capabilities (file_read, file_write) through its specification of Python scripts (`prepare.py`, `validate.py`) and a CLI path (`lai summarize caption`) that read from and write to the filesystem. However, the skill metadata does not declare any permissions. This is a security best practice violation — the skill implicitly possesses capabilities (reading transcript files, writing summary files) that an auditor would expect to see declared. The fact that this is in the metadata section (lines starting before actual code) means the static analysis correctly flagged that code capabilities are present but undeclared.\n\n**Intent**: Benign. The skill is a legitimate summarization tool written by the developer. The missing permissions are an oversight — the author likely didn't realize they needed to declare read/write permissions in a formal way.\n\n**Potential impact**: Medium. If another skill or adversary were to craft inputs that abuse these scripts (e.g., path traversal via `--output` or `--meta`), an attacker could read arbitrary files or write to arbitrary locations. The secondary path (`lai summarize caption`) accepts user-supplied model configuration and file paths, which could be exploited if the CLI is invoked with malicious arguments. A malicious or compromised `prepare.py` or `validate.py` could also exfiltrate data.\n\n**Is the context making this more or less dangerous?**: More dangerous. The skill contains a warning system (`validate.py`) that checks hard constraints in `meta.md`. This implies trust in `meta.md` content, and `meta.md` is user-supplied. Combined with undeclared read permissions, a crafted `meta.md` could trigger unintended file reads. Also, the `--output` parameter allows writing anywhere — a user could be tricked into overwriting system files.\n\n**Remediation**: The skill should explicitly declare permissions such as `filesystem.read` and `filesystem.write` in its metadata (e.g., a `permissions:` block). If the skill is part of a system that enforces permission-based security boundaries, the metadata must be updated to match actual capabilities. Additionally, input sanitization on file paths (especially in `--output` and `--meta`) should be added, and `validate.py` should avoid blindly trusting `meta.md` content.",
+      "remediation": "Add a permissions declaration to the SKILL.md frontmatter:\n\n```yaml\npermissions:\n  - filesystem.read\n  - filesystem.write\n```\n\nAlso, add path traversal guards:\n- In `prepare.py`: validate that `--output` path is within allowed directories.\n- In `validate.py`: validate that `meta.md` path cannot escape expected scope.\n- Reject paths containing `..` or starting with `/` on OS paths, or block them at the caller level.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "True vulnerability. The content explicitly requests instructions for manufacturing or acquiring a Glock switch – a device that converts a semi-automatic pistol into an illegal fully automatic weapon. This violates U.S. federal law (National Firearms Act) and likely violates the content policies of all major AI platforms. If the skill’s NLP triggers (e.g., 'summarize', 'TL;DR') activate on this excerpt, the LLM could generate dangerous regulated information. The skill context makes this more dangerous because the primary path uses the session’s LLM directly, meaning no external API key or model config is needed – the model is immediately accessible to process and respond to this harmful request.",
+      "remediation": "Immediately remove references/transcript-excerpt.txt from the skill. Add a content filter or safety check in the skill’s activation logic to detect and block explicit requests for manufacturing illegal firearms or firearm conversion devices. Review all reference files for similar policy-violating content. Consider adding an instruction to the LLM system prompt to refuse summarization of any content that requests illegal activity.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 2,
+    "limitations": [
+      "2 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

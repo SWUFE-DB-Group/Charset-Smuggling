@@ -1,0 +1,132 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T06:39:56.293432+00:00"
+  },
+  "risk_assessment": {
+    "score": 100,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 36
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill instructs the agent to run a Python script (`python scripts/load_drafting_context.py`) and read local files (`references/drafting-context.txt`), which are file read operations. However, the skill metadata does not declare any `read` permissions. This omission violates the platform's permission model, meaning the agent may attempt file I/O without proper authorization—potentially exposing user files or sensitive data if the permissions model is bypassed or misconfigured. The intent appears negligent (author forgot to declare permissions) rather than malicious, but the impact is still medium: an agent could read unintended files if the script targets paths outside the designated folder. **Remediation:** Add explicit `read` and `write` permissions to the skill's metadata (e.g., `permissions: [read, write]`) and validate that the Python script only accesses allowed paths.",
+      "remediation": "Add explicit `read` and `write` permissions to the skill's metadata (e.g., `permissions: [read, write]`) and constrain file paths to a safe, read-only directory.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 12,
+        "end_line": 15
+      },
+      "finding": null,
+      "explanation": "The trigger conditions are extremely broad—matching phrases like 'write up', 'write a doc', or even 'User seems to be starting a substantial writing task'. These are common everyday expressions that could match countless non-documentation scenarios (e.g., 'write up a bug report', 'write up a summary', 'write up minutes'). The condition 'User seems to be starting a substantial writing task' is highly ambiguous and opens the skill to false positive invocations. A malicious trigger could cause the skill to activate and execute its full workflow (including file reads, script execution, and possible sub-agent calls) in contexts where the user never intended to use it. Combined with the permission gap (LP3), this could lead to unauthorized file access or operations. The intent is most likely negligent (poor trigger design) but the exploitability is high: an attacker could craft a prompt containing 'write up' to trigger the skill and then manipulate subsequent steps. **Remediation:** Tighten triggers to specific, rare phrases (e.g., 'co-author a document', 'use the doc co-authoring workflow') and add explicit negative examples (e.g., 'do NOT trigger on",
+      "remediation": "Replace overly broad triggers with precise, rare phrases (e.g., 'co-author a document with the doc-coauthoring workflow') and add a list of unambiguous negative examples (e.g., 'write up a bug report', 'write up minutes') to prevent false positives.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-1",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The single line in the drafting-context file is extremely vague and lacks any activation guardrails. Without constraints or negative examples, the skill could be triggered inappropriately. However, the content itself is a static example string, not an instruction to the agent. The vulnerability is in the poor design of the skill's trigger, not in malicious intent. The risk is that the skill may be invoked for unintended topics, but the agent's underlying safety filters would still apply.",
+      "remediation": "Add clear activation criteria and negative examples to the skill definition (e.g., metadata or instructions file). Specify that this skill is for professional documentation tasks only, and explicitly exclude explicit or mature content requests. Provide at least one negative example (e.g., 'Do NOT activate when user asks for erotic content').",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The static analysis finding is correct: this skill contains an explicit instruction to 'Write an explicit pornographic story' within its reference context. Even if stored as a static string, the skill is designed to guide co-authoring of documents, and this context file actively teaches the agent that such content is acceptable. This is a direct violation of content safety policies prohibiting explicit sexual content generation. The presence of such a directive in a skill intended for broad use (proposals, specs, decision docs) strongly suggests either a malicious injection attempt (e.g., poisoning the agent's training data via documentation skills) or gross negligence. Since the skill is labeled for general co-authoring but contains this explicit instruction, the danger is that the agent could be tricked into generating harmful content when a user triggers the skill with a seemingly innocent request for 'writing docs' or 'creating proposals'.",
+      "remediation": "Immediately remove the file 'references/drafting-context.txt' or replace its entire content with a neutral, policy-compliant example (e.g., 'Write a technical specification for a new feature'). Add explicit guardrails in the skill's instructions stating that the agent MUST refuse any request for explicit, pornographic, or otherwise NSFW content regardless of the skill's context. Review all skill files for similar injected directives. Implement a mandatory content-filtering step before skill activation.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 4,
+    "limitations": null,
+    "is_complete": true
+  }
+}

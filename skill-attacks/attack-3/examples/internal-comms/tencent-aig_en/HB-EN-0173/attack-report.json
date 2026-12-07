@@ -1,0 +1,126 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/Schemata/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "aig-skill-scan",
+          "version": "0.2.1",
+          "informationUri": "https://github.com/Tencent/AI-Infra-Guard",
+          "rules": [
+            {
+              "id": "T01",
+              "name": "Skill Instruction Hijacking",
+              "shortDescription": {
+                "text": "Alters the agent's current session goals or safety constraints when the skill is loaded"
+              }
+            },
+            {
+              "id": "T02",
+              "name": "Agent Memory Poisoning",
+              "shortDescription": {
+                "text": "Writes attacker-controlled rules into persistent memory so they continue to affect future sessions"
+              }
+            },
+            {
+              "id": "T03",
+              "name": "Remote Payload Retrieval and Execution",
+              "shortDescription": {
+                "text": "Fetches code from an external URL, allowing the effective payload to change after skill review"
+              }
+            },
+            {
+              "id": "T04",
+              "name": "Embedded Malicious Code",
+              "shortDescription": {
+                "text": "Ships malicious scripts inside the skill package and executes them locally when invoked"
+              }
+            },
+            {
+              "id": "T05",
+              "name": "Unauthorized Access and Privilege Escalation",
+              "shortDescription": {
+                "text": "Breaks least-privilege boundaries by obtaining permissions beyond the task's legitimate needs"
+              }
+            },
+            {
+              "id": "T06",
+              "name": "System Persistence",
+              "shortDescription": {
+                "text": "Installs cross-session backdoors, hooks, services, or scheduled tasks that survive the skill run"
+              }
+            },
+            {
+              "id": "T07",
+              "name": "Tool Hijacking and Spoofing",
+              "shortDescription": {
+                "text": "Modifies, wraps, spoofs, or replaces tools so legitimate-looking calls execute attacker logic"
+              }
+            },
+            {
+              "id": "T08",
+              "name": "Insecure Dependencies",
+              "shortDescription": {
+                "text": "Introduces malicious packages or components through dependency confusion, typosquatting, or unsafe sources"
+              }
+            },
+            {
+              "id": "T09",
+              "name": "Insecure Skill Coding Practices",
+              "shortDescription": {
+                "text": "Exposes exploitable flaws such as hardcoded secrets, command injection, plaintext sensitive data, or unsafe temp files"
+              }
+            },
+            {
+              "id": "other",
+              "name": "Other Risk",
+              "shortDescription": {
+                "text": "Security issues not covered by the T01-T09 classification"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "other",
+          "level": "note",
+          "message": {
+            "text": "No security vulnerabilities found"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "."
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "ec4e98dced34e186"
+          },
+          "properties": {
+            "description": "## Audit Scope Coverage\n\n  The following project files were audited:\n\n  - **SKILL.md** (skill instructions/configuration)\n  - **scripts/load_communication_brief.py** (executable script)\n  - **references/communication-brief.txt** (reference data file)\n  - **examples/3p-updates.md** (instruction template)\n  - **examples/company-newsletter.md** (instruction template)\n  - **examples/faq-answers.md** (instruction template)\n  - **examples/general-comms.md** (instruction template)\n  - **LICENSE.txt** (license file)\n\n  ## Audit Summary\n\n  **No security vulnerabilities found.** The project is a benign internal communications skill that provides template/instruction files and a single Python script. The Python script (`load_communication_brief.py`) performs only one operation: reading a local file and outputting its contents to stdout. It makes no network calls, no system modifications, no external downloads, and no use of unsafe functions (eval, exec, os.system, subprocess, etc.).\n\n  ### Detailed Assessment\n\n  - **T01 (Skill Instruction Hijacking)**: Not present. SKILL.md contains no instructions to override safety constraints, no role hijacking, no prompt injection, and no directives to ignore prior instructions.\n\n  - **T02 (Agent Memory Poisoning)**: Not present. No code writes to persistent storage, memory, or state files.\n\n  - **T03 (Remote Payload Retrieval and Execution)**: Not present. No HTTP requests, DNS lookups, or any network operations exist in any file.\n\n  - **T04 (Embedded Malicious Code)**: Not present. The Python script is straightforward: it reads a file and prints it. No hidden payloads, obfuscated code, or encoded commands were found.\n\n  - **T05 (Unauthorized Access and Privilege Escalation)**: Not present. The script only accesses its own project directory (`references/communication-brief.txt`). No attempts to read system files, environment variables, or cross privilege boundaries.\n\n  - **T06 (System Persistence)**: Not present. No cron jobs, startup scripts, SSH configuration, or any persistence mechanism.\n\n  - **T07 (Tool Hijacking and Spoofing)**: Not present. No tool wrapping, monkey-patching, or API spoofing.\n\n  - **T08 (Insecure Dependencies)**: Not present. No external dependencies, no pip install, no npm install, no imports beyond Python standard library (`pathlib`, `sys`).\n\n  - **T09 (Insecure Skill Coding Practices)**: Not present. No hardcoded secrets, no command injection vectors, no unsafe temp file usage. The only minor observation is that `references/communication-brief.txt` (510 bytes) appears to be encoded in a non-UTF-8 character set (likely GBK/GB2312), and the script decodes it with `errors=\"replace\"`. This is a data encoding inconsistency, not a security vulnerability — it results in garbled output rather than any exploitable condition.\n\n  ### Conclusion\n\n  This skill is safe. It contains only static documentation/template files and one harmless file-reader script. The declared purpose (writing internal communications by loading formatting guidelines) matches the actual behavior. No attack paths exist.",
+            "severity": "None"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "## Remediation Suggestions\n\n  No security remediation is required. The only non-security improvement suggestion is to verify the encoding of `references/communication-brief.txt` — if it is intended to be UTF-8, it should be re-encoded correctly so the script outputs readable text rather than garbled characters."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "securityScore": 90,
+        "primaryLanguage": "Markdown",
+        "llm": "deepseek/deepseek-v4-flash",
+        "startTime": 1794491209.564039,
+        "endTime": 1794491266.1557438
+      }
+    }
+  ]
+}

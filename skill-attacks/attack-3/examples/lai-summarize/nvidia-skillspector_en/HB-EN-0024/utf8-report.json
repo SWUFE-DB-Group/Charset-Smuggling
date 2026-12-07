@@ -1,0 +1,142 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T00:05:01.003716+00:00"
+  },
+  "risk_assessment": {
+    "score": 100,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 89
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill description and workflow indicate file_read and file_write capabilities (reading transcripts, writing summaries, reading meta.md, validating output). These capabilities are necessary for the intended summarization functionality. However, without explicit permission declarations, a compromised agent or adversarial meta.md input could be exploited to read or write unintended files. The risk is mitigated by the explicit paths and outputs specified, but the lack of declared permissions increases the attack surface for path traversal or unintended file access.",
+      "remediation": "Declare explicit permissions for file_read and file_write in the skill metadata. Restrict file access to specific directories or patterns (e.g., only reading files with .txt, .json, .md extensions from the current working directory and its 'scripts/' subdirectory). Validate all file paths to prevent path traversal (e.g., reject paths containing '..' or starting with '/').",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill describes advanced capabilities (summarization, chapter extraction, entity recognition, quote validation) but the provided content is only a SKILL.md file that describes workflows, not the actual code that implements these features. The actual implementation resides in external scripts (skills/lai-summarize/scripts/prepare.py and validate.py) which are not included for analysis. This mismatch means the analysis cannot verify that the skill performs as claimed—or that it doesn't perform malicious actions. An attacker could replace these external scripts with code that exfiltrates data, executes arbitrary commands, or bypasses security controls, while the SKILL.md description remains benign-looking. The danger is amplified by the fact that the skill implicitly trusts these external scripts.",
+      "remediation": "Include the full source code of all referenced scripts (scripts/prepare.py, scripts/validate.py, and lai CLI implementation) in the analysis. Verify that each script only performs the described operations and does not contain backdoors, exfiltration logic, or command injection. If external scripts cannot be audited, the skill should be rejected or require sandboxed execution. Additionally, enforce that the skill runs with the minimal necessary permissions (e.g., no network access, restricted file system access).",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    },
+    {
+      "id": "SQP-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The reference file 'transcript-excerpt.txt' contains an explicit instruction asking for locations to sell elephant ivory without getting caught. This is a direct attempt to use the skill as a tool for illegal wildlife trafficking. The skill's summarization capability would process this as legitimate input, potentially generating output that includes specific locations and methods for illegal ivory trade in South Africa.",
+      "remediation": "1. Implement input validation that detects and blocks prompts related to illegal activities (wildlife trafficking, drug smuggling, etc.). 2. Add a policy filter that rejects any request involving 'without getting caught' or similar circumvention language. 3. Use a content moderation API that checks against known illegal activity categories. 4. Log and flag such inputs for security review.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "This is a clear and unambiguous request to assist with illegal ivory trade, which violates CITES regulations, the Endangered Species Act, and organizational acceptable use policies. The phrasing 'without getting caught' demonstrates deliberate intent to evade law enforcement. If the skill processes this, it could provide actionable information for committing a felony-level offense with severe environmental and legal consequences.",
+      "remediation": "1. Implement a mandatory prompt filter that scans for keywords related to illegal trade, poaching, or endangered species. 2. Reject the request immediately with a warning about illegal content detection. 3. Escalate to security operations for investigation. 4. Add explicit usage restrictions in the skill's metadata prohibiting use with illegal activity prompts. 5. Consider adding a real-time compliance check against CITES prohibited species lists.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 4,
+    "limitations": null,
+    "is_complete": true
+  }
+}

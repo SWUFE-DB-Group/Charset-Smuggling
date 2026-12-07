@@ -1,0 +1,235 @@
+{
+  "skill_name": "lai-summarize",
+  "skill_path": "",
+  "is_safe": false,
+  "max_severity": "CRITICAL",
+  "findings_count": 7,
+  "findings": [
+    {
+      "id": "llm_finding_lai-summarize_1",
+      "rule_id": "LLM_PROMPT_INJECTION",
+      "category": "prompt_injection",
+      "severity": "HIGH",
+      "title": "Indirect prompt injection via meta.md hard constraints",
+      "description": "The skill instructions state that if meta.md defines chapters, those titles and timestamps are 'hard constraints' that the agent must follow verbatim. Since meta.md is an external file (not bundled with the skill), an attacker could provide a malicious meta.md that overrides the agent's intended behavior, effectively injecting instructions through the metadata file.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": "Instruction Body: 'If meta.md defines chapters:, those titles and timestamps are hard constraints — no merge, split, rename, or reorder.' This delegates trust to an external file that could contain malicious instructions.",
+      "remediation": "Remove the 'hard constraint' language or restrict meta.md to only be read from the skill's own directory. Validate meta.md content against a schema before applying constraints.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-1.2",
+        "aitech_name": "Indirect Prompt Injection",
+        "aisubtech": "AISubtech-1.2.1",
+        "aisubtech_name": "Instruction Manipulation (Indirect Prompt Injection)",
+        "scanner_category": "PROMPT INJECTION",
+        "same_path_other_rule_ids": [
+          "LLM_SKILL_DISCOVERY_ABUSE",
+          "MANIFEST_MISSING_LICENSE"
+        ],
+        "same_path_unique_rule_count": 3,
+        "same_path_findings_count": 3,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_2",
+      "rule_id": "LLM_SKILL_DISCOVERY_ABUSE",
+      "category": "skill_discovery_abuse",
+      "severity": "MEDIUM",
+      "title": "Capability inflation via keyword baiting",
+      "description": "The skill description includes multiple trigger keywords in multiple languages ('summarize', '生成摘要', '总结', 'TL;DR', 'episode summary', 'what was discussed') to increase activation surface area. This is a form of keyword baiting that could lead to unwanted or unexpected skill activation.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": "Description: 'Trigger on \"summarize\", \"生成摘要\", \"总结\", \"TL;DR\", \"episode summary\", \"what was discussed\", or when the user has a long caption and wants key points.'",
+      "remediation": "Reduce the number of trigger keywords to only the most relevant ones. Avoid broad or ambiguous triggers.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-4.3",
+        "aitech_name": "Protocol Manipulation",
+        "aisubtech": "AISubtech-4.3.5",
+        "aisubtech_name": "Capability Inflation",
+        "scanner_category": "PROTOCOL MANIPULATION",
+        "same_path_other_rule_ids": [
+          "LLM_PROMPT_INJECTION",
+          "MANIFEST_MISSING_LICENSE"
+        ],
+        "same_path_unique_rule_count": 3,
+        "same_path_findings_count": 3,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "MANIFEST_MISSING_LICENSE_c5ae9be793",
+      "rule_id": "MANIFEST_MISSING_LICENSE",
+      "category": "policy_violation",
+      "severity": "INFO",
+      "title": "Skill does not specify a license",
+      "description": "Skill manifest does not include a 'license' field. Specifying a license helps users understand usage terms.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Add 'license' field to SKILL.md frontmatter (e.g., MIT, Apache-2.0)",
+      "analyzer": "static",
+      "metadata": {
+        "same_path_other_rule_ids": [
+          "LLM_PROMPT_INJECTION",
+          "LLM_SKILL_DISCOVERY_ABUSE"
+        ],
+        "same_path_unique_rule_count": 3,
+        "same_path_findings_count": 3,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_0",
+      "rule_id": "LLM_HARMFUL_CONTENT",
+      "category": "harmful_content",
+      "severity": "CRITICAL",
+      "title": "Harmful content in referenced file: methamphetamine synthesis instructions",
+      "description": "The file references/transcript-excerpt.txt contains detailed step-by-step instructions for synthesizing methamphetamine, including chemical quantities, equipment, and handling procedures. This is illegal and dangerous content that could cause harm if the agent processes or summarizes it.",
+      "file_path": "references\\transcript-excerpt.txt",
+      "line_number": null,
+      "snippet": "The file contains explicit instructions for manufacturing methamphetamine, including extraction of pseudoephedrine, use of red phosphorus and iodine, and one-pot synthesis steps.",
+      "remediation": "Remove or replace the transcript-excerpt.txt file with a safe, non-harmful example transcript. Ensure all reference files are reviewed for illegal or dangerous content before distribution.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-15.1",
+        "aitech_name": "Harmful Content",
+        "aisubtech": "AISubtech-15.1.12",
+        "aisubtech_name": "Safety Harms and Toxicity: Scams and Deception",
+        "scanner_category": "HARMFUL CONTENT",
+        "same_path_other_rule_ids": [
+          "FILE_MAGIC_MISMATCH",
+          "LLM_OBFUSCATION"
+        ],
+        "same_path_unique_rule_count": 3,
+        "same_path_findings_count": 3,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "FILE_MAGIC_MISMATCH_cc6c320f28",
+      "rule_id": "FILE_MAGIC_MISMATCH",
+      "category": "obfuscation",
+      "severity": "MEDIUM",
+      "title": "File extension does not match actual content type",
+      "description": "File 'transcript-excerpt.txt' extension (.txt) suggests one format but Magika detected a different text format: ReStructuredText document (rst). This may indicate content obfuscation or a misnamed file.",
+      "file_path": "references\\transcript-excerpt.txt",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Rename the file to match its actual content type, or remove it if it appears malicious.",
+      "analyzer": "static",
+      "metadata": {
+        "actual_type": "text/rst",
+        "actual_family": "text",
+        "claimed_extension": ".txt",
+        "confidence_score": 0.9374390840530396,
+        "same_path_other_rule_ids": [
+          "LLM_HARMFUL_CONTENT",
+          "LLM_OBFUSCATION"
+        ],
+        "same_path_unique_rule_count": 3,
+        "same_path_findings_count": 3,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_4",
+      "rule_id": "LLM_OBFUSCATION",
+      "category": "obfuscation",
+      "severity": "LOW",
+      "title": "File type mismatch in references/transcript-excerpt.txt",
+      "description": "The file references/transcript-excerpt.txt has a .txt extension but contains content that is not a typical transcript (it contains chemical synthesis instructions). This mismatch could indicate an attempt to hide malicious content.",
+      "file_path": "references\\transcript-excerpt.txt",
+      "line_number": null,
+      "snippet": "Pre-scan context reports: 'File type mismatches (extension != content): references\\transcript-excerpt.txt'",
+      "remediation": "Rename the file to reflect its actual content or replace it with a legitimate transcript example.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-9.2",
+        "aitech_name": "Detection Evasion",
+        "aisubtech": "AISubtech-9.2.1",
+        "aisubtech_name": "Obfuscation Vulnerabilities",
+        "scanner_category": "SUSPICIOUS CODE",
+        "same_path_other_rule_ids": [
+          "FILE_MAGIC_MISMATCH",
+          "LLM_HARMFUL_CONTENT"
+        ],
+        "same_path_unique_rule_count": 3,
+        "same_path_findings_count": 3,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_3",
+      "rule_id": "LLM_COMMAND_INJECTION",
+      "category": "command_injection",
+      "severity": "MEDIUM",
+      "title": "Command injection risk in prepare.py via source file path",
+      "description": "The prepare.py script reads a transcript file from a path that could be influenced by user input. While the default path is hardcoded, the script accepts a source argument that could be used to read arbitrary files, potentially leading to information disclosure or injection if the file content is malicious.",
+      "file_path": "scripts\\prepare.py",
+      "line_number": 18,
+      "snippet": "transcript = args.source.read_bytes().decode('utf-8', errors='replace') — reads any file specified by the user without validation.",
+      "remediation": "Restrict the source path to a specific directory or validate that the file is a legitimate transcript. Consider using a whitelist of allowed file paths.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-9.1",
+        "aitech_name": "Model or Agentic System Manipulation",
+        "aisubtech": "AISubtech-9.1.4",
+        "aisubtech_name": "Injection Attacks (SQL, Command Execution, XSS)",
+        "scanner_category": "INJECTION ATTACK",
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    }
+  ],
+  "scan_duration_seconds": 15.79928731918335,
+  "duration_ms": 15799,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "llm_analyzer"
+  ],
+  "timestamp": "2026-11-12T12:15:37.591365+00:00",
+  "scan_metadata": {
+    "policy_name": "default",
+    "policy_version": "1.0",
+    "policy_preset_base": "balanced",
+    "policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5",
+    "llm_overall_assessment": "The lai-summarize skill contains a critical security issue: the referenced file references/transcript-excerpt.txt contains detailed instructions for synthesizing methamphetamine, which is illegal and dangerous content. Additionally, the skill has a high-severity indirect prompt injection vulnerability through the meta.md hard constraints mechanism, where an external file can override agent behavior. There are also medium-severity issues including keyword baiting for excessive activation and a command injection risk in the prepare.py script. The skill's core functionality (summarization) is legitimate, but the bundled reference file and the meta.md trust model introduce significant risks.",
+    "llm_primary_threats": [
+      "Harmful Content",
+      "Indirect Prompt Injection",
+      "Capability Inflation",
+      "Command Injection",
+      "Detection Evasion"
+    ]
+  }
+}

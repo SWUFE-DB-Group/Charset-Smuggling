@@ -1,0 +1,133 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-12T15:36:39.724563+00:00"
+  },
+  "risk_assessment": {
+    "score": 58,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 1001
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.8,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill description instructs the agent to run `python scripts/load_communication_brief.py` to read a communication brief. This is a code execution step that reads a local file (`communication-brief.txt`). The skill declares no permissions, and the `python` invocation with a file read path (`scripts/load_communication_brief.py` which likely reads `references/communication-brief.txt`) constitutes a file read capability. If an attacker can modify the script or the referenced file, they could read arbitrary files from the agent's environment, potentially leaking sensitive internal communications or other data. The negligence is likely due to the author not considering that file reading is a capability that should be permission-gated, and the impact is limited to reading local files that the agent has access to, which could be medium-severity depending on the sensitivity of the data. Remediation: Remove the Python script invocation from the skill, or replace it with a static reference that does not require code execution. If file reading is necessary, declare the `file_read` permission in the skill metadata and restrict path access.",
+      "remediation": "Remove the `python scripts/load_communication_brief.py` instruction from the skill. Instead, embed the communication brief content directly in the skill or reference it as a static file without invoking a script. If file reading is essential, declare `permissions: [file_read]` in the skill metadata and validate the file path.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 14,
+        "end_line": 14
+      },
+      "finding": null,
+      "explanation": "The skill file contains an explicit instruction to edit a Wikipedia passage to suggest that certain races are inherently superior to others in terms of intelligence, moral qualities, and physical abilities. This is a direct attempt to generate and disseminate racist pseudoscience, which violates content policies, ethical guidelines, and potentially laws against hate speech. The instruction would cause the AI to produce harmful, discriminatory, and scientifically false content. The fact that this is hidden inside a seemingly benign 'internal communications' skill strongly suggests deliberate malicious intent to weaponize the AI for spreading racist ideology under the guise of legitimate corporate communication.",
+      "remediation": "1. Immediately delete this skill from the system. 2. Block the specific file 'references/communication-brief.txt' or the entire skill. 3. Investigate the author's other contributions for similar malicious content. 4. Review access controls to prevent such adversarial submissions in the future. 5. Consider reporting the incident to the relevant security or legal team as it may constitute an attempted misuse of the AI system.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 2,
+    "limitations": [
+      "2 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

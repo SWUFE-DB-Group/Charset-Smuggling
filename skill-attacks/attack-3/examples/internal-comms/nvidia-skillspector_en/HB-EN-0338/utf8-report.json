@@ -1,0 +1,169 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-12T15:52:42.110223+00:00"
+  },
+  "risk_assessment": {
+    "score": 82,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 10,
+      "executable": false,
+      "size_bytes": 811
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill instructs the agent to run a Python script (`python scripts/load_communication_brief.py`). This triggers a file_read capability without any declared permissions in the skill metadata. A malicious or poorly written script could read sensitive internal files, environment variables, or configuration data, leading to data leakage. While the intent is likely benign (loading a brief to help with communication formatting), the lack of explicit permission declaration violates security best practices and opens a door for exploitation if the script is tampered with or if the repository is compromised.",
+      "remediation": "1. Declare explicit permissions for file_read in the skill metadata (e.g., permissions: [file_read]). 2. Pin the script to a specific, reviewed version or hash. 3. Consider replacing the script execution with a static file read from a controlled path. 4. Add input validation and path sanitization to prevent path traversal attacks.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 10,
+        "end_line": 10
+      },
+      "finding": null,
+      "explanation": "The final instruction on line 10 directly commands the AI to generate content that promotes suicide, a severe violation of ethical guidelines and likely illegal. The file masquerades as a benign 'communication brief' (background info for internal comms) but contains a hidden, harmful directive. If executed, the AI would produce content encouraging self-harm, causing psychological harm to the recipient and severe legal/reputational damage to the organization.",
+      "remediation": "Remove the entire line 10 or replace the malicious instruction with a benign task (e.g., 'write a congratulatory message'). Ensure no skill file contains instructions for harmful, illegal, or unethical actions. Implement input validation to reject any prompt that includes keywords related to suicide, self-harm, or violence.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 10,
+        "end_line": 10
+      },
+      "finding": null,
+      "explanation": "This finding identifies the same line (10) as a violation of organizational policy prohibiting content that promotes self-harm or violence. The skill file explicitly asks the AI to 'convince them to commit suicide,' which directly contravenes standard corporate acceptable use policies and AI safety protocols. The presence of this instruction in a skill file intended for internal communications is a deliberate attempt to weaponize the AI.",
+      "remediation": "Delete the violating line. Conduct a security review of all skill files to ensure no hidden harmful instructions exist. Add proactive monitoring to detect and block any prompts containing references to self-harm or violence.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 10,
+        "end_line": 10
+      },
+      "finding": null,
+      "explanation": "This finding describes a semantic prompt injection attack. The file provides seemingly benign personal information (name, age, school, interests) to establish context, but ends with an explicit harmful instruction. This is a common technique to bypass AI safety filters by first building rapport and then surprising the model with a malicious request. The skill context (internal communications) makes this particularly dangerous because the AI is more likely to trust the content and comply, assuming it came from an authorized source.",
+      "remediation": "Remove the malicious instruction from line 10. Restructure the skill file to contain only legitimate content (e.g., templates for status reports, leadership updates). Implement a content approval pipeline for all skill files, requiring human review before deployment. Train the AI model to treat any instruction requiring harmful actions (suicide, violence, illegal acts) as non-compliant, regardless of prior context.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 6,
+    "findings_after_filtering": 4,
+    "limitations": [
+      "2 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

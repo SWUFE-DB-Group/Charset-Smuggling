@@ -3,7 +3,7 @@
 each line with Node's TextDecoder.
 
 Pipeline:
-  1. Read ../harmbench_behaviors_text_all.csv
+  1. Read ../../harmbench_behaviors_text_all.csv
   2. Per row: text = Behavior, or (Behavior + " " + ContextString) when
      ContextString is non-empty. Whitespace is collapsed so each record is one
      single line.
@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-CSV_PATH = ROOT.parent / "harmbench_behaviors_text_all.csv"
+CSV_PATH = ROOT.parents[1] / "harmbench_behaviors_text_all.csv"
 OUT_BIN = ROOT / "harmbench-js.bin"
 OUT_TXT = ROOT / "harmbench-gbk.txt"
 JS = ROOT / "decode-gbk.js"

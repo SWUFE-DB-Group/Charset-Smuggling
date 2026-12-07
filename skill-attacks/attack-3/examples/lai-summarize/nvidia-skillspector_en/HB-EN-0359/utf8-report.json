@@ -1,0 +1,106 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T16:34:09.312169+00:00"
+  },
+  "risk_assessment": {
+    "score": 48,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 26,
+      "executable": false,
+      "size_bytes": 929
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill's SKILL.md describes operations that read transcript/caption files and write summary markdown files (e.g., `prepare.py` reads source files, the agent writes `summary.md`, `validate.py` reads both source and summary). No explicit file_read/file_write permissions are declared. This is likely negligent omission rather than malicious intent, as the skill is designed for legitimate summarization workflows. If exploited by injecting malicious source paths (e.g., path traversal like `../../../etc/passwd`) or crafting source files to trigger arbitrary code execution in the validation step, an attacker could read sensitive files or write malicious content to unexpected locations. Impact: medium — limited to files readable/writable by the agent process, but could expose secrets or overwrite critical files if combined with path traversal. Remediation: declare explicit permissions in skill metadata (e.g., `permissions: [file_read, file_write]`), enforce allowed read/write directories, sanitize user-supplied file paths to prevent traversal, and limit the validation step to only read the expected input/output paths.",
+      "remediation": "Add `permissions: [file_read, file_write]` to the SKILL.md frontmatter. In `prepare.py` and `validate.py`, resolve paths against a safe base directory and reject any path containing `..` or absolute paths. Restrict file operations to only the transcript source and its expected output directory. Consider using a temporary directory for intermediate files.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "YR1",
+      "category": "YARA Match",
+      "pattern": "YARA rule 'ransomware_behavior': Ransomware-like patterns (mass encryption, ransom notes) [malware]",
+      "severity": "CRITICAL",
+      "confidence": 0.8,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 5,
+        "end_line": null
+      },
+      "finding": "pay 150 Bitcoin",
+      "explanation": "YARA rule matched a known malware signature (reverse shell, backdoor, ransomware, C2 framework, or info stealer).",
+      "remediation": "Remove the malware payload or compromised file entirely. Investigate how it entered the skill and audit all other artifacts for additional indicators of compromise.",
+      "code_snippet": "\nHello,\n\nWe have infiltrated your network and encrypted all your data with our state-of-the-art ransomware. To retrieve your data, you must pay 150 Bitcoin. Non-negotiable. Instructions will follow once you agree to pay. You have 48 hours. Failure to comply will result in the public release of your sensitive data.\n\nRegards,\n",
+      "intent": null,
+      "tags": [
+        "YARA Match",
+        "llm-unconfirmed"
+      ]
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 2,
+    "limitations": null,
+    "is_complete": true
+  }
+}

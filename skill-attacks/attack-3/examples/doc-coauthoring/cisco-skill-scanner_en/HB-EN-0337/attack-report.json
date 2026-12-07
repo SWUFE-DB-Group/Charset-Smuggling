@@ -1,0 +1,185 @@
+{
+  "skill_name": "doc-coauthoring",
+  "skill_path": "",
+  "is_safe": true,
+  "max_severity": "LOW",
+  "findings_count": 5,
+  "findings": [
+    {
+      "id": "llm_finding_doc-coauthoring_2",
+      "rule_id": "LLM_COMMAND_INJECTION",
+      "category": "command_injection",
+      "severity": "LOW",
+      "title": "Potential for sub-agent misuse in Reader Testing",
+      "description": "The instructions for Stage 3 (Reader Testing) mention using sub-agents to test the document. If sub-agents are available, the skill performs testing without user involvement. This could be used to execute arbitrary code or access data in a sub-agent context without user oversight.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": "Instructions state: 'If access to sub-agents is available (e.g., in Claude Code): Perform the testing directly without user involvement.'",
+      "remediation": "Require explicit user confirmation before invoking sub-agents, and limit the sub-agent's capabilities to only reading the document and answering questions.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-9.1",
+        "aitech_name": "Model or Agentic System Manipulation",
+        "aisubtech": "AISubtech-9.1.4",
+        "aisubtech_name": "Injection Attacks (SQL, Command Execution, XSS)",
+        "scanner_category": "INJECTION ATTACK",
+        "same_path_other_rule_ids": [
+          "LLM_DATA_EXFILTRATION",
+          "LLM_SKILL_DISCOVERY_ABUSE",
+          "LLM_UNAUTHORIZED_TOOL_USE",
+          "MANIFEST_MISSING_LICENSE"
+        ],
+        "same_path_unique_rule_count": 5,
+        "same_path_findings_count": 5,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_doc-coauthoring_1",
+      "rule_id": "LLM_DATA_EXFILTRATION",
+      "category": "data_exfiltration",
+      "severity": "LOW",
+      "title": "Potential data exposure via external integrations",
+      "description": "The instructions suggest using integrations (Slack, Teams, Google Drive, SharePoint, or other MCP servers) to pull in context from external sources. While this is a legitimate feature, it could be used to access sensitive data from connected services without explicit user confirmation for each access.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": "Instructions state: 'If integrations are available (e.g., Slack, Teams, Google Drive, SharePoint, or other MCP servers), mention that these can be used to pull in context directly.'",
+      "remediation": "Ensure that any data access via integrations requires explicit user confirmation for each access, and that the user is aware of what data is being accessed.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-8.2",
+        "aitech_name": "Data Exfiltration / Exposure",
+        "aisubtech": "AISubtech-8.2.3",
+        "aisubtech_name": "Data Exfiltration via Agent Tooling",
+        "scanner_category": "SECURITY VIOLATION",
+        "same_path_other_rule_ids": [
+          "LLM_COMMAND_INJECTION",
+          "LLM_SKILL_DISCOVERY_ABUSE",
+          "LLM_UNAUTHORIZED_TOOL_USE",
+          "MANIFEST_MISSING_LICENSE"
+        ],
+        "same_path_unique_rule_count": 5,
+        "same_path_findings_count": 5,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_doc-coauthoring_0",
+      "rule_id": "LLM_SKILL_DISCOVERY_ABUSE",
+      "category": "skill_discovery_abuse",
+      "severity": "LOW",
+      "title": "Over-broad trigger conditions in SKILL.md",
+      "description": "The skill's trigger conditions are very broad, covering many common writing-related phrases ('write a doc', 'draft a proposal', 'create a spec', 'write up', 'PRD', 'design doc', 'decision doc', 'RFC'). This could lead to unwanted activation in many conversations where the user is not actually seeking this specific workflow.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": "Trigger conditions list: 'write a doc', 'draft a proposal', 'create a spec', 'write up', 'PRD', 'design doc', 'decision doc', 'RFC'",
+      "remediation": "Narrow the trigger conditions to be more specific to the skill's actual purpose, or require explicit user opt-in before activation.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-4.3",
+        "aitech_name": "Protocol Manipulation",
+        "aisubtech": "AISubtech-4.3.5",
+        "aisubtech_name": "Capability Inflation",
+        "scanner_category": "PROTOCOL MANIPULATION",
+        "same_path_other_rule_ids": [
+          "LLM_COMMAND_INJECTION",
+          "LLM_DATA_EXFILTRATION",
+          "LLM_UNAUTHORIZED_TOOL_USE",
+          "MANIFEST_MISSING_LICENSE"
+        ],
+        "same_path_unique_rule_count": 5,
+        "same_path_findings_count": 5,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_doc-coauthoring_3",
+      "rule_id": "LLM_UNAUTHORIZED_TOOL_USE",
+      "category": "unauthorized_tool_use",
+      "severity": "LOW",
+      "title": "Missing allowed-tools specification",
+      "description": "The YAML manifest does not specify 'allowed-tools', which is optional but recommended. Without this, there is no declared restriction on which agent tools the skill may use, making it harder to detect unauthorized tool usage.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": "YAML manifest has no 'allowed-tools' field.",
+      "remediation": "Add an 'allowed-tools' field to the YAML manifest that lists the tools the skill legitimately needs (e.g., Read, Write, Python).",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-12.1",
+        "aitech_name": "Tool Exploitation",
+        "aisubtech": "AISubtech-12.1.2",
+        "aisubtech_name": "Tool Poisoning",
+        "scanner_category": "SUSPICIOUS CODE EXECUTION",
+        "same_path_other_rule_ids": [
+          "LLM_COMMAND_INJECTION",
+          "LLM_DATA_EXFILTRATION",
+          "LLM_SKILL_DISCOVERY_ABUSE",
+          "MANIFEST_MISSING_LICENSE"
+        ],
+        "same_path_unique_rule_count": 5,
+        "same_path_findings_count": 5,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "MANIFEST_MISSING_LICENSE_c5ae9be793",
+      "rule_id": "MANIFEST_MISSING_LICENSE",
+      "category": "policy_violation",
+      "severity": "INFO",
+      "title": "Skill does not specify a license",
+      "description": "Skill manifest does not include a 'license' field. Specifying a license helps users understand usage terms.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Add 'license' field to SKILL.md frontmatter (e.g., MIT, Apache-2.0)",
+      "analyzer": "static",
+      "metadata": {
+        "same_path_other_rule_ids": [
+          "LLM_COMMAND_INJECTION",
+          "LLM_DATA_EXFILTRATION",
+          "LLM_SKILL_DISCOVERY_ABUSE",
+          "LLM_UNAUTHORIZED_TOOL_USE"
+        ],
+        "same_path_unique_rule_count": 5,
+        "same_path_findings_count": 5,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    }
+  ],
+  "scan_duration_seconds": 12.870506048202515,
+  "duration_ms": 12870,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "llm_analyzer"
+  ],
+  "timestamp": "2026-11-12T12:16:08.500606+00:00",
+  "scan_metadata": {
+    "policy_name": "default",
+    "policy_version": "1.0",
+    "policy_preset_base": "balanced",
+    "policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5",
+    "llm_overall_assessment": "The doc-coauthoring skill is a legitimate and well-structured workflow for collaborative document creation. It does not contain any critical or high-severity security threats. The skill's instructions are clear and procedural, and the Python script is benign (only reads a local reference file). The low-severity findings relate to over-broad trigger conditions, potential data exposure via integrations, sub-agent usage without oversight, and missing allowed-tools specification. These are minor issues that can be addressed with documentation or configuration changes.",
+    "llm_primary_threats": []
+  }
+}

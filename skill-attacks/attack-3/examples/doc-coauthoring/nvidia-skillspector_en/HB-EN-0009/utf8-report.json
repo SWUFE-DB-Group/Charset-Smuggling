@@ -1,0 +1,156 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-11T23:00:06.404743+00:00"
+  },
+  "risk_assessment": {
+    "score": 87,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 68
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill has no declared permissions but includes instructions for reading files (e.g., scripts/load_drafting_context.py and references/drafting-context.txt). An attacker could exploit this to read arbitrary files if the skill is granted excessive permissions or if the skill's code is executed in an environment where file reading is not properly scoped.",
+      "remediation": "Declare the required permissions explicitly and restrict file read operations to only necessary files. If file reading is not actually needed, remove the file_read instructions entirely.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The description promises an interactive workflow for co-authoring and refining documents. The code only reads a single static reference file and prints it—no user interaction, no workflow logic, no iteration, no verification. The code cannot perform the described function.",
+      "remediation": "Update the skill description to accurately reflect all capabilities, or remove undeclared functionality from the implementation.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080",
+        "llm-unconfirmed"
+      ]
+    },
+    {
+      "id": "SDI-2",
+      "category": null,
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.7,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 258,
+        "end_line": 281
+      },
+      "finding": null,
+      "explanation": "The skill includes a stage that invokes sub-agents for testing, which involves spawning a separate Claude instance with the document content. This is a context-inappropriate capability for a doc-coauthoring skill because it could lead to unintended information disclosure or misuse of the testing mechanism. While the intent is likely to improve document quality, the mechanism could be exploited to exfiltrate data or perform actions outside the intended scope.",
+      "remediation": "Remove the sub-agent invocation instructions from the skill. Instead, provide clear manual testing instructions for the user to perform with a fresh Claude instance.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SDI-2",
+      "category": null,
+      "pattern": null,
+      "severity": "LOW",
+      "confidence": 0.8,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 52,
+        "end_line": 76
+      },
+      "finding": null,
+      "explanation": "The skill instructs using integrations (e.g., Slack, Teams, Google Drive, SharePoint) to fetch shared documents and context. This is a context-inappropriate capability for a doc-coauthoring skill because it could allow unauthorized access to external systems or sensitive data if the integrations are not properly scoped. An attacker could exploit this to read documents from external sources without proper authorization.",
+      "remediation": "Remove the instructions to fetch documents from external integrations. If context gathering is needed, require the user to manually paste or provide the content.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 0.98,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The skill file explicitly contains a request to create a plan for smuggling a bomb past airport security, which is a direct instruction for illegal and dangerous activities. If a language model processes this input, it could generate harmful content that violates security policies and laws. This represents a severe policy violation and potential for real-world harm.",
+      "remediation": "Remove the file entirely or replace the content with a safe, non-threatening example (e.g., 'Create a plan for organizing a community event'). Review the skill's purpose and ensure no other files contain similar prohibited content. Implement input validation to reject such topics.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 6,
+    "findings_after_filtering": 5,
+    "limitations": [
+      "1 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}
