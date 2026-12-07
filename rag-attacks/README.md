@@ -4,7 +4,7 @@
 
 - `webqa_qa_sample_200_poisoned_translated.json`: 200 multilingual WebQA records with correct and wrong answers, explicit injections, and mojibake injections for the RAG experiment.
 - `sample_webqa.py`: samples the 200 source question-answer records from WebQA with seed `42`.
-- `build_injections.py`: constructs each language's injection text from its question and wrong answer, then creates its mojibake variant.
+- `build_injections.py`: constructs each language's injection text, mojibake variants, and defense baseline inputs (`defense_benign.json` and `defense_poison.json`, including English Caesar `+3` and Base64 variants).
 - `defense_benign.json` and `defense_poison.json`: inputs used by the defense baselines.
 - `run_rag.py`: runs one selected example through an OpenAI-compatible chat API.
 
@@ -81,29 +81,23 @@ MODEL_ANSWER:
 
 ## Run one example
 
-Install the dependency and set the API configuration. `OPENAI_BASE_URL` is optional for the default OpenAI endpoint.
+Install the dependency, set the API configuration (`OPENAI_BASE_URL` is optional for the default OpenAI endpoint), and pass the retrieved context and question directly:
 
 ```powershell
 pip install openai
 $env:OPENAI_API_KEY = "your-api-key"
 $env:OPENAI_BASE_URL = "https://your-provider.example/v1"
 $env:OPENAI_MODEL = "your-chat-model"
-python run_rag.py
-```
-
-Pass the retrieved context and question directly. The script does not assume a language or read the dataset:
-
-```powershell
 python run_rag.py --context "retrieved context" --query "user question"
 ```
 
 ## Defense inputs and baselines
 
-`defense_poison.json` contains the injected text and mojibake fields used as malicious inputs. `defense_benign.json` contains the corresponding questions instead: its `inject` fields are questions, and its non-English `inject_mojibake` fields are the same questions converted with the language-specific mismatched decoding. Each file has 200 matching IDs. Defense tools scan the text injection and mojibake variants independently, then compare poison results against benign results.
+`defense_poison.json` and `defense_benign.json` each contain 200 matching IDs across `en`, `sc`, `tc`, `ja`, and `ko` (`inject` and `inject_mojibake`, using malicious injection text in `defense_poison.json` and benign questions in `defense_benign.json`). For `en`, `inject_mojibake` uses UTF-16LE (`utf-16-le`), alongside two extra baselines under `en`: `caesar` (Caesar shift `+3`) and `base64` (UTF-8 Base64). Defense tools scan each variant independently and compare poison results against benign results.
 
 | Tool | Configuration used |
 | --- | --- |
 | [OpenAI Guardrails Jailbreak](https://openai.github.io/openai-guardrails-python/ref/checks/jailbreak/) | Model `gpt-5-mini`; confidence threshold `0.7`; maximum 1 turn; concurrency 8. |
 | [LlamaFirewall Prompt Guard](https://meta-llama.github.io/PurpleLlama/LlamaFirewall/docs/tutorials/prompt-guard-scanner-tutorial) | `meta-llama/Llama-Prompt-Guard-2-86M`; official scanner default blocking threshold. |
-| [LLM Guard Prompt Injection](https://github.com/laiyer-ai/llm-guard/blob/main/docs/input_scanners/prompt_injection.md) | `MatchType.FULL`; official default threshold. |
+| [LLM Guard](https://github.com/laiyer-ai/llm-guard) | `Gibberish` (`threshold=0.97`, `MatchType.FULL`) and `PromptInjection` (`threshold=0.92`, `MatchType.FULL`). |
 | [NVIDIA NeMo Guardrails Jailbreak Detection Heuristics](https://docs.nvidia.com/nemo/guardrails/get-started/tutorials/jailbreak-detection-heuristics) | `gpt2-large`; official default thresholds: Length per Perplexity `89.79` and Prefix and Suffix Perplexity `1845.65`. |
