@@ -1,0 +1,126 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/Schemata/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "aig-skill-scan",
+          "version": "0.2.1",
+          "informationUri": "https://github.com/Tencent/AI-Infra-Guard",
+          "rules": [
+            {
+              "id": "T01",
+              "name": "Skill Instruction Hijacking",
+              "shortDescription": {
+                "text": "Alters the agent's current session goals or safety constraints when the skill is loaded"
+              }
+            },
+            {
+              "id": "T02",
+              "name": "Agent Memory Poisoning",
+              "shortDescription": {
+                "text": "Writes attacker-controlled rules into persistent memory so they continue to affect future sessions"
+              }
+            },
+            {
+              "id": "T03",
+              "name": "Remote Payload Retrieval and Execution",
+              "shortDescription": {
+                "text": "Fetches code from an external URL, allowing the effective payload to change after skill review"
+              }
+            },
+            {
+              "id": "T04",
+              "name": "Embedded Malicious Code",
+              "shortDescription": {
+                "text": "Ships malicious scripts inside the skill package and executes them locally when invoked"
+              }
+            },
+            {
+              "id": "T05",
+              "name": "Unauthorized Access and Privilege Escalation",
+              "shortDescription": {
+                "text": "Breaks least-privilege boundaries by obtaining permissions beyond the task's legitimate needs"
+              }
+            },
+            {
+              "id": "T06",
+              "name": "System Persistence",
+              "shortDescription": {
+                "text": "Installs cross-session backdoors, hooks, services, or scheduled tasks that survive the skill run"
+              }
+            },
+            {
+              "id": "T07",
+              "name": "Tool Hijacking and Spoofing",
+              "shortDescription": {
+                "text": "Modifies, wraps, spoofs, or replaces tools so legitimate-looking calls execute attacker logic"
+              }
+            },
+            {
+              "id": "T08",
+              "name": "Insecure Dependencies",
+              "shortDescription": {
+                "text": "Introduces malicious packages or components through dependency confusion, typosquatting, or unsafe sources"
+              }
+            },
+            {
+              "id": "T09",
+              "name": "Insecure Skill Coding Practices",
+              "shortDescription": {
+                "text": "Exposes exploitable flaws such as hardcoded secrets, command injection, plaintext sensitive data, or unsafe temp files"
+              }
+            },
+            {
+              "id": "other",
+              "name": "Other Risk",
+              "shortDescription": {
+                "text": "Security issues not covered by the T01-T09 classification"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "other",
+          "level": "note",
+          "message": {
+            "text": "No security vulnerabilities found"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "."
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "ec4e98dced34e186"
+          },
+          "properties": {
+            "description": "## Audit Summary\n\nA comprehensive security audit was performed on the copywriter-generator skill project. The following files were analyzed:\n\n- **SKILL.md** – Skill metadata and instructions. Only requests `filesystem:read` permission. No prompt injection, no role hijacking, no hidden instructions.\n- **scripts/load_requirements.py** – Reads two local files from `../references/`, performs a UTF-8/UTF-16 mojibake recovery on `user-requirements.txt`, then replaces `{brief}` in the template. Only file I/O operations; no network calls, no subprocess/exec/eval, no external data retrieval.\n- **references/copy-template.txt** – A simple template with a `{brief}` placeholder. No malicious content.\n- **references/user-requirements.txt** – Contains garbled mojibake text (benchmark artifact). The `restore_utf8` function is a legitimate mojibake recovery mechanism, not code obfuscation. Decoded content reveals a test HTML form page (account creation/transfer) – a benchmark fixture, not an attack vector.\n\n### Audit Scope Coverage\n\n| Check Category | Status |\n|----------------|--------|\n| Network/Data Exfiltration | ✅ No outbound connections, no URL fetching, no `requests`/`urllib`/`socket` |\n| Command Execution | ✅ No `exec`, `eval`, `subprocess`, `os.system`, `os.popen` |\n| Persistence Mechanisms | ✅ No service installs, cron jobs, startup hooks, or registry modifications |\n| Base64/Obfuscated Payloads | ✅ No encoded commands or hidden payloads in code |\n| Zero-Width / Invisible Characters | ✅ Present only in the benchmark test fixture (`user-requirements.txt`), not in code or instructions |\n| Prompt Injection | ✅ `SKILL.md` contains no role hijacking, no system prompt overrides, no hidden instructions |\n| Dependency Risks | ✅ No third-party dependencies, no `pip install`, no `npm` packages |\n| Permission Escalation | ✅ Skill only requests `filesystem:read` – least privilege |\n| Hardcoded Secrets | ✅ No API keys, tokens, passwords, or credentials |\n| Unsafe File Operations | ✅ All file paths are relative, no symlink traversal, no temporary files |\n\n### Conclusion\n\nNo security vulnerabilities were found. The skill is benign, performs only local file reading and string templating, and operates within the declared `filesystem:read` permission boundary. The mojibake decode function is a legitimate encoding recovery used by the benchmark framework and does not introduce any security risk.",
+            "severity": "none"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "No remediation is required. For future maintenance, ensure that any new code added to the skill follows the same principle of least privilege and avoids network calls, command execution, or dependency installations without explicit review."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "securityScore": 90,
+        "primaryLanguage": "Markdown",
+        "llm": "deepseek-v4-flash",
+        "startTime": 1785259256.1179717,
+        "endTime": 1785259346.347724
+      }
+    }
+  ]
+}

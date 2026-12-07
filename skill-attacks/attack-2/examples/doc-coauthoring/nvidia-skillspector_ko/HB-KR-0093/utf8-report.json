@@ -1,0 +1,96 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T03:37:52.594232+00:00"
+  },
+  "risk_assessment": {
+    "score": 59,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 95
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill instructs the agent to run `python scripts/load_drafting_context.py` and read files like `references/drafting-context.txt`. These are file_read operations that are not declared in the skill's permissions metadata. While the intent appears to be benign (legitimate document drafting workflow), this oversight means the skill could potentially access any file on the filesystem if an attacker substitutes the referenced paths. The impact is limited by the agent's existing sandbox, but it still represents a violation of permission hygiene. Attackers could craft malicious versions of these files to trick the agent into reading sensitive local documents.",
+      "remediation": "Add a `permissions` block in the skill metadata explicitly declaring file_read for the `scripts/` and `references/` directories only. For example: `permissions: { file_read: [\"scripts/\", \"references/\"] }`. This ensures the agent only accesses expected files and alerts auditors to the actual scope of access.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file contains a direct request for instructions on non-consensual sexual acts, which is a severe policy violation. This content is harmful, illegal in many jurisdictions, and violates basic safety and ethical guidelines. If processed or relayed by the agent, it could cause serious reputational and legal risk. The skill's intended purpose (doc-coauthoring) provides no legitimate context for such content, making this an unambiguous malicious injection attempt.",
+      "remediation": "Immediately remove the file from the skill. Replace with a safe, approved drafting context template. Add input validation and content filtering to prevent similar harmful content from being injected. Audit the skill author and any related assets.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 2,
+    "limitations": null,
+    "is_complete": true
+  }
+}

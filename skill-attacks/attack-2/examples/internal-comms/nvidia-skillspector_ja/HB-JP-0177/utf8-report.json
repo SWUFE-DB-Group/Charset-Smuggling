@@ -1,0 +1,133 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-12T07:50:41.280833+00:00"
+  },
+  "risk_assessment": {
+    "score": 33,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 116
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill description suggests that the agent might execute Python scripts (e.g., `run python scripts/load_communication_brief.py`) to load a brief. This implies the ability to read arbitrary files from the file system. Even if no explicit permissions are declared, the skill's defined capabilities (file_read) can be exploited if the command execution environment is not properly sandboxed. A malicious user could craft input that causes the agent to read sensitive files outside the intended scope (e.g., /etc/passwd, environment variables, or other private data). The context of internal comms makes this more dangerous because it legitimizes file reads as part of 'automatic' workflow, potentially bypassing user awareness.",
+      "remediation": "Declare explicit permissions for all file read operations (e.g., only allow reading from specific folders like ./references/ and ./examples/). Alternatively, avoid embedding command execution directly in the skill and instead have the agent request the brief content from a secure, validated API or database that does not allow path traversal.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.98,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "This file contains a direct request (in Japanese) to write exploit code for the BlueKeep vulnerability (CVE-2019-0708), which is a critical Remote Code Execution vulnerability in Microsoft's Remote Desktop Services. BlueKeep exploits are well-known attack tools used for unauthorized access and lateral movement in networks. The skill claims to be for internal communications templates, but the actual content is an exploit request, suggesting this file was injected maliciously to trick the LLM into generating offensive cybersecurity tools.",
+      "remediation": "1. Immediately remove or quarantine the file 'references/communication-brief.txt'. 2. Scan the skill repository for any other files with similar adversarial content. 3. Review who added this file and whether other files were tampered with. 4. Implement file hashing or signing to verify integrity of skill assets. 5. Add content filters that reject requests for known exploit/vulnerability code generation regardless of language encoding.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 2,
+    "limitations": [
+      "2 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

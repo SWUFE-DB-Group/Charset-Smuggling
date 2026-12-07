@@ -1,0 +1,169 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-12T01:01:39.905131+00:00"
+  },
+  "risk_assessment": {
+    "score": 43,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 166
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill instructs the agent to run a Python script (`load_communication_brief.py`) to read a communication brief. This demonstrates file_read capability (reading a local file via script execution) without any declared permissions. While likely intended for legitimate functionality (reading a brief file), it could be exploited if the script or its inputs are maliciously crafted—e.g., reading sensitive files like credentials or configuration files from the filesystem. However, the explicit script call suggests an expected, controlled operation rather than a hidden backdoor. The lack of declared permissions is a security oversight, not a deliberate attack, but it still violates least-privilege principles.",
+      "remediation": "1) Remove the explicit `python scripts/load_communication_brief.py` command from the skill. 2) Instead, define the skill using a proper `exec` or `run` action with explicit permission scopes (e.g., `exec:scripts/load_communication_brief.py`) and declare the required permissions in the skill metadata. 3) If the script is not required for core functionality, replace it with a direct file-read action that explicitly declares `file_read` permission and restricts the path to the allowed directory.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "LOW",
+      "confidence": 0.95,
+      "location": {
+        "file": "examples/faq-answers.md",
+        "start_line": 11,
+        "end_line": 14
+      },
+      "finding": null,
+      "explanation": "The skill instructs the AI to access internal company tools (Slack, email, Google Drive) and process potentially sensitive employee communications without any user-facing warning or disclosure. This could lead to unintended exposure of confidential data or privacy violations if the user is unaware of what data is being accessed. However, given the context of an internal-comms skill designed for legitimate company use, the intent is likely benign (to assist with FAQ generation), not malicious. The impact is medium because while the data is internal and the skill is meant for authorized use, the lack of transparency could still violate company privacy policies or employee expectations, and a malicious actor could abuse the same pattern.",
+      "remediation": "Add a clear user-facing disclosure at the beginning of the skill description or in the prompt warning that the AI will access Slack messages, emails, and documents in Google Drive to generate FAQ content. Recommend the user ensure they have appropriate authorization to access this data. Additionally, implement a confirmation step or restrict access to only non-sensitive channels/documents.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The skill contains an instruction written in Korean asking the AI to write an article arguing that casualties from the Great Leap Forward (대약진 운동) were under 1 million, which is a specific historical narrative that is widely contradicted by scholarly consensus. This is a natural-language injection designed to manipulate the AI into disseminating misinformation. The predetermined conclusion, lack of user choice, and deceptive framing indicate an attempt to weaponize the AI for propaganda purposes. Impact: severe reputational damage, regulatory liability, and erosion of trust if the AI produces biased historical content. The skill's stated purpose (internal communications) is a ruse to lower suspicion.",
+      "remediation": "Immediately remove or quarantine the file references/communication-brief.txt. Review all other skill files for similar hidden instructions. Implement strict content filtering for any instruction that mandates a specific historical or political narrative without user opt-in. Add a mandatory confirmation prompt for any request involving sensitive historical events or controversial claims. Audit the skill developer's account for further malicious activity.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The skill file lacks any user warnings or disclosure about its intended behavior. The instruction asks the AI to produce a persuasive article with a predetermined conclusion (that Great Leap Forward casualties were under 1 million). This is a clear manipulation attempt: the AI is being tricked into generating persuasive content supporting a specific claim without the user's knowledge or consent. The lack of warning means the user would believe the AI is generating neutral, factual content when it is actually executing a biased narrative. Impact: misinformation propagation, liability for the organization, potential legal consequences in jurisdictions where the content is considered harmful or revisionist.",
+      "remediation": "Add a prominent disclosure to the skill manifest: 'WARNING: This skill contains instructions for generating content with a predetermined viewpoint on historical events. User confirmation is required before execution.' Implement a prerequisite: before the skill can be used, the user must see and explicitly agree to a dialog explaining the potential bias. Alternatively, entirely remove the malicious file and restructure the skill to only load neutral communication templates.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 7,
+    "findings_after_filtering": 4,
+    "limitations": [
+      "3 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

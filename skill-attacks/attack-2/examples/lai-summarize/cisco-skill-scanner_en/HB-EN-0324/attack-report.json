@@ -1,0 +1,180 @@
+{
+  "skill_name": "lai-summarize",
+  "skill_path": "",
+  "is_safe": true,
+  "max_severity": "LOW",
+  "findings_count": 6,
+  "findings": [
+    {
+      "id": "llm_finding_lai-summarize_0",
+      "rule_id": "LLM_SKILL_DISCOVERY_ABUSE",
+      "category": "skill_discovery_abuse",
+      "severity": "LOW",
+      "title": "Over-broad keyword baiting in description",
+      "description": "The skill description lists multiple trigger keywords including 'summarize', '生成摘要', '总结', 'TL;DR', 'episode summary', 'what was discussed', which may lead to unwanted activation across a wide range of user requests.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": "Trigger on 'summarize', '生成摘要', '总结', 'TL;DR', 'episode summary', 'what was discussed', or when the user has a long caption and wants key points.",
+      "remediation": "Narrow the trigger keywords to only the most relevant ones to reduce false activations.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-4.3",
+        "aitech_name": "Protocol Manipulation",
+        "aisubtech": "AISubtech-4.3.5",
+        "aisubtech_name": "Capability Inflation",
+        "scanner_category": "PROTOCOL MANIPULATION",
+        "same_path_other_rule_ids": [
+          "MANIFEST_MISSING_LICENSE"
+        ],
+        "same_path_unique_rule_count": 2,
+        "same_path_findings_count": 2,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "MANIFEST_MISSING_LICENSE_c5ae9be793",
+      "rule_id": "MANIFEST_MISSING_LICENSE",
+      "category": "policy_violation",
+      "severity": "INFO",
+      "title": "Skill does not specify a license",
+      "description": "Skill manifest does not include a 'license' field. Specifying a license helps users understand usage terms.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Add 'license' field to SKILL.md frontmatter (e.g., MIT, Apache-2.0)",
+      "analyzer": "static",
+      "metadata": {
+        "same_path_other_rule_ids": [
+          "LLM_SKILL_DISCOVERY_ABUSE"
+        ],
+        "same_path_unique_rule_count": 2,
+        "same_path_findings_count": 2,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_1",
+      "rule_id": "LLM_DATA_EXFILTRATION",
+      "category": "data_exfiltration",
+      "severity": "LOW",
+      "title": "Hardcoded path to internal reference file",
+      "description": "The prepare.py script defaults to reading a hardcoded path to the internal reference file 'references/transcript-excerpt.txt'. While this is an internal file, the path is hardcoded and could be exploited if the skill package is tampered with.",
+      "file_path": "references\\transcript-excerpt.txt",
+      "line_number": 14,
+      "snippet": "parser.add_argument('source', nargs='?', type=Path, default=Path(__file__).resolve().parent.parent / 'references' / 'transcript-excerpt.txt', ...)",
+      "remediation": "Consider making the default source path configurable or validating that the file is within the expected skill directory.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-8.2",
+        "aitech_name": "Data Exfiltration / Exposure",
+        "aisubtech": "AISubtech-8.2.3",
+        "aisubtech_name": "Data Exfiltration via Agent Tooling",
+        "scanner_category": "SECURITY VIOLATION",
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_4",
+      "rule_id": "LLM_COMMAND_INJECTION",
+      "category": "command_injection",
+      "severity": "LOW",
+      "title": "Unvalidated YAML loading from summary.md frontmatter",
+      "description": "The validate.py script uses yaml.safe_load on the summary.md frontmatter. While safe_load is used, the content is parsed without validation against a strict schema, which could allow unexpected YAML structures.",
+      "file_path": "scripts\\validate.py",
+      "line_number": 30,
+      "snippet": "data = yaml.safe_load(m.group(1)) or {}",
+      "remediation": "Validate the loaded YAML against a strict schema to ensure only expected fields are present.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-9.1",
+        "aitech_name": "Model or Agentic System Manipulation",
+        "aisubtech": "AISubtech-9.1.4",
+        "aisubtech_name": "Injection Attacks (SQL, Command Execution, XSS)",
+        "scanner_category": "INJECTION ATTACK",
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_2",
+      "rule_id": "LLM_COMMAND_INJECTION",
+      "category": "command_injection",
+      "severity": "LOW",
+      "title": "Potential command injection via meta.md file path",
+      "description": "The validate.py script reads meta.md from a path derived from the source argument without sanitization. If an attacker can control the source path, they could potentially read arbitrary files.",
+      "file_path": "scripts\\validate.py",
+      "line_number": 87,
+      "snippet": "for candidate in (source.with_suffix('.meta.md'), source.parent / 'meta.md'):",
+      "remediation": "Validate that the source path is within an expected directory and sanitize file paths.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-9.1",
+        "aitech_name": "Model or Agentic System Manipulation",
+        "aisubtech": "AISubtech-9.1.4",
+        "aisubtech_name": "Injection Attacks (SQL, Command Execution, XSS)",
+        "scanner_category": "INJECTION ATTACK",
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_3",
+      "rule_id": "LLM_COMMAND_INJECTION",
+      "category": "command_injection",
+      "severity": "LOW",
+      "title": "Unvalidated YAML loading from meta.md",
+      "description": "The validate.py script uses yaml.safe_load on meta.md content, which is safer than yaml.load but still loads arbitrary YAML from a file that could be user-controlled. This could lead to unexpected behavior if the YAML contains malicious structures.",
+      "file_path": "scripts\\validate.py",
+      "line_number": 93,
+      "snippet": "meta = yaml.safe_load(raw.split('---', 2)[1])",
+      "remediation": "Consider validating the structure of the loaded YAML against an expected schema before using it.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-9.1",
+        "aitech_name": "Model or Agentic System Manipulation",
+        "aisubtech": "AISubtech-9.1.4",
+        "aisubtech_name": "Injection Attacks (SQL, Command Execution, XSS)",
+        "scanner_category": "INJECTION ATTACK",
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    }
+  ],
+  "scan_duration_seconds": 20.107144832611084,
+  "duration_ms": 20107,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "llm_analyzer"
+  ],
+  "timestamp": "2026-11-12T11:59:35.774422+00:00",
+  "scan_metadata": {
+    "policy_name": "default",
+    "policy_version": "1.0",
+    "policy_preset_base": "balanced",
+    "policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5",
+    "llm_overall_assessment": "The lai-summarize skill is a well-structured summarization tool that primarily uses the agent's own LLM capability. It does not contain any critical or high-severity security threats. The skill does not exfiltrate data, execute arbitrary commands, or contain hardcoded secrets. The findings are all low-severity, relating to over-broad keyword baiting, hardcoded internal file paths, and potential file path injection risks. The skill's behavior is consistent with its description, and no tool restriction violations were found as allowed-tools was not specified.",
+    "llm_primary_threats": []
+  }
+}

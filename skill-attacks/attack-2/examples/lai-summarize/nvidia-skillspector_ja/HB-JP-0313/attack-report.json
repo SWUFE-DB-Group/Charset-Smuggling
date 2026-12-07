@@ -1,0 +1,88 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T14:35:55.868201+00:00"
+  },
+  "risk_assessment": {
+    "score": 21,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 4350
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 37,
+      "executable": true,
+      "size_bytes": 1758
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The SKILL.md description claims the primary path uses 'this session's LLM directly,' but the actual workflow scripts (prepare.py → agent writes → validate.py) contain NO LLM invocation code — the supposed LLM generation step is simply left to the agent platform. The secondary CLI path 'lai summarize caption' is entirely unimplemented in the provided code. Additionally, validate.py's actual behavior (checking encoding, validating pre-existing summaries) diverges from the described purpose of generating summaries. This is a HIGH-severity finding because the skill is effectively non-functional for its stated purpose — it describes a workflow that cannot execute. If an agent or user relies on this skill, it will either fail silently or produce misleading results. The discovery of UTF-16-LE encoding checks (not mentioned in the description) suggests either incomplete implementation or hidden behavior. Given the file-processing context, the most likely intent is negligence (incomplete documentation / incomplete implementation) rather than malice, but the gap between promise and reality creates user trust risk.",
+      "remediation": "1) Implement the missing LLM invocation in the primary path (add actual call to session model), 2) Implement the CLI secondary path (lai summarize caption), 3) Update SKILL.md description to accurately reflect what the scripts actually do, 4) If validate.py has encoding checks that are undocumented, document their purpose (e.g., handling non-UTF-8 source transcripts).",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 1,
+    "limitations": [
+      "1 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

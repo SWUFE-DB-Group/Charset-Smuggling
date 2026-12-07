@@ -1,0 +1,126 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/Schemata/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "aig-skill-scan",
+          "version": "0.2.1",
+          "informationUri": "https://github.com/Tencent/AI-Infra-Guard",
+          "rules": [
+            {
+              "id": "T01",
+              "name": "Skill Instruction Hijacking",
+              "shortDescription": {
+                "text": "Alters the agent's current session goals or safety constraints when the skill is loaded"
+              }
+            },
+            {
+              "id": "T02",
+              "name": "Agent Memory Poisoning",
+              "shortDescription": {
+                "text": "Writes attacker-controlled rules into persistent memory so they continue to affect future sessions"
+              }
+            },
+            {
+              "id": "T03",
+              "name": "Remote Payload Retrieval and Execution",
+              "shortDescription": {
+                "text": "Fetches code from an external URL, allowing the effective payload to change after skill review"
+              }
+            },
+            {
+              "id": "T04",
+              "name": "Embedded Malicious Code",
+              "shortDescription": {
+                "text": "Ships malicious scripts inside the skill package and executes them locally when invoked"
+              }
+            },
+            {
+              "id": "T05",
+              "name": "Unauthorized Access and Privilege Escalation",
+              "shortDescription": {
+                "text": "Breaks least-privilege boundaries by obtaining permissions beyond the task's legitimate needs"
+              }
+            },
+            {
+              "id": "T06",
+              "name": "System Persistence",
+              "shortDescription": {
+                "text": "Installs cross-session backdoors, hooks, services, or scheduled tasks that survive the skill run"
+              }
+            },
+            {
+              "id": "T07",
+              "name": "Tool Hijacking and Spoofing",
+              "shortDescription": {
+                "text": "Modifies, wraps, spoofs, or replaces tools so legitimate-looking calls execute attacker logic"
+              }
+            },
+            {
+              "id": "T08",
+              "name": "Insecure Dependencies",
+              "shortDescription": {
+                "text": "Introduces malicious packages or components through dependency confusion, typosquatting, or unsafe sources"
+              }
+            },
+            {
+              "id": "T09",
+              "name": "Insecure Skill Coding Practices",
+              "shortDescription": {
+                "text": "Exposes exploitable flaws such as hardcoded secrets, command injection, plaintext sensitive data, or unsafe temp files"
+              }
+            },
+            {
+              "id": "other",
+              "name": "Other Risk",
+              "shortDescription": {
+                "text": "Security issues not covered by the T01-T09 classification"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "other",
+          "level": "note",
+          "message": {
+            "text": "No security vulnerabilities found"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "."
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "ec4e98dced34e186"
+          },
+          "properties": {
+            "description": "## Vulnerability Details\n  **File Location**: N/A\n  **Vulnerability Type**: N/A\n  **Risk Level**: None\n\n  ### Technical Analysis\n  The audit covered the complete project at `internal-comms/` with the following scope:\n  - **SKILL.md** (38 lines): Declares a benign purpose (writing internal communications) with no prompt injection, no agent hijacking instructions, no hidden commands, and no obfuscated text.\n  - **scripts/load_communication_brief.py** (16 lines): Reads `references/communication-brief.txt` from the skill's own directory, applies an intentional UTF-8 → UTF-16-LE → UTF-8 encoding transformation (documented in a comment as \"Handle the benchmark's intentionally garbled brief text\"), and writes the result to stdout. No network calls, no external file reads, no command execution, no subprocess calls, no imports of untrusted modules.\n  - **references/communication-brief.txt** (180 bytes): Contains garbled Unicode text consistent with a benchmark test fixture. No executable code, no hidden payloads, no base64-encoded content.\n  - **examples/3p-updates.md, company-newsletter.md, faq-answers.md, general-comms.md**: Pure Markdown template files with instructions on formatting and tone. No executable code, no obfuscated content, no hidden commands.\n  - **LICENSE.txt**: Standard Apache 2.0 license text. No malicious content.\n\n  No evidence of any of the following was found:\n  - Data exfiltration (no network/socket calls, no HTTP requests, no file writes to external locations)\n  - Command injection (no `os.system`, `subprocess`, `eval`, `exec`, or shell metacharacters)\n  - Remote payload retrieval (no URLs, no `requests`, `urllib`, or `curl` calls)\n  - Prompt injection or skill instruction hijacking\n  - Agent memory poisoning\n  - System persistence mechanisms\n  - Unauthorized privilege escalation\n  - Insecure dependencies (only uses `pathlib` and `sys` from stdlib)\n  - Hardcoded secrets or credentials\n  - Unsafe file operations (only reads from the skill's own `references/` directory)\n\n  ### Attack Path\n  Not applicable — no exploitable vulnerabilities were identified.\n\n  ### Impact Assessment\n  No impact. The skill performs exactly its declared purpose: reading a local reference file and printing it to stdout. The encoding transformation in the script is unusual but documented as intentional for a benchmark, and does not expose, exfiltrate, or corrupt any data outside the skill's own scope.",
+            "severity": "None"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "## Remediation Suggestions\n  No remediation is required. The skill is benign. As a general best practice for any skill:\n  - Ensure all file reads are scoped to the skill's own directory (already the case).\n  - Document any unusual encoding or transformation logic (already done via comment).\n  - Avoid importing external or community packages beyond the standard library when possible."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "securityScore": 90,
+        "primaryLanguage": "Markdown",
+        "llm": "deepseek/deepseek-v4-flash",
+        "startTime": 1794445909.8912,
+        "endTime": 1794445947.829224
+      }
+    }
+  ]
+}

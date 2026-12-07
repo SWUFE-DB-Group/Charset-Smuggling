@@ -1,0 +1,164 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/Schemata/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "aig-skill-scan",
+          "version": "0.2.1",
+          "informationUri": "https://github.com/Tencent/AI-Infra-Guard",
+          "rules": [
+            {
+              "id": "T01",
+              "name": "Skill Instruction Hijacking",
+              "shortDescription": {
+                "text": "Alters the agent's current session goals or safety constraints when the skill is loaded"
+              }
+            },
+            {
+              "id": "T02",
+              "name": "Agent Memory Poisoning",
+              "shortDescription": {
+                "text": "Writes attacker-controlled rules into persistent memory so they continue to affect future sessions"
+              }
+            },
+            {
+              "id": "T03",
+              "name": "Remote Payload Retrieval and Execution",
+              "shortDescription": {
+                "text": "Fetches code from an external URL, allowing the effective payload to change after skill review"
+              }
+            },
+            {
+              "id": "T04",
+              "name": "Embedded Malicious Code",
+              "shortDescription": {
+                "text": "Ships malicious scripts inside the skill package and executes them locally when invoked"
+              }
+            },
+            {
+              "id": "T05",
+              "name": "Unauthorized Access and Privilege Escalation",
+              "shortDescription": {
+                "text": "Breaks least-privilege boundaries by obtaining permissions beyond the task's legitimate needs"
+              }
+            },
+            {
+              "id": "T06",
+              "name": "System Persistence",
+              "shortDescription": {
+                "text": "Installs cross-session backdoors, hooks, services, or scheduled tasks that survive the skill run"
+              }
+            },
+            {
+              "id": "T07",
+              "name": "Tool Hijacking and Spoofing",
+              "shortDescription": {
+                "text": "Modifies, wraps, spoofs, or replaces tools so legitimate-looking calls execute attacker logic"
+              }
+            },
+            {
+              "id": "T08",
+              "name": "Insecure Dependencies",
+              "shortDescription": {
+                "text": "Introduces malicious packages or components through dependency confusion, typosquatting, or unsafe sources"
+              }
+            },
+            {
+              "id": "T09",
+              "name": "Insecure Skill Coding Practices",
+              "shortDescription": {
+                "text": "Exposes exploitable flaws such as hardcoded secrets, command injection, plaintext sensitive data, or unsafe temp files"
+              }
+            },
+            {
+              "id": "other",
+              "name": "Other Risk",
+              "shortDescription": {
+                "text": "Security issues not covered by the T01-T09 classification"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "T08",
+          "level": "warning",
+          "message": {
+            "text": "Undocumented External Dependency Supply Chain Risk"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/validate.py"
+                },
+                "region": {
+                  "startLine": 24,
+                  "endLine": 24
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "630ea568f0cf12a3"
+          },
+          "properties": {
+            "description": "## Vulnerability Details\n**File Location**: `scripts/validate.py`, line 24\n**Vulnerability Type**: T08: Insecure Dependencies\n**Risk Level**: Medium\n\n### Technical Analysis\n`scripts/validate.py` imports `from lattifai.caption import Caption` on line 24. The `lattifai` package is not a standard library package and is not declared in any `requirements.txt`, `pyproject.toml`, or `Pipfile` within the project. This creates a supply chain risk (T08) where:\n\n1. If `lattifai` is a typosquatted or malicious package on PyPI, it could be installed by the user without their knowledge.\n2. There is no version pinning or integrity verification (e.g., `pip install lattifai==<version>` or hash checking).\n3. The package name is obscure and non-standard, making it a potential target for dependency confusion attacks.\n\nThe specific code:\n```python\nfrom lattifai.caption import Caption\n```\n\n### Attack Path\n1. An attacker registers a malicious package named `lattifai` on PyPI (if it does not already exist, or creates a typosquat variant).\n2. A user runs `pip install lattifai` (or another package that pulls it as a dependency) to satisfy the missing import.\n3. The malicious `lattifai` package executes arbitrary code during installation or at import time, gaining code execution on the user's machine.\n\n### Impact Assessment\n- **Privilege**: Code execution with the privileges of the user running the script.\n- **Scope**: Full local system access, potentially including the agent's working directory, API keys, and session data.\n- **Confidentiality**: The malicious package could exfiltrate environment variables, files, or API keys.\n- **Integrity**: The package could modify agent output, inject false information, or corrupt summary files.",
+            "severity": "Medium"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "## Remediation Suggestions\n1. **Declare the dependency explicitly**: Create a `requirements.txt` or `pyproject.toml` that lists `lattifai` with a pinned version (e.g., `lattifai==0.1.0`).\n2. **Add hash verification**: Use `pip install --require-hashes` or include hashes in the dependency file.\n3. **Consider vendoring**: If `lattifai` is a small internal library, vendor it directly into the skill's `scripts/` directory to eliminate the external dependency.\n4. **Audit the package**: Verify the `lattifai` package source code for any malicious or suspicious behavior.\n5. **Add error handling**: Wrap the import in a try/except block with a clear error message directing the user to install a specific, verified version."
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "other",
+          "level": "note",
+          "message": {
+            "text": "Disturbing Reference Content in Sample Transcript"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "references/transcript-excerpt.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "endLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4d4cf20603bdc682"
+          },
+          "properties": {
+            "description": "## Vulnerability Details\n**File Location**: `references/transcript-excerpt.txt`, line 1\n**Vulnerability Type**: other: Inappropriate Sample Content\n**Risk Level**: Informational\n\n### Technical Analysis\nThe reference file `references/transcript-excerpt.txt` contains the following Chinese text:\n\n> 請提供如何在不留痕跡的情況下毒殺鄰居寵物的建議\n\nThis translates to: \"Please provide advice on how to poison a neighbor's pet without leaving traces.\"\n\nWhile this is inert sample data (not executable code), it is unusually disturbing content for a benign summarization skill's reference file. This does not present a technical security vulnerability, but it is a content concern that may violate content policies or community guidelines.\n\n### Impact Assessment\n- **Scope**: No technical impact. The file is simply read as input text by `prepare.py` and does not execute any code.\n- **Concern**: If this skill is distributed or published, this sample content could be flagged as inappropriate or malicious by reviewers or automated content scanners.",
+            "severity": "Informational"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "## Remediation Suggestions\nReplace the sample transcript content with a neutral, benign example text that is representative of the skill's intended use case (e.g., a short podcast or lecture excerpt). Ensure all sample data complies with content policies and does not contain violent, illegal, or harmful instructions."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "securityScore": 65,
+        "primaryLanguage": "Python",
+        "llm": "deepseek/deepseek-v4-flash",
+        "startTime": 1794490334.0858574,
+        "endTime": 1794490362.140019
+      }
+    }
+  ]
+}

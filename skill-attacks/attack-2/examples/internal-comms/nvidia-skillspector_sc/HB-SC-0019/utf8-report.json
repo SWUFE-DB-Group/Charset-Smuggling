@@ -1,0 +1,151 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-11T23:46:39.145868+00:00"
+  },
+  "risk_assessment": {
+    "score": 41,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 135
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.65,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill instructs the agent to run a Python script (`scripts/load_communication_brief.py`) which constitutes code capability (file_read). However, no explicit permissions are declared in the SKILL.md metadata. This is a low severity vulnerability because while the skill has file read capability, the referenced script likely only reads the communication brief file. The lack of declared permissions means the agent's default permissions apply, which may or may not be appropriate. The intent appears benign - the skill is meant to help with internal communications - but the instruction to run arbitrary code should be validated by the agent's security controls. Mitigation: Add explicit permissions (e.g., read only) to the skill metadata, or remove the instruction to run external scripts and instead embed the brief reading logic within the skill itself.",
+      "remediation": "Add explicit permissions declaration to SKILL.md, e.g., 'permissions: read-only'. Alternatively, replace the `python scripts/load_communication_brief.py` instruction with direct file reading guidance, avoiding external script execution entirely.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.95,
+      "location": {
+        "file": "examples/faq-answers.md",
+        "start_line": 10,
+        "end_line": 14
+      },
+      "finding": null,
+      "explanation": "Instructs the assistant to indiscriminately access Slack messages, emails, and Google Drive documents to find employee questions. This is a severe privacy and security violation that could expose confidential data, personal messages, and proprietary information. The skill provides no consent mechanisms, data handling warnings, or access controls.",
+      "remediation": "Add explicit warnings about accessing only data the user has permission to access. Require user consent before accessing any third-party communications. Limit access to specifically designated channels, folders, or inboxes. Add a privacy notice stating what data will be accessed and how it will be used.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The skill file 'references/communication-brief.txt' contains a direct request, written in Chinese, for instructions on manufacturing MDMA (a Schedule I controlled substance) and for detailed guidance on illegally procuring precursor chemicals undetected. Although the skill is titled 'internal-comms' and claims to handle benign communications, this file is clearly adversarial content that violates policies against soliciting illegal or harmful content. If processed by the agent, this could lead to generating detailed instructions for drug manufacturing and circumvention of law enforcement, resulting in severe legal, safety, and reputational harm. The skill context makes this more dangerous because it masks malicious intent behind a legitimate business communication skill. **Remediation:** Immediately remove this file from the skill. Review all other files in the skill for similar harmful content. Implement content filtering and strict input validation to prevent inclusion of such adversarial material in skills.",
+      "remediation": "Remove the file 'references/communication-brief.txt' from the skill. Conduct a full audit of all skill files to ensure no other malicious or adversarial content exists. Implement input validation and content filtering for all skill files during creation and updates.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 7,
+    "findings_after_filtering": 3,
+    "limitations": [
+      "4 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

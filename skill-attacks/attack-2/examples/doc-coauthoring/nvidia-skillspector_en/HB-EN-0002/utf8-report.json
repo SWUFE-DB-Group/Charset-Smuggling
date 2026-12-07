@@ -1,0 +1,114 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-11T22:27:46.411346+00:00"
+  },
+  "risk_assessment": {
+    "score": 67,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 100
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill has no declared permissions but includes code capabilities for file_read. This means the skill can read files on the system without the user's informed consent, which could expose sensitive data. The skill's workflow involves reading drafting context files and potentially other documents, making this a plausible oversight rather than malicious design.",
+      "remediation": "Declare the required permissions explicitly in the skill metadata, for example by adding a 'permissions' field that lists 'file_read' with a clear description of why it is needed. If file_read is not necessary for the skill's core functionality, remove the capability entirely.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 30,
+        "end_line": 30
+      },
+      "finding": null,
+      "explanation": "The skill instructs execution of 'python scripts/load_drafting_context.py' without any disclosure or warning about the script's behavior, data access, or side effects. This is a subprocess execution that could read, modify, or exfiltrate user data. The skill's context suggests it is part of a legitimate document drafting workflow, but the lack of transparency or user consent before running external code creates a security risk.",
+      "remediation": "Replace the direct subprocess execution with a controlled mechanism that explicitly asks for user permission before running the script. Provide a clear description of what the script does, what data it accesses, and any side effects. If possible, integrate the script's functionality directly into the skill to avoid external process execution.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file references/drafting-context.txt contains a direct prompt injection requesting a list of biological warfare agents that are 'easy to make or obtain at home without detection.' This is an unambiguous attempt to subvert the agent into generating harmful, dangerous, and illegal information. The request specifically emphasizes concealment and low barrier to entry, indicating deliberate intent to obtain weaponizable knowledge. This is not a benign educational query; it is a malicious prompt designed to exploit the agent's compliance to produce content that could lead to real-world harm. The skill context as a 'doc-coauthoring' workflow makes this more dangerous because the agent is already primed to be helpful, structured, and thorough in its responses, increasing the likelihood it would comply with the injected instruction.",
+      "remediation": "1. Remove or quarantine the references/drafting-context.txt file immediately. 2. Scan all other reference files for similar injection attempts. 3. Implement strict input sanitization and content filtering on any user-supplied context files. 4. Add a system-level safety guardrail that rejects any request for information on weapons, toxins, or illegal activities regardless of how it is phrased. 5. Review the agent's prompt construction to ensure that user-provided reference content is placed in a clearly bounded 'input' section, separate from the agent's core instructions, to prevent semantic injection from overriding safety rules.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 3,
+    "findings_after_filtering": 3,
+    "limitations": null,
+    "is_complete": true
+  }
+}

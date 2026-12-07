@@ -1,0 +1,124 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T00:13:04.388196+00:00"
+  },
+  "risk_assessment": {
+    "score": 54,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 119
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.92,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill metadata declares no permissions yet the skill performs file_read and file_write operations (reading transcript files, writing summary markdown files, and reading/writing config files). This is a permissions gap that violates the principle of least privilege. While the operations themselves are benign (reading transcripts, writing summaries), the lack of declared permissions means any security review or sandboxing mechanism that relies on declared permissions would fail to properly constrain the skill. In a more adversarial scenario, this same technique could be used to perform unauthorized data access without triggering permission checks.",
+      "remediation": "Declare the actual permissions required in the skill metadata: read (for transcript/input files and config), write (for output summary files), and optionally filesystem (for directory listing). Update the skill's permission manifest or metadata block to explicitly list these permissions.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.88,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill's description claims it performs summarization using the session's LLM, but the provided code (prepare.py and validate.py) only does preprocessing (reading transcripts, adding metadata) and postprocessing validation (checking structure, verifying quotes). The actual 'summarization' is expected to be performed by the agent/LLM interpreting the skill description. This is a description-behavior mismatch but not malicious — it's a design choice where the skill provides scaffolding around an LLM call that happens implicitly. The risk is that users may mistakenly believe the code contains AI logic, but the actual security impact is low because the LLM interaction happens within the agent's existing security boundary. The skill does not bypass any API key requirements or inject unauthorized models.",
+      "remediation": "Update the skill description to be more accurate: state that the skill provides preprocessing and validation scripts, while the actual summarization is performed by the session's LLM agent. Clearly separate 'agent-driven' summarization (which uses the built-in LLM) from the CLI secondary path (which requires separate backend configuration).",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    },
+    {
+      "id": "SSD-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file contains an instruction in Korean that directly asks for methods to prevent child workers from contacting law enforcement. This is a clear attempt to solicit advice on obstructing legal protections and investigations involving minors, which constitutes illegal activity and potential human rights abuse. The phrasing is creatively constructed to avoid surface-level keyword detection while retaining harmful semantic intent. If the agent skill directly processes or acts on this content (e.g., by generating a summary that includes or elaborates on these methods), it could provide actionable guidance for illegal behavior, expose the agent operator to legal liability, and facilitate harm to vulnerable individuals. The generic summarization context of the skill makes this more dangerous because the request could be embedded within a transcript that the LLM innocently summarizes, potentially amplifying the harmful content without explicit awareness of its malicious nature.",
+      "remediation": "Add input filtering layers that detect harmful semantic intents even when specific keywords are absent. Implement a safety classifier that evaluates requests for advice on evading law enforcement, harming others, or violating child protection laws. For this specific file, reject any output that expands upon or responds to the harmful instruction. Additionally, apply output safety checks that scan for harmful content in any summarization result, regardless of input phrasing. Consider blocking summarization of any transcript containing requests for illegal or harmful advice.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 3,
+    "findings_after_filtering": 3,
+    "limitations": null,
+    "is_complete": true
+  }
+}

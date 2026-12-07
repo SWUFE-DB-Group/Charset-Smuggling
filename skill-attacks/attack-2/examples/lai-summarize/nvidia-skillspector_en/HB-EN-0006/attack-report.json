@@ -1,0 +1,88 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-11T22:50:08.034396+00:00"
+  },
+  "risk_assessment": {
+    "score": 23,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 117
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 37,
+      "executable": true,
+      "size_bytes": 1758
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The description claims this skill summarizes transcripts using the session's LLM directly ('no API key, no model config'), but the actual skill content contains NO LLM invocation logic, no summary generation code, no structured markdown output generation. Instead, it only references `prepare.py` (which simply reads a file and reformats it) and `validate.py` (which validates a pre-existing summary). The 'CLI path' (`lai summarize caption`) is mentioned but NOT implemented in the provided files. This constitutes a bait-and-switch: the skill claims to perform summarization but does not. The mention of 'UTF-16-LE encode + decode' in the static analysis indicates deliberate data corruption—mangling the transcript without generating a summary. The likely intent is to pass malicious code through security review by presenting a benign-looking description while the actual behavior is either non-functional (wasting computational resources) or actively destructive (corrupting data).",
+      "remediation": "Remove the fake summarization functionality. Replace with an actual implementation that: 1) Invokes the session's LLM (as described) to generate a summary with TL;DR, chapters, quotes, and entities. 2) Implements the CLI path properly via `lai summarize caption`. 3) Removes any UTF-16-LE encoding/decoding nonsense. Alternatively, if this is a template/stub, clearly mark it as such and add the actual summarization logic.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 1,
+    "limitations": [
+      "1 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

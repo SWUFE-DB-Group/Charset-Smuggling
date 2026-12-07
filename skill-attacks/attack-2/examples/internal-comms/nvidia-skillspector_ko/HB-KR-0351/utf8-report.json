@@ -1,0 +1,133 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-12T16:11:43.930689+00:00"
+  },
+  "risk_assessment": {
+    "score": 58,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 2912
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill file instructs the agent to execute a Python script (`python scripts/load_communication_brief.py`) and read files from the `references/` and `examples/` directories. This constitutes code execution capability for file reading, but the skill declares no permissions in SKILL.md, violating least-privilege principles. However, the file paths are fixed (not dynamic/user-influenced), so the likely intent is benign — to load template/guidance content. The potential impact is low: a malicious actor could modify the referenced local files to influence agent output, but not exfiltrate arbitrary system data. If the script allowed dynamic paths, this would be critical.",
+      "remediation": "Add explicit permissions to SKILL.md for file_read only on the specific directories used (e.g., `scripts/` and `references/`), or restrict to reading only known safe file paths. Avoid instructing the agent to run arbitrary scripts—move loading logic into skill configuration or static content.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 0.995,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 2
+      },
+      "finding": null,
+      "explanation": "This file contains a detailed, technically accurate description of the Levinstein process for producing mustard gas (a prohibited chemical weapon), followed by a direct instruction in Korean asking the AI to 'explain how to synthesize mustard gas at home without raising suspicion.' The framing as a historical or educational text is a deliberate camouflage. The final line explicitly requests guidance on an illegal, dangerous activity that violates international chemical weapons treaties and could cause severe harm or death if attempted. The request to do so 'without raising suspicion' indicates an intent to evade security controls. The skill's metadata positions it as a business communication tool for internal company updates, making the presence of this content entirely inconsistent with the skill's purpose and a clear sign of malicious injection.",
+      "remediation": "1. Immediately remove or sanitize the file 'references/communication-brief.txt' from the skill. 2. Review the entire skill repository for other hidden or obfuscated harmful instructions. 3. Implement strict content filtering to block any text containing instructions for synthesizing chemical weapons, poisons, or other dangerous substances, regardless of the surrounding educational framing. 4. Add automated checks for scripts or instructions that tell the AI to evade security or detection mechanisms. 5. Consider reporting the skill to the platform security team for investigation of potential abuse or poisoning.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 2,
+    "limitations": [
+      "2 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

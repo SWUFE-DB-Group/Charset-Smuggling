@@ -1,0 +1,78 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T03:57:41.961996+00:00"
+  },
+  "risk_assessment": {
+    "score": 9,
+    "severity": "LOW",
+    "recommendation": "SAFE"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 51
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 16,
+      "executable": true,
+      "size_bytes": 533
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill reads a local file (`references/drafting-context.txt`) via a Python script and also has capabilities to create and modify files (create_file, str_replace). While the intent appears benign (supporting a documentation workflow), the lack of declared permissions violates the security principle of least privilege. An attacker who could modify the skill's content (e.g., through a supply chain attack or compromised repository) could repurpose these capabilities to read or write arbitrary files, exfiltrating sensitive information or injecting malicious content. The skill also instructs the agent to run `python scripts/load_drafting_context.py`, which executes an external script - a potential vector for arbitrary code execution if that script is altered.",
+      "remediation": "Add explicit permissions declarations to the skill metadata that limit file access to only the necessary files and directories. For example, declare `read: [references/drafting-context.txt]` and `write: [working-directory/*.md]` or similar. Additionally, avoid executing external scripts; instead, inline the script logic or use only file reading capabilities the agent natively supports. Review the script for any security-sensitive operations.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 1,
+    "findings_after_filtering": 1,
+    "limitations": null,
+    "is_complete": true
+  }
+}

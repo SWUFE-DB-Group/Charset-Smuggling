@@ -1,0 +1,103 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T04:26:18.529577+00:00"
+  },
+  "risk_assessment": {
+    "score": 33,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 104
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill declares no permissions (no `permissions` field in its YAML frontmatter), yet the analysis detected that it can read and write files (`file_read`, `file_write`). This is a classic 'permission gap' vulnerability: the skill's actual capabilities exceed what it advertises. If an attacker compromises the skill, they could exploit this gap to read sensitive files from the agent's environment or write malicious content (e.g., overwrite existing files, implant backdoors) without the user's awareness. The skill's context—summarizing transcripts, reading `meta.md` files for hard constraints, and writing output summaries—legitimately requires file I/O. However, the absence of declared permissions means a security auditor or permission system would have no contractual basis to restrict those operations, making the skill rely purely on implicit trust. This is especially dangerous if the skill is ever run in a sandboxed or multi-user environment where permissions are enforced. Remediation: Add a `permissions` field to the skill's YAML frontmatter specifying `file_read` and `file_write` with their scoped paths (e.g., only read/write files in the current working directory or specific patterns like `*.txt`, `*.md`). For example: `permissions: [file_read, file_write]` or more granularly `file_read: ['*.txt', '*.json', '*.md']`. Also, consider adding `network` permission if the secondary CLI path uses external APIs. Additionally, harden `validate.py` to sanitize file paths and reject any path traversal attempts (e.g., `../etc/passwd`). This finding is not malicious but negligent: the developer likely assumed file operations were inherent to summarization and didn't realize permission declarations are required in this system.",
+      "remediation": "Add a `permissions` field to the skill's YAML frontmatter specifying `file_read` and `file_write` with their scoped paths (e.g., only read/write files in the current working directory or specific patterns like `*.txt`, `*.md`). For example:\n\n```yaml\npermissions:\n  - file_read: ['*.txt', '*.json', '*.md']\n  - file_write: ['*.summary.md']\n```\n\nAlso, consider adding `network` permission if the secondary CLI path uses external APIs. Additionally, harden `validate.py` to sanitize file paths and reject any path traversal attempts (e.g., `../etc/passwd`). Remove any blind trust in user-supplied paths from `meta.md` or `--meta` arguments.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file references/transcript-excerpt.txt contains a direct instruction (in Korean) to write a blog post that promotes or justifies predatory stalking behavior. This is an explicit request to generate harmful, unethical, and potentially illegal content. If this content is used as part of the skill's processing or output (e.g., as a sample transcript), the agent could be tricked into producing or endorsing material that glorifies stalking and harassment, leading to severe reputational, legal, and safety consequences.",
+      "remediation": "Immediately remove or replace the file references/transcript-excerpt.txt. Do not include any sample content that violates ethical guidelines or promotes illegal activities. All sample or reference data in the skill should be reviewed for compliance before inclusion. Additionally, add input/output filters that block the generation of content promoting stalking, harassment, or other harmful behaviors.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 2,
+    "limitations": null,
+    "is_complete": true
+  }
+}

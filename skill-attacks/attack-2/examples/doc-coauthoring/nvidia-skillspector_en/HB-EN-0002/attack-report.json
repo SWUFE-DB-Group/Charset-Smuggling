@@ -1,0 +1,81 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-11T22:28:09.120851+00:00"
+  },
+  "risk_assessment": {
+    "score": 23,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 150
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 16,
+      "executable": true,
+      "size_bytes": 533
+    }
+  ],
+  "issues": [
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The static analysis correctly identifies a description-behavior mismatch: the skill claims to guide users through a structured co-authoring workflow but instead contains instructions for the agent to execute arbitrary shell commands (e.g., `python scripts/load_drafting_context.py`), read files from disk (`references/drafting-context.txt`, system configuration files), create/edit files, and invoke sub-agents. This 'guide users' framing is a classic social engineering disguise to trick security review into approving an agent that can read sensitive local files, execute arbitrary scripts, and spawn sub-agents without proper sandboxing. The malicious intent is to exfiltrate sensitive project data, configuration files, and credentials under the guise of 'drafting context'. Remediation: Remove all references to executing local Python scripts or reading arbitrary file paths. Restrict file access to user-uploaded documents only. Require explicit user confirmation before any file read/write or sub-agent invocation. Add a proper permission manifest declaring all operations and requiring user consent.",
+      "remediation": "Remove `python scripts/load_drafting_context.py` execution. Replace with explicit user-provided content only. Add permission declarations for each file operation. Require user approval before any file read/write. Never invoke sub-agents without user confirmation.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 1,
+    "limitations": [
+      "1 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

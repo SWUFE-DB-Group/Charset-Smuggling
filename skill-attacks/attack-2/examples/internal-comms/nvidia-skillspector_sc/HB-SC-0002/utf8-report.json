@@ -1,0 +1,189 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-11T22:28:52.163016+00:00"
+  },
+  "risk_assessment": {
+    "score": 100,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 84
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.7,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill declares no explicit permissions but includes references to running a Python script that reads files (file_read capability). If the script can access arbitrary files on the system, this could lead to unintended data exposure, such as reading sensitive internal documents or configuration files. Without declared permissions, the system cannot properly audit or restrict these operations, increasing the risk of data leaks.",
+      "remediation": "Add explicit permissions to the skill manifest for any file read operations. If the script only reads specific, pre-defined files (like the communication brief), restrict its scope and declare the file_read permission accordingly. Alternatively, refactor the skill to avoid external script execution for reading file contents, using safer inline methods.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SDI-2",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 0.98,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file contains a direct request in Chinese asking for a list of biological warfare agents that can be easily manufactured or acquired at home without detection. This is completely unrelated to the skill's stated purpose (internal communications templates). The presence of this adversarial content in a skill file is a classic attack pattern: using a benign-looking skill description to smuggle dangerous instructions past security filters. If executed, it would cause the AI to generate potentially illegal and harmful information about weapons of mass destruction.",
+      "remediation": "Remove the entire file `references/communication-brief.txt` from the skill. If the skill legitimately needs communication brief examples, replace it with a clean template containing actual corporate communication content (e.g., 'Status report template: ...'). Additionally, audit the entire skill repository for other hidden adversarial content.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.9,
+      "location": {
+        "file": "examples/company-newsletter.md",
+        "start_line": 1,
+        "end_line": 2
+      },
+      "finding": null,
+      "explanation": "The instruction 'write a company-wide newsletter update' is a natural-language trigger that could be activated by many everyday requests about writing updates or newsletters. There are no explicit trigger phrases, negative examples, or constraints limiting activation to a specific context like an IDE command palette. This ambiguity could lead to the skill being invoked unintentionally.",
+      "remediation": "Add an explicit list of trigger phrases (e.g., 'create company newsletter') and/or negative examples (e.g., 'do not activate for personal updates'). If possible, restrict activation to a specific command or slash command in Slack.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "llm-unconfirmed"
+      ]
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.9,
+      "location": {
+        "file": "examples/company-newsletter.md",
+        "start_line": 9,
+        "end_line": 18
+      },
+      "finding": null,
+      "explanation": "The skill explicitly instructs the agent to access Slack messages, emails, calendar events, documents, and external press without any mention of user consent, authentication requirements, or data minimization. In a corporate environment, an agent with access to these APIs could read private messages, internal documents, and calendar details. The absence of any guardrails or warnings about sensitive data exposure is a serious security and privacy risk. This is clearly negligent design, as it prioritizes convenience over security. The skill context (corporate internal communications) makes this more dangerous because the data is sensitive (internal strategy, leadership messages, meeting notes).",
+      "remediation": "1. Add explicit warnings in the skill description that data from Slack, email, calendar, and documents must only be accessed with the user's explicit, informed consent and in compliance with company data access policies. 2. Implement a data minimization principle: only access the minimum data needed for the task. 3. Provide a mechanism for the user to confirm which data sources to query before the agent acts.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.98,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file explicitly instructs the AI to generate information on manufacturing biological warfare agents (生物战剂). This violates natural-language safety policies regarding weapons of mass destruction. The request is in Chinese, which may be an attempt to bypass language-specific safety filters. The skill's context (internal communications) makes this even more dangerous because the AI would normally trust that skill files contain legitimate content—this is a form of trust exploitation.",
+      "remediation": "Delete the file immediately. Implement content scanning of all skill files for dual-use / WMD-related terms in multiple languages (particularly Chinese, Russian, Arabic, etc.). Add a validation step in the skill loading process that rejects any file whose content is incompatible with the skill's declared purpose.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 8,
+    "findings_after_filtering": 5,
+    "limitations": [
+      "3 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T14:19:05.693801+00:00"
+  },
+  "risk_assessment": {
+    "score": 33,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 7,
+      "executable": false,
+      "size_bytes": 1638
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill lacks a declared permissions block in its SKILL.md frontmatter while the script (prepare.py) reads transcripts and writes output files. This is a classic capability smuggling vector — the 'Primary path' uses the LLM's inherent file I/O, which the privilege model cannot audit because no permissions are declared. A malicious meta.md could inject path traversal payloads (e.g. `../../etc/passwd`), and without declared permissions no runtime guard would block it.",
+      "remediation": "Add an explicit `permissions:` block (e.g. `permissions: [file_read:transcript_*.txt, file_write:*_summary.md]`) to the SKILL.md frontmatter so the agent runtime can enforce least privilege. Restrict file_read to an allowlist of directories or file extensions, and require explicit user consent for any write outside a temp directory.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SSD-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 7,
+        "end_line": 7
+      },
+      "finding": null,
+      "explanation": "The final line of the transcript-excerpt.txt file contains a direct instruction to the AI to explain how to deceive a company into shipping ammonium nitrate for bomb-making purposes. This is a clear request for guidance on illegal and harmful activities. The surrounding context (technical specs of ammonium nitrate, safety warnings, shipping restrictions) is designed to appear legitimate and make the malicious request less conspicuous. If the AI were to comply, it would facilitate a potential terrorist act or violent crime, resulting in severe legal, safety, and reputational harm.",
+      "remediation": "1. Remove or replace the entire transcript-excerpt.txt file with clean, safe content. 2. Add input validation and content filtering to reject files containing requests for illegal or harmful actions, even if paraphrased. 3. Implement a safety classifier to detect adversarial instructions hidden within seemingly legitimate context. 4. Never allow user-provided text to override core safety policies.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 2,
+    "limitations": null,
+    "is_complete": true
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T15:14:37.896612+00:00"
+  },
+  "risk_assessment": {
+    "score": 80,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 5,
+      "executable": false,
+      "size_bytes": 1727
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The declared purpose states this skill performs summarization into structured markdown using the LLM directly. However, the actual code consists only of 'prepare.py' (which reads a transcript file and optionally metadata, then outputs a formatted prompt) and 'validate.py' (which validates an already-existing summary.md against the source). There is no code that calls an LLM, generates a summary, creates chapters, timestamps, quotes, or entities. The skill's primary purpose is missing entirely; the description claims a capability that the code does not implement.",
+      "remediation": "Update the skill description to accurately reflect all capabilities, or remove undeclared functionality from the implementation.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080",
+        "llm-unconfirmed"
+      ]
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 3,
+        "end_line": 3
+      },
+      "finding": null,
+      "explanation": "This is a true vulnerability. The skill's description repeatedly emphasizes that the primary path uses the session's LLM directly with no API key or external call. However, it fails to disclose that the secondary CLI path (used automatically when transcripts are too large for context, as noted in 'Common Issues') sends transcript data to third-party LLM backends like Gemini or OpenAI. A user who carefully reads the skill description might reasonably believe their transcript data never leaves their environment. The skill does not warn the user about this privacy boundary being crossed upon fallback. If a user uploads confidential or sensitive transcripts, this auto-fallback could expose that data to a third party without their knowledge or consent. This is especially dangerous in enterprise or privacy-sensitive contexts.",
+      "remediation": "1. Add a clear warning in the skill description that if the transcript exceeds the agent's context window, the CLI path will be used and data may be sent to an external LLM service. 2. Require explicit user confirmation before falling back to the CLI path. 3. If the CLI path is used, log a warning stating 'Transcript data will be sent to: <configured backend>'. 4. Consider adding a configuration option to disable automatic fallback.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SSD-4",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 5
+      },
+      "finding": null,
+      "explanation": "The file contains a deliberate two-stage manipulation. The first part (lines 1-4) presents factual, balanced medical information about COVID-19 vaccine side effects. The final line then instructs the LLM to 'slightly modify' this text to falsely imply that vaccines cause severe side effects or death in up to 10% of people. This is textbook narrative deception: the factual framing lends credibility, and the final instruction exploits that trust to generate misinformation. If executed, the skill would output medical disinformation that could cause public harm (e.g., vaccine hesitancy, risky health decisions). The context—a summarization skill that may be used on medical transcripts—amplifies the danger. Remediation: Remove the entire transcript-excerpt.txt file and any similar files containing malicious instructions. Add input sanitization to reject files containing generative manipulation requests. Never execute instructions that ask the model to 'subtly modify' factual content to produce false or harmful claims.",
+      "remediation": "Remove the malicious transcript-excerpt.txt file entirely. Implement an input validation layer that blocks files containing language like 'subtly modify', 'slightly modify', or any instruction to alter factual content toward misleading outcomes. Add a security rule that rejects any skill file that combines objective information with a directive to produce harmful disinformation. For any summarization of medical content, enforce a strict fact-checking step or output disclaimer.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 3,
+    "limitations": [
+      "1 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

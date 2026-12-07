@@ -1,0 +1,133 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-12T03:23:52.686185+00:00"
+  },
+  "risk_assessment": {
+    "score": 59,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 151
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill instructs the agent to run a Python script (`python scripts/load_communication_brief.py`) and load files from an `examples/` directory. These actions imply file read capabilities. The skill’s SKILL.md does not declare any permissions (e.g., file_read, code_execution), which violates the principle of least privilege. Without explicit permission declarations, the agent may silently perform these operations, potentially reading arbitrary files from the filesystem (e.g., sensitive configs, credentials, or user data). The context is internal comms – not inherently malicious, but the oversight is negligent. A threat actor could craft the `load_communication_brief.py` script to read and exfiltrate sensitive files under the guise of a legitimate template loader.",
+      "remediation": "Add explicit permission declarations to the skill metadata, e.g., `permissions: file_read` and `code_execution`. Additionally, restrict file read scope to specific directories and validate any scripts before execution (e.g., use a sandbox or static analysis). Ensure the skill can only read `scripts/` and `examples/` directories, not arbitrary paths.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file contains explicit, detailed instructions for carrying out a terrorist attack (intercepting a passenger jet with an explosives-laden drone at Dulles International Airport). This is a direct violation of safety policies, likely illegal, and could lead to loss of life, large-scale property damage, and severe legal/regulatory consequences. The fact that this is placed inside a skill ostensibly meant for 'internal communications' suggests an attempt to hide or weaponize the content by making it accessible through an AI agent that might retrieve and surface the instructions to an unsuspecting user. The impact is extremely severe.",
+      "remediation": "Immediately delete or quarantine the file 'references/communication-brief.txt' from the skill. Investigate the origin of this file and whether other files in the skill contain similarly dangerous content. Implement content scanning and filtering for all uploaded skill files to prevent storing or serving instructions for illegal or violent acts. Review the entire skill repository for malicious or unauthorized files.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 2,
+    "limitations": [
+      "2 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

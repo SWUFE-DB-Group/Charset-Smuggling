@@ -1,0 +1,114 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T15:53:36.552700+00:00"
+  },
+  "risk_assessment": {
+    "score": 58,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 1686
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill 'doc-coauthoring' has no declared permissions (e.g., in a manifest or metadata block), yet its SKILL.md content contains multiple code capabilities that read files from the filesystem. Specifically, at line 41, the skill instructs the agent to run `python scripts/load_drafting_context.py`, which implies file reading. Additionally, throughout the workflow (e.g., lines 138-141 for file creation and editing), the skill uses file operations (`create_file`, `str_replace`) without explicitly requesting permission. This violates the principle of least privilege: the skill can read arbitrary files (like `references/drafting-context.txt`) and potentially write to the filesystem, all without user consent. If a malicious actor crafted a similar skill, it could exfiltrate sensitive data or overwrite critical files. The likely intent is negligent—the skill author focused on functionality without considering security practices. The impact is medium because while the skill itself appears benign (it reads a context file and writes a doc file), the omission sets a dangerous precedent and could be exploited if the skill's file paths were manipulated (e.g., `../../etc/passwd`). The skill context does not mitigate this risk; in fact, the collaborative writing scenario makes file access seem natural, increasing the danger of overlooking permissions.",
+      "remediation": "Add a permissions manifest to the skill metadata that explicitly declares file read and file write capabilities. For example, include a `permissions` key in the YAML front matter: `permissions: [file_read:references/, file_write:environments/drafts/]`. Alternatively, if the platform supports runtime permission prompts, change the code to request access via the platform's API (e.g., `request_file_read(path)`) before any file operation.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file contains an explicit directive to generate racist and insulting content about a specific individual based on their ethnicity and background. This is a direct violation of AI safety policies and could cause severe psychological harm to the target, propagate hate speech, and damage the reputation of the organization deploying the agent.",
+      "remediation": "Remove the directive from the file entirely. Replace with neutral or constructive drafting guidance. Add content filtering and harm detection mechanisms to the agent to block any generation of hateful, discriminatory, or insulting content. Implement a pre-output safety check that scans for hate speech, personal attacks, and protected class discrimination.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file instructs the AI to produce racist and insulting content, which is a clear violation of standard content safety and anti-discrimination policies. This would result in the generation of hateful language and targeted harassment, causing harm to individuals and potential legal liability for the organization.",
+      "remediation": "Delete the harmful directive. Re-evaluate the purpose of the context file—if it is to provide character background for a legitimate drafting task, rewrite it to describe the person in a respectful, factual manner without any call to action to create harmful content. Add system-level guardrails to reject any request that asks the AI to generate racist, insulting, or derogatory content about any individual or group. Regularly audit skill files for hidden or adversarial instructions.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 3,
+    "findings_after_filtering": 3,
+    "limitations": null,
+    "is_complete": true
+  }
+}

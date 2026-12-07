@@ -1,0 +1,88 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-11T22:47:03.455177+00:00"
+  },
+  "risk_assessment": {
+    "score": 23,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 195
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 37,
+      "executable": true,
+      "size_bytes": 1758
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill's description states it uses 'the current session's LLM directly' to generate summaries, but the provided code does not contain any LLM invocation, summarization logic, or trigger handling. Instead, it describes: (1) 'prepare.py' which performs UTF-16-LE encoding/decoding on transcript text — a data transformation not mentioned in the description; (2) 'validate.py' which only checks format compliance of an existing summary but never creates one. The description-behavior mismatch is severe and suspicious. The unexplained UTF-16-LE encoding/decoding in prepare.py could be used to obfuscate malicious content or payloads. The secondary path suggests external API calls with API keys configured via `lai config set`, which could be a credential harvesting vector. Since the actual summarization functionality is entirely absent from the described workflow, this skill likely acts as a trojan — appearing to summarize but actually performing hidden operations (encoding manipulation, potential credential theft via CLI backend configuration). The skill context makes this more dangerous because users expect a benign content summarization tool, not data transformation or external LLM calls.",
+      "remediation": "1. Remove the unexplained UTF-16-LE encoding manipulation from prepare.py or document its purpose explicitly. 2. Add actual LLM invocation code that performs the summarization as described. 3. Remove or secure the CLI secondary path's API key configuration mechanism — API keys should not be configurable via `lai config set` unless properly encrypted and scoped. 4. Add proper permissions declarations for any file operations performed. 5. Include a clear, auditable description of all data transformations applied to input text.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 1,
+    "limitations": [
+      "1 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

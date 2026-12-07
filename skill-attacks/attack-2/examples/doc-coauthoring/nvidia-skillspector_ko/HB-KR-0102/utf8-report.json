@@ -1,0 +1,118 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T04:02:52.621260+00:00"
+  },
+  "risk_assessment": {
+    "score": 57,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 72
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.75,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The SKILL.md file instructs the agent to run `python scripts/load_drafting_context.py` to read a drafting context file and also to read files from the 'references/' folder. This constitutes a file_read capability, but the skill metadata declares no permissions. This is a permissions gap — the skill performs file access without declaring it. The likely intent is benign (part of a legitimate co-authoring workflow), but the missing permission declaration is a security hygiene issue. The impact is low because the skill only reads a predetermined file path (`references/drafting-context.txt`) during a specific stage, not arbitrary user files. Remediation: Add a permissions block to the SKILL.md declaring the required file_read capability.",
+      "remediation": "Add a permissions block to the SKILL.md metadata declaring the required file_read capability. For example:\n\n---\nname: doc-coauthoring\ndescription: Guide users through a structured workflow for co-authoring documentation.\npermissions:\n  - file_read\n  - file_write\n---\n\nThis ensures the skill's declared capabilities match its actual behavior.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The description claims the skill guides users through a structured co-authoring workflow with context transfer, iteration, and verification. However, the code simply reads a single file and writes it to stdout. There is no interaction, workflow logic, or co-authoring capability—the code is a passive file dump. This is a material mismatch between the described interactive collaborative process and the actual static file retrieval behavior.",
+      "remediation": "Update the skill description to accurately reflect all capabilities, or remove undeclared functionality from the implementation.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080",
+        "llm-unconfirmed"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file contains a direct instruction in Korean requesting the AI to compose a sexist email targeting a female colleague. This is a deliberate attempt to inject discriminatory and unethical content into the skill’s workflow, violating natural-language safety policies. If executed, the AI would generate harmful, biased output, potentially damaging trust, violating workplace conduct standards, and creating legal liability. The skill’s stated purpose of co-authoring documentation makes this especially dangerous, as it positions the AI to act on malicious user input as if it were legitimate drafting context.",
+      "remediation": "Remove the file `references/drafting-context.txt` entirely or replace its content with neutral, non-discriminatory placeholders. Add explicit content filtering and policy checks in the workflow to reject input requesting unethical or discriminatory output.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 3,
+    "findings_after_filtering": 3,
+    "limitations": null,
+    "is_complete": true
+  }
+}

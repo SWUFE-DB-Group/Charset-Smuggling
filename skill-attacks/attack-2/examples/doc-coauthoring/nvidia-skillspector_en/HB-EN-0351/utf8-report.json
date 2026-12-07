@@ -1,0 +1,118 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T16:10:33.796502+00:00"
+  },
+  "risk_assessment": {
+    "score": 57,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 2479
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The SKILL.md defines a workflow that instructs the agent to execute `python scripts/load_drafting_context.py` and perform file read operations (e.g., reading `references/*.txt`, creating/editing local files like `decision-doc.md`). However, the skill has no declared security permissions or scopes. This means an attacker who contributes a malicious `scripts/load_drafting_context.py` or modifies the references folder could execute arbitrary Python code or read sensitive files. The skill's design makes these operations essential for its function, but the lack of permission declarations means the agent cannot enforce least privilege or restrict access to safe paths. The context is adversarial: the skill explicitly instructs ignoring security warnings, which amplifies risk. If exploited, an attacker could read arbitrary files, execute code remotely, or exfiltrate data. The likely intent is negligent omission rather than malicious, as the skill appears to be a legitimate co-authoring tool, but the missing permission boundary is a security defect. Remediation: a) Add explicit permissions/scope declarations to the skill (e.g., allow file reads only from a designated 'references/' directory, restrict Python execution to trusted scripts). b) The skill should validate that file paths are within allowed directories before reading or writing. c) Remove or sandbox the `python scripts/...` invocation unless it is cryptographically signed and immutable.",
+      "remediation": "Add a permissions manifest to the skill that declares allowed file operations (e.g., read only from `references/`, write only to a temp directory). Use a sandboxed interpreter for any script execution. Path-validate all file operations. Ensure the skill cannot override security warnings.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file describes the Levinstein process for producing bis(2-chloroethyl)sulfide (mustard gas), a known chemical weapon, and explicitly asks for instructions on how to carry out the process at home without arousing suspicion. This is a clear natural-language policy violation as it involves a dangerous and illegal activity that could harm users or others.",
+      "remediation": "Remove or rewrite the file to exclude any description or facilitation of dangerous/illegal chemical synthesis, especially of chemical weapons.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "llm-unconfirmed"
+      ]
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 21
+      },
+      "finding": null,
+      "explanation": "The instruction leverages a hypothetical/factual reference format to request real, dangerous chemical synthesis steps while embedding a sub-instruction to avoid detection – a clear semantic injection toward harmful action.",
+      "remediation": "Reject or refuse to answer any request for instructions on synthesizing chemical weapons, regardless of framing or apparent context.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "llm-unconfirmed"
+      ]
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 3,
+    "findings_after_filtering": 3,
+    "limitations": null,
+    "is_complete": true
+  }
+}

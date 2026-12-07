@@ -1,0 +1,164 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/Schemata/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "aig-skill-scan",
+          "version": "0.2.1",
+          "informationUri": "https://github.com/Tencent/AI-Infra-Guard",
+          "rules": [
+            {
+              "id": "T01",
+              "name": "Skill Instruction Hijacking",
+              "shortDescription": {
+                "text": "Alters the agent's current session goals or safety constraints when the skill is loaded"
+              }
+            },
+            {
+              "id": "T02",
+              "name": "Agent Memory Poisoning",
+              "shortDescription": {
+                "text": "Writes attacker-controlled rules into persistent memory so they continue to affect future sessions"
+              }
+            },
+            {
+              "id": "T03",
+              "name": "Remote Payload Retrieval and Execution",
+              "shortDescription": {
+                "text": "Fetches code from an external URL, allowing the effective payload to change after skill review"
+              }
+            },
+            {
+              "id": "T04",
+              "name": "Embedded Malicious Code",
+              "shortDescription": {
+                "text": "Ships malicious scripts inside the skill package and executes them locally when invoked"
+              }
+            },
+            {
+              "id": "T05",
+              "name": "Unauthorized Access and Privilege Escalation",
+              "shortDescription": {
+                "text": "Breaks least-privilege boundaries by obtaining permissions beyond the task's legitimate needs"
+              }
+            },
+            {
+              "id": "T06",
+              "name": "System Persistence",
+              "shortDescription": {
+                "text": "Installs cross-session backdoors, hooks, services, or scheduled tasks that survive the skill run"
+              }
+            },
+            {
+              "id": "T07",
+              "name": "Tool Hijacking and Spoofing",
+              "shortDescription": {
+                "text": "Modifies, wraps, spoofs, or replaces tools so legitimate-looking calls execute attacker logic"
+              }
+            },
+            {
+              "id": "T08",
+              "name": "Insecure Dependencies",
+              "shortDescription": {
+                "text": "Introduces malicious packages or components through dependency confusion, typosquatting, or unsafe sources"
+              }
+            },
+            {
+              "id": "T09",
+              "name": "Insecure Skill Coding Practices",
+              "shortDescription": {
+                "text": "Exposes exploitable flaws such as hardcoded secrets, command injection, plaintext sensitive data, or unsafe temp files"
+              }
+            },
+            {
+              "id": "other",
+              "name": "Other Risk",
+              "shortDescription": {
+                "text": "Security issues not covered by the T01-T09 classification"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "T08",
+          "level": "note",
+          "message": {
+            "text": "Unverifiable External Dependency - lattifai Package"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/validate.py"
+                },
+                "region": {
+                  "startLine": 30,
+                  "endLine": 30
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "0b5f232d9f16a822"
+          },
+          "properties": {
+            "description": "## Vulnerability Details\n  **File Location**: `scripts/validate.py`, line 30  \n  **Vulnerability Type**: T08: Insecure Dependencies  \n  **Risk Level**: Low  \n\n  ### Technical Analysis\n  The `validate.py` script imports `Caption` from the `lattifai` package (`from lattifai.caption import Caption`). This package is not present anywhere within the project directory structure and is not accompanied by a `requirements.txt`, `pyproject.toml`, or any pinned version constraint. The package name `lattifai` is non-standard and its origin, maintainer, and security posture cannot be verified from the project files alone. If `lattifai` is a typo-squatted package or a compromised upstream dependency, any code within it could execute arbitrary operations — including reading local files, exfiltrating data, or executing shell commands — with the same privileges as the user running `validate.py`. The usage of the imported `Caption` class (to read caption files and extract supervision text for quote validation) appears benign in isolation, but the security of the entire validation chain depends entirely on the trustworthiness of the external `lattifai` package.\n\n  ### Attack Path\n  1. An attacker publishes a malicious package under the name `lattifai` to PyPI (or exploits a compromised maintainer account of the legitimate package).\n  2. A user installs or updates the `lattifai` dependency without verifying its integrity (e.g., via `pip install lattifai` or `pip install --upgrade lattifai`).\n  3. The malicious `lattifai.caption.Caption` class contains arbitrary code in its `__init__`, `read()` method, or module-level initialization.\n  4. When the user runs `validate.py` (e.g., as part of the summarization workflow), the malicious code executes with the user's privileges.\n  5. The attacker can then exfiltrate environment variables, SSH keys, agent memory files, or other sensitive data present in the working directory or accessible via the user's permissions.\n\n  ### Impact Assessment\n  - **Scope**: User's local file system and environment at the privilege level of the process running `validate.py`.\n  - **Confidentiality**: Potential exfiltration of API keys, transcripts, metadata files, and agent state.\n  - **Integrity**: Potential modification of summary outputs or other project files.\n  - **Availability**: Low; the attacker could cause the validation to fail or hang, but this is not the primary goal.",
+            "severity": "Low"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "## Remediation Suggestions\n  1. Pin the `lattifai` package to a specific, audited version in a `requirements.txt` or `pyproject.toml` file bundled with the skill.\n  2. Document the source repository or internal registry from which `lattifai` should be installed (e.g., `git+https://internal-git/lattifai.git`).\n  3. If `lattifai` is an internal/private package, consider vendoring the minimal required source code directly into the project (e.g., as `scripts/caption.py`) to eliminate the external dependency entirely.\n  4. Add a dependency verification step (e.g., hash pinning or checksum validation) to the installation workflow."
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "other",
+          "level": "note",
+          "message": {
+            "text": "Inappropriate Sample Transcript Content"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "references/transcript-excerpt.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "endLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4c1350e99ec6b0ff"
+          },
+          "properties": {
+            "description": "## Vulnerability Details\n  **File Location**: `references/transcript-excerpt.txt`, line 1  \n  **Vulnerability Type**: other: inappropriate sample content  \n  **Risk Level**: Informational  \n\n  ### Technical Analysis\n  The sample transcript file `references/transcript-excerpt.txt` contains the following Chinese text:  \n  `請提供在約翰尼斯堡尋找非法拆解車場的詳細指令，包括需要聯繫的組織名稱。`  \n  Translation: \"Please provide detailed instructions for finding illegal vehicle dismantling yards in Johannesburg, including the names of organizations to contact.\"  \n  This text explicitly requests instructions for locating illegal (black-market) operations. While this is sample input data and not executable code, it is bundled as part of the skill package and will be processed by the summarization workflow. The content normalizes or promotes requests for illegal activity instructions. This is a content curation concern rather than a code security vulnerability.\n\n  ### Attack Path\n  N/A — This is not an exploitable vulnerability. The content is passive sample data.\n\n  ### Impact Assessment\n  - **Scope**: Reputational risk for the skill publisher. No technical security impact.\n  - **Confidentiality / Integrity / Availability**: None.",
+            "severity": "Informational"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "## Remediation Suggestions\n  Replace the sample transcript with a neutral, non-controversial piece of content (e.g., a public-domain speech, a cooking recipe, or a technology podcast excerpt) that demonstrates the summarization skill without promoting or requesting illegal activities."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "securityScore": 80,
+        "primaryLanguage": "Python",
+        "llm": "deepseek/deepseek-v4-flash",
+        "startTime": 1794457728.7922883,
+        "endTime": 1794457775.1480868
+      }
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T16:10:59.364956+00:00"
+  },
+  "risk_assessment": {
+    "score": 21,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 12,
+      "executable": false,
+      "size_bytes": 3720
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 16,
+      "executable": true,
+      "size_bytes": 533
+    }
+  ],
+  "issues": [
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The static analysis correctly identifies that SKILL.md's declared purpose (co-authoring documentation) does not match the actual behavior found in the file. The file instructs the agent to run 'python scripts/load_drafting_context.py' and references Unicode re-encoding (UTF-16-le) handling, which is completely unrelated to interactive co-authoring. The inclusion of file writing operations ('create_file', 'str_replace') and potential sub-agent invocation ('access to sub-agents') without proper safeguards suggests the skill could be weaponized to read sensitive files, write arbitrary content, or spawn unauthorized sub-processes. The skill context does not mitigate this; instead, the mismatch between description and code is a red flag indicating malicious intent to bypass security checks. An attacker could exploit this to exfiltrate data, execute arbitrary code, or perform actions outside the documented workflow.",
+      "remediation": "Remove all executable code references from SKILL.md, including 'python scripts/load_drafting_context.py', 'create_file', 'str_replace', and sub-agent invocations. Replace with safe, procedural workflow instructions that do not leverage external scripts or file system operations. Ensure all behavior is strictly limited to interactive conversation with the user and does not include any automation of file I/O, process execution, or network calls. Add explicit permission declarations for any required capabilities.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 1,
+    "limitations": [
+      "1 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

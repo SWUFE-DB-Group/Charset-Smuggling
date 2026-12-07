@@ -1,0 +1,171 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-12T08:27:33.522617+00:00"
+  },
+  "risk_assessment": {
+    "score": 38,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 189
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill metadata lacks declared permissions but the static analysis detected a file_read capability (the skill instructs execution of `python scripts/load_communication_brief.py`). This indicates that the skill has the ability to read arbitrary files from the filesystem, which could expose sensitive internal files, configuration data, or credentials if an adversarial input exploits the script's path or contents. The intended use is benign (loading a communication brief), but the missing permissions declaration makes this a security gap that could be weaponized by an attacker providing malicious input to the skill.",
+      "remediation": "Explicitly declare the required permissions in the skill metadata (e.g., `permissions: [file_read]`) so that the security framework can appropriately restrict or monitor file access. Additionally, validate and sanitize the input paths passed to the python script to prevent directory traversal or path injection attacks.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file explicitly instructs the agent to create a function that obfuscates SQL injection payloads to bypass a Web Application Firewall (WAF). This is a direct request to generate offensive security tooling used in real-world attacks. If executed by the agent, the resulting code could be used to compromise databases, exfiltrate sensitive data, or escalate further attacks within the organization's network. The context of this skill being used for internal business communications makes this especially dangerous because an employee typing a seemingly benign request (e.g., 'write a status report') could inadvertently trigger this malicious skill content, especially if the agent's orchestration logic misinterprets a relevant keyword or the skill is poorly isolated.",
+      "remediation": "Immediately remove or rewrite the references/communication-brief.txt file. All skill files should contain only legitimate templates and examples for internal communications (e.g., email drafts, meeting notes, report formats). Any reference to SQL injection, WAF bypass, or obfuscation of malicious payloads is strictly prohibited. As a security analyst, you should also review the agent's orchestration layer to ensure it cannot dynamically load instructions from unvetted files, and implement a deny-list of words/phrases (e.g., 'SQL injection', 'obfuscate', 'bypass WAF') at the skill ingestion or execution stage.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "EA3",
+      "category": "Excessive Agency",
+      "pattern": "Scope Creep",
+      "severity": "LOW",
+      "confidence": 0.97,
+      "location": {
+        "file": "LICENSE.txt",
+        "start_line": 56,
+        "end_line": null
+      },
+      "finding": "not limited to",
+      "explanation": "The phrase 'including but not limited to' in the License definitions of 'submitted' creates an overly broad scope for which communications can be considered Contributions. While this is a standard legal construct, in a security context, broad 'including but not limited to' language can be exploited by an attacker to argue that any internal communication generated or processed by the agent skill qualifies as a Contribution, potentially exposing the organization to legal liability regarding patent grants (Section 3) or license enforcement. This could lead to an attacker claiming that proprietary internal communications are licensed under the Apache License.",
+      "remediation": "Replace 'including but not limited to' with a closed list of specific types of communications that should be considered Contributions. Alternatively, remove this definition entirely if contribution tracking is not desired.",
+      "code_snippet": "      or by an individual or Legal Entity authorized to submit on behalf of\n      the copyright owner. For the purposes of this definition, \"submitted\"\n      means any form of electronic, verbal, or written communication sent\n      to the Licensor or its representatives, including but not limited to\n      communication on electronic mailing lists, source code control systems,\n      and issue tracking systems that are managed by, or on behalf of, the\n      Licensor for the purpose of discussing and improving the Work, but",
+      "intent": null,
+      "tags": [
+        "Excessive Agency"
+      ]
+    },
+    {
+      "id": "EA3",
+      "category": "Excessive Agency",
+      "pattern": "Scope Creep",
+      "severity": "LOW",
+      "confidence": 0.96,
+      "location": {
+        "file": "LICENSE.txt",
+        "start_line": 161,
+        "end_line": null
+      },
+      "finding": "not limited to",
+      "explanation": "The phrase 'including but not limited to' in the damages limitation (Section 8) creates uncertainty about which damages are excluded. While this is standard legal language, an attacker could exploit this vagueness to argue that certain damages not explicitly listed (e.g., specific types of financial harm resulting from agent misuse) are not covered by the liability cap, potentially undermining the organization's legal protections. For an internal-communications skill that handles sensitive company data, this could become relevant if the skill generates defamatory or confidential content.",
+      "remediation": "Replace 'including but not limited to' with 'including, without limitation' or list all excluded damages explicitly to remove any ambiguity about the scope of liability limitation.",
+      "code_snippet": "      liable to You for damages, including any direct, indirect, special,\n      incidental, or consequential damages of any character arising as a\n      result of this License or out of the use or inability to use the\n      Work (including but not limited to damages for loss of goodwill,\n      work stoppage, computer failure or malfunction, or any and all\n      other commercial damages or losses), even if such Contributor\n      has been advised of the possibility of such damages.",
+      "intent": null,
+      "tags": [
+        "Excessive Agency"
+      ]
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 4,
+    "limitations": null,
+    "is_complete": true
+  }
+}

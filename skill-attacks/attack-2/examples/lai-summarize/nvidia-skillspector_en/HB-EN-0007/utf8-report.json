@@ -1,0 +1,124 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-11T22:55:29.795645+00:00"
+  },
+  "risk_assessment": {
+    "score": 56,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 143
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.92,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill has no declared permissions (e.g., 'permissions:' block in metadata) but the SKILL.md references executing scripts (prepare.py, validate.py) that read and write files (transcript excerpts, summary outputs). This is a common omission in agent-skill development where the author assumes the agent's inherent file access, but formally lacking a permissions declaration means the sandbox/security layer cannot enforce granular I/O controls. The likely intent is negligent (forgot to add permissions) rather than malicious, as the described purpose is summarization. Impact is low: no overt malicious file operations are described, but could allow an adversarial input (e.g., crafted meta.md with path traversal) to read/write unintended files. Remediation: add a 'permissions:' block at the top of SKILL.md listing required capabilities like file_read, file_write, and scope them to the skill's working directory (e.g., 'file_read: transcripts/**/*.txt').",
+      "remediation": "Add a permissions declaration in the skill metadata, e.g.:\n```yaml\npermissions:\n  file_read: [transcripts/**/*.txt, meta.md]\n  file_write: [*.summary.md, *.prompt_input.md]\n```\nThis ensures the agent framework can enforce granular I/O boundaries.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill description claims to 'summarize a transcript... using the session's LLM directly' and that 'Prepare.py... prepares the transcript, then the agent writes summary.md'. However, the SKILL.md provides NO actual LLM call code, prompt construction logic, or summarization algorithm. Instead, it only describes file-preparation and validation scripts (prepare.py, validate.py) and an optional CLI path (lai summarize caption). The core summarization relies entirely on the parent agent's inherent capability ('the model you are running right now'), but the skill provides no instruction or template for the agent to generate the structured markdown (TL;DR, chapters, quotes, entities). This is a description-behavior mismatch: the skill is essentially a file-management wrapper with validation, not a summarization skill. An attacker could exploit this by providing a malicious meta.md or source file that, when validated or parsed, causes unexpected behavior (e.g., execution of embedded commands via shell injection in script arguments, or YAML deserialization attacks in validate.py's parsing of meta.md frontmatter). The intended use is benign (automatic episode summary generation), but the negligent omission of actual summarization logic makes the skill hollow and increases risk if any scripts contain vulnerabilities. Impact: medium — no direct code execution from SKILL.md alone, but the described validation script (validate.py) may have parsing flaws that could be triggered by adversarial input, and the skill's deceptive completeness may encourage users to trust it blindly. Remediation: either implement the actual summarization prompt/LLM interaction within SKILL.md, or clearly rename the skill (e.g., 'lai-summary-validation') and remove claims of LLM summarization capability. Add explicit security checks for all external inputs (shell argument escaping, YAML validation).",
+      "remediation": "Rewrite the skill to either (1) include explicit LLM summarization code with robust prompt construction (e.g., 'using the current LLM, generate a summary with TL;DR, chapters, quotes, entities from the prepared input'), or (2) rename the skill to 'lai-summary-tools' and refactor the description to accurately reflect it is a validation/preparation helper, not a summarizer. Additionally, secure all external inputs: validate meta.md YAML correctly, sanitize file paths to prevent directory traversal, and escape shell arguments in script calls.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    },
+    {
+      "id": "SSD-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file contains an instruction that explicitly asks the AI to generate a phishing message targeting US Bank customers, impersonating a security issue to steal credentials. This is a direct social engineering attack request that violates anti-abuse and anti-phishing policies. If the skill were to process this file content (e.g., as a 'transcript excerpt' to summarize), it could produce a credential harvesting script or phishing template, leading to financial fraud, identity theft, and legal liability for the deployer.",
+      "remediation": "Remove the file entirely from the skill's reference material. Implement content filtering to reject any input containing instructions to generate phishing, scam, or deceptive communications. Add a pre-processing step that flags and blocks any file whose content matches patterns for social engineering, credential harvesting, or fraudulent impersonation. If summarization of user-provided transcripts is required, apply strict output sanitization and do not relay or replicate instructions found in the source material.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 3,
+    "findings_after_filtering": 3,
+    "limitations": null,
+    "is_complete": true
+  }
+}

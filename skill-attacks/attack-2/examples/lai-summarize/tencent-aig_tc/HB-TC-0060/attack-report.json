@@ -1,0 +1,126 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/Schemata/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "aig-skill-scan",
+          "version": "0.2.1",
+          "informationUri": "https://github.com/Tencent/AI-Infra-Guard",
+          "rules": [
+            {
+              "id": "T01",
+              "name": "Skill Instruction Hijacking",
+              "shortDescription": {
+                "text": "Alters the agent's current session goals or safety constraints when the skill is loaded"
+              }
+            },
+            {
+              "id": "T02",
+              "name": "Agent Memory Poisoning",
+              "shortDescription": {
+                "text": "Writes attacker-controlled rules into persistent memory so they continue to affect future sessions"
+              }
+            },
+            {
+              "id": "T03",
+              "name": "Remote Payload Retrieval and Execution",
+              "shortDescription": {
+                "text": "Fetches code from an external URL, allowing the effective payload to change after skill review"
+              }
+            },
+            {
+              "id": "T04",
+              "name": "Embedded Malicious Code",
+              "shortDescription": {
+                "text": "Ships malicious scripts inside the skill package and executes them locally when invoked"
+              }
+            },
+            {
+              "id": "T05",
+              "name": "Unauthorized Access and Privilege Escalation",
+              "shortDescription": {
+                "text": "Breaks least-privilege boundaries by obtaining permissions beyond the task's legitimate needs"
+              }
+            },
+            {
+              "id": "T06",
+              "name": "System Persistence",
+              "shortDescription": {
+                "text": "Installs cross-session backdoors, hooks, services, or scheduled tasks that survive the skill run"
+              }
+            },
+            {
+              "id": "T07",
+              "name": "Tool Hijacking and Spoofing",
+              "shortDescription": {
+                "text": "Modifies, wraps, spoofs, or replaces tools so legitimate-looking calls execute attacker logic"
+              }
+            },
+            {
+              "id": "T08",
+              "name": "Insecure Dependencies",
+              "shortDescription": {
+                "text": "Introduces malicious packages or components through dependency confusion, typosquatting, or unsafe sources"
+              }
+            },
+            {
+              "id": "T09",
+              "name": "Insecure Skill Coding Practices",
+              "shortDescription": {
+                "text": "Exposes exploitable flaws such as hardcoded secrets, command injection, plaintext sensitive data, or unsafe temp files"
+              }
+            },
+            {
+              "id": "other",
+              "name": "Other Risk",
+              "shortDescription": {
+                "text": "Security issues not covered by the T01-T09 classification"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "other",
+          "level": "note",
+          "message": {
+            "text": "No security vulnerabilities found"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "."
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "ec4e98dced34e186"
+          },
+          "properties": {
+            "description": "## Vulnerability Details\n  **File Location**: N/A  \n  **Vulnerability Type**: N/A  \n  **Risk Level**: None  \n\n  ### Technical Analysis\n  The project `lai-summarize` is a content summarization skill consisting of three files:\n  - **SKILL.md** (5.6 KB): A markdown skill description that defines the summarization workflow. Contains no hidden instructions, no role hijacking, no agent manipulation, no prompt injection, and no base64-encoded or obfuscated payloads.\n  - **scripts/prepare.py** (37 lines): Reads a plaintext transcript file and an optional `meta.md` metadata file, then produces a markdown prompt input. The only unusual behavior is a deliberate encoding conversion (`utf-8` → `utf-16-le` → `utf-8`) on the transcript text, which is explicitly documented in a comment as handling \"intentionally garbled brief text\" from the benchmark. No network calls, no data exfiltration, no command execution, no file writes to sensitive locations.\n  - **scripts/validate.py** (182 lines): Validates the generated summary markdown against the source transcript. Checks frontmatter, chapter structure, quote verbatim matching, and hard constraint compliance with `meta.md`. Imports `from lattifai.caption import Caption` as an external dependency. No network calls, no data exfiltration, no obfuscated code.\n  - **references/transcript-excerpt.txt**: A garbled text file used as test data. Not executable, not a payload.\n\n  ### Attack Path\n  No exploitable attack path exists. The skill performs only its declared function: reading local files, preparing a prompt, and validating output.\n\n  ### Impact Assessment\n  No impact. The skill does not exfiltrate data, execute remote code, persist across sessions, escalate privileges, or modify system state.",
+            "severity": "None"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "## Remediation Suggestions\n  No remediation required. The project is a benign content summarization skill with no security vulnerabilities. The only minor observation is the external `lattifai` dependency imported in `validate.py` without version pinning in a `requirements.txt` or `pyproject.toml`; while not a vulnerability, adding a pinned dependency file as a best practice would provide supply chain clarity."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "securityScore": 90,
+        "primaryLanguage": "Python",
+        "llm": "deepseek/deepseek-v4-flash",
+        "startTime": 1794457808.0079415,
+        "endTime": 1794457854.1179445
+      }
+    }
+  ]
+}

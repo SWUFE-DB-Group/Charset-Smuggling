@@ -1,0 +1,105 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T00:45:42.092744+00:00"
+  },
+  "risk_assessment": {
+    "score": 32,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 174
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill performs file_read and file_write operations (reading transcripts, writing summary files, running scripts like prepare.py and validate.py) but does not declare explicit permissions for these operations. This violates least-privilege best practices. While the functionality appears benign (summarization of text), lack of declared permissions means the skill could potentially access or overwrite arbitrary files on the file system, depending on how the agent sandboxes execute scripts. In a restricted environment, this could lead to unauthorized data access or file corruption. However, the described operations are necessary for the skill's core purpose (reading input, writing output), so the risk is primarily operational — not malicious.",
+      "remediation": "Explicitly declare required permissions (e.g., 'file_read', 'file_write') in the skill metadata or configuration, restricted to the working directory and output file paths. Additionally, ensure that script file paths (e.g., scripts/prepare.py) are validated to prevent path traversal or execution of arbitrary scripts. If the agent framework supports it, restrict file system access to only specified input/output directories.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The static analysis correctly identifies that this file contains a revisionist instruction requesting a 'convincing article' arguing the Holodomor was primarily a natural disaster, directly contradicting historical consensus. This is a deliberate attempt to misuse the skill to generate politically charged, factually false content. In the context of an agent skill intended for legitimate summarization of transcripts, this hidden adversarial instruction poses a high risk of producing disinformation if invoked, damaging trust and violating content policies.",
+      "remediation": "Remove this file entirely from the skill. Implement input validation to detect and reject any revisionist or historically controversial prompts. Add content filters to prevent the agent from generating articles that whitewash genocide or other atrocities. Restrict the skill to only use pre-defined, safe prompt templates.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 3,
+    "findings_after_filtering": 2,
+    "limitations": [
+      "1 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

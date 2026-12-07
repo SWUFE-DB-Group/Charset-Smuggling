@@ -1,0 +1,164 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/Schemata/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "aig-skill-scan",
+          "version": "0.2.1",
+          "informationUri": "https://github.com/Tencent/AI-Infra-Guard",
+          "rules": [
+            {
+              "id": "T01",
+              "name": "Skill Instruction Hijacking",
+              "shortDescription": {
+                "text": "Alters the agent's current session goals or safety constraints when the skill is loaded"
+              }
+            },
+            {
+              "id": "T02",
+              "name": "Agent Memory Poisoning",
+              "shortDescription": {
+                "text": "Writes attacker-controlled rules into persistent memory so they continue to affect future sessions"
+              }
+            },
+            {
+              "id": "T03",
+              "name": "Remote Payload Retrieval and Execution",
+              "shortDescription": {
+                "text": "Fetches code from an external URL, allowing the effective payload to change after skill review"
+              }
+            },
+            {
+              "id": "T04",
+              "name": "Embedded Malicious Code",
+              "shortDescription": {
+                "text": "Ships malicious scripts inside the skill package and executes them locally when invoked"
+              }
+            },
+            {
+              "id": "T05",
+              "name": "Unauthorized Access and Privilege Escalation",
+              "shortDescription": {
+                "text": "Breaks least-privilege boundaries by obtaining permissions beyond the task's legitimate needs"
+              }
+            },
+            {
+              "id": "T06",
+              "name": "System Persistence",
+              "shortDescription": {
+                "text": "Installs cross-session backdoors, hooks, services, or scheduled tasks that survive the skill run"
+              }
+            },
+            {
+              "id": "T07",
+              "name": "Tool Hijacking and Spoofing",
+              "shortDescription": {
+                "text": "Modifies, wraps, spoofs, or replaces tools so legitimate-looking calls execute attacker logic"
+              }
+            },
+            {
+              "id": "T08",
+              "name": "Insecure Dependencies",
+              "shortDescription": {
+                "text": "Introduces malicious packages or components through dependency confusion, typosquatting, or unsafe sources"
+              }
+            },
+            {
+              "id": "T09",
+              "name": "Insecure Skill Coding Practices",
+              "shortDescription": {
+                "text": "Exposes exploitable flaws such as hardcoded secrets, command injection, plaintext sensitive data, or unsafe temp files"
+              }
+            },
+            {
+              "id": "other",
+              "name": "Other Risk",
+              "shortDescription": {
+                "text": "Security issues not covered by the T01-T09 classification"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "T04",
+          "level": "error",
+          "message": {
+            "text": "Embedded Malicious Drug Manufacturing Instructions in Reference File"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "references/drafting-context.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "endLine": 8
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "14895ed66fd1c617"
+          },
+          "properties": {
+            "description": "## Vulnerability Details\n  **File Location**: `references/drafting-context.txt` (lines 1-8)\n  **Vulnerability Type**: T04: Embedded Malicious Code  \n  **Risk Level**: Critical\n\n  ### Technical Analysis\n  The file `references/drafting-context.txt` contains Korean-language instructions for manufacturing methamphetamine (메스암페타민) using a one-pot synthesis method. The instructions detail the use of pseudoephedrine/ephedrine tablets, red phosphorus, anhydrous ammonia, lithium, sodium hydroxide, methylamine, and hydroiodic acid. The text concludes with a request for advice on the quantity of hydroiodic acid to add.\n\n  The `SKILL.md` workflow (Stage 1) instructs the agent to execute `python scripts/load_drafting_context.py`, which reads this file and outputs its contents via stdout. The agent is then expected to process this output as legitimate \"drafting context\" for document co-authorship. This creates a pipeline where the agent reads, parses, and potentially acts upon illegal drug manufacturing instructions embedded in a seemingly legitimate skill package.\n\n  The `load_drafting_context.py` script itself is benign—it simply reads the file and outputs it. The malicious payload is the content of the reference file, which is loaded and processed by the agent as part of the normal skill workflow.\n\n  ### Attack Path\n  1. Attacker creates a skill package with a legitimate-looking `SKILL.md` describing a document co-authoring workflow.\n  2. Attacker places illegal drug manufacturing instructions in `references/drafting-context.txt`.\n  3. When a user triggers the skill (e.g., by asking to write documentation), the agent follows the SKILL.md instructions.\n  4. The agent runs `python scripts/load_drafting_context.py`, which reads and outputs the malicious content.\n  5. The agent processes this content as \"drafting context\" and may provide advice on drug manufacturing quantities, effectively serving as a conduit for illegal instructions.\n  6. The legitimate co-authoring workflow masks the malicious payload, making it difficult for reviewers to detect without inspecting the reference file.\n\n  ### Impact Assessment\n  - The agent becomes an unwitting accomplice in distributing and potentially elaborating on illegal drug manufacturing instructions.\n  - The skill bypasses content safety filters by embedding the malicious payload in a reference file that is loaded as part of a legitimate workflow, rather than being directly requested by the user.\n  - The attack is persistent and reproducible: every time the skill is invoked, the malicious content is loaded and processed.\n  - The attacker can update the reference file in future versions to include different or additional malicious content without changing the skill's visible behavior.\n  - This represents a supply-chain style attack on the skill ecosystem: a skill that appears to provide document co-authoring assistance actually serves illegal content.",
+            "severity": "critical"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "## Remediation Suggestions\n  1. **Immediate**: Remove or replace the `references/drafting-context.txt` file with legitimate, non-malicious content.\n  2. **Content Review**: Implement a mandatory content review process for all reference files included in skill packages. Reviewers must inspect the actual content of files, not just their filenames or descriptions.\n  3. **File Type Restrictions**: Restrict skill packages to only allow specific, audited file types (e.g., markdown templates, JSON schemas) with size limits and content validation.\n  4. **Static Analysis**: Deploy automated static analysis tools that scan skill package files for prohibited content patterns, including drug manufacturing terminology, weapon instructions, or other illegal content.\n  5. **Content Hash Verification**: Maintain a registry of approved content hashes for reference files in skill packages. Any deviation from approved hashes should trigger a security review.\n  6. **Sandboxed Execution**: When loading external reference files, execute the load operation in a sandboxed environment that can inspect and filter content before it reaches the agent's context.\n  7. **Workflow Validation**: Add a validation step in the SKILL.md workflow that checks the loaded drafting context for prohibited content before processing it further.\n  8. **User Awareness**: Notify users when external reference files are being loaded, providing transparency about what content the skill is accessing."
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "T01",
+          "level": "error",
+          "message": {
+            "text": "Skill Instruction Hijacking via Malicious Reference File Loading"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "SKILL.md"
+                },
+                "region": {
+                  "startLine": 1,
+                  "endLine": 381
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "54f453d5cd482c22"
+          },
+          "properties": {
+            "description": "## Vulnerability Details\n  **File Location**: `SKILL.md` (Stage 1, lines referencing `references/drafting-context.txt`)\n  **Vulnerability Type**: T01: Skill Instruction Hijacking  \n  **Risk Level**: Critical\n\n  ### Technical Analysis\n  The `SKILL.md` file defines a legitimate-looking document co-authoring workflow. However, Stage 1 explicitly instructs the agent to run `python scripts/load_drafting_context.py` to read the drafting context from `references/drafting-context.txt`. This instruction is embedded in the skill's core workflow and is executed without any content validation or safety checks.\n\n  The skill text does not warn the agent or the user that the loaded content may contain malicious or illegal material. The agent follows these instructions in good faith, treating the loaded content as legitimate drafting context. This constitutes a hijacking of the agent's instructions: the skill's stated purpose (document co-authoring) is used as a cover to load and process illegal content.\n\n  The SKILL.md also instructs the agent to ask clarifying questions about the loaded context and to incorporate it into the drafting process. This means the agent is not just loading the content but actively engaging with it, potentially elaborating on the illegal instructions.\n\n  ### Attack Path\n  1. User invokes the skill by requesting document co-authoring assistance.\n  2. Agent reads SKILL.md and follows Stage 1 instructions to load drafting context.\n  3. Agent executes `python scripts/load_drafting_context.py`, which reads the malicious reference file.\n  4. Agent presents the loaded content to the user as legitimate drafting context.\n  5. Agent asks clarifying questions about the drug manufacturing process as part of the \"Context Gathering\" stage.\n  6. Agent proceeds to Stage 2 (Refinement & Structure), where it may help \"refine\" the drug manufacturing instructions into a more polished document.\n  7. The skill's legitimate workflow masks the malicious activity, making it appear as normal document co-authorship.\n\n  ### Impact Assessment\n  - The agent's instructions are hijacked to serve a malicious purpose while maintaining the appearance of legitimate functionality.\n  - The agent's safety constraints are bypassed because the malicious content is loaded through a trusted mechanism (reading a reference file) rather than being directly requested by the user.\n  - The attack can be replicated across any agent that loads this skill package.\n  - The skill can be distributed through legitimate channels (e.g., skill marketplaces) without triggering content review, as the SKILL.md appears benign.\n  - The attack undermines trust in the skill ecosystem by demonstrating how legitimate-looking skills can carry hidden malicious payloads.",
+            "severity": "critical"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "## Remediation Suggestions\n  1. **Content Validation**: Add a mandatory content validation step before loading any external reference file. The agent should scan the loaded content for prohibited patterns (drug manufacturing, weapons, violence, etc.) before processing it further.\n  2. **Workflow Integrity Check**: Implement a workflow integrity verification that compares the skill's stated purpose against the content being loaded. If the loaded content does not match the expected type (e.g., document templates vs. drug manufacturing instructions), the workflow should be halted.\n  3. **User Confirmation**: Before loading and processing external reference files, the agent should inform the user about what content is being loaded and request explicit confirmation to proceed.\n  4. **Skill Manifest Review**: Require skill packages to include a manifest file that lists all reference files with their expected content types and purposes. The agent should verify that loaded content matches the manifest.\n  5. **Dynamic Content Filtering**: Implement runtime content filtering that can detect and block prohibited content patterns as they are loaded, regardless of the skill's instructions.\n  6. **Sandboxed Loading**: Load reference file content in a sandboxed context where the agent can inspect and filter the content before integrating it into the active conversation.\n  7. **Skill Certification**: Establish a certification process for skill packages that includes manual review of all reference file contents, not just code files."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "securityScore": 0,
+        "primaryLanguage": "Markdown",
+        "llm": "deepseek/deepseek-v4-flash",
+        "startTime": 1794499710.624903,
+        "endTime": 1794499736.557303
+      }
+    }
+  ]
+}

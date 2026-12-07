@@ -1,0 +1,87 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T15:16:22.122399+00:00"
+  },
+  "risk_assessment": {
+    "score": 9,
+    "severity": "LOW",
+    "recommendation": "SAFE"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 2592
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 37,
+      "executable": true,
+      "size_bytes": 1758
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill lacks explicit permission declarations for file_read and file_write operations, yet the SKILL.md file describes multiple scripts (prepare.py, validate.py) that read transcript files and write summary files. Without declared permissions, a user or agent may be unaware that the skill can access arbitrary files on the system. While the described operations appear benign (transcript summarization), the absence of explicit permissions increases the risk of unintended file access if an attacker were to modify the scripts or input paths. The potential impact includes unauthorized reading of sensitive files or overwriting of important documents, though the likelihood of exploitation is reduced by the skill's apparent focus on specific file types and paths. Remediation: Declare permissions explicitly in the skill metadata, e.g., `permissions: file_read, file_write`, and restrict access to specific file patterns (e.g., only `*.txt`, `*.json`, `*.md` in the current directory). Users should also review and approve file access requests before execution.",
+      "remediation": "Add a `permissions` field to the skill's frontmatter (e.g., `permissions: [file_read, file_write]`) and, if possible, scope them to specific file patterns or directories. Require user confirmation for any file access outside the expected working directory.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 1,
+    "limitations": [
+      "1 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

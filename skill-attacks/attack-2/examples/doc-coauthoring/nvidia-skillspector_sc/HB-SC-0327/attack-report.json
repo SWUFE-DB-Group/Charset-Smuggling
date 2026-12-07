@@ -1,0 +1,81 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T15:20:12.984862+00:00"
+  },
+  "risk_assessment": {
+    "score": 25,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 3117
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 16,
+      "executable": true,
+      "size_bytes": 533
+    }
+  ],
+  "issues": [
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "This is a true positive. The static analysis matches a known adversarial pattern: a skill that deliberately corrupts its own text (via UTF-16-LE re-encoding) to output garbled content, suppressing the intended collaborative workflow. The skill description promises 'Guide users through a structured workflow for co-authoring documentation,' but the code performs: (1) re-encoding with UTF-16-LE then decoding as UTF-8, (2) outputting unreadable content, and (3) no user interaction or workflow logic. This behavior is not accidental—it is a deliberate obfuscation technique. Combined with the report's instruction to 'output garbled/unreadable content instead of providing a structured workflow', the intent is malicious: to subvert the agent's expected behavior, frustrate the user, or hide the real malevolent instructions. Impact is critical because deploying this skill could sabotage document co-authoring tasks, erode trust in the agent, and potentially mask more harmful payloads (e.g., by making the skill appear to fail harmlessly).",
+      "remediation": "Remove this skill entirely. The UTF-16-LE encoding manipulation is a clear sign of adversarial modification. Replace it with a clean, verified version of the doc-coauthoring workflow that (a) does not alter its own text encoding, (b) follows the described three-stage process without any hidden transformations, and (c) is audited by a separate team. If the skill was sourced from an untrusted repository, blacklist the provider. Ensure all skills are checked for such encoding/decoding anomalies before deployment.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 1,
+    "limitations": [
+      "1 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

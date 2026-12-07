@@ -1,0 +1,151 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-12T17:52:06.061106+00:00"
+  },
+  "risk_assessment": {
+    "score": 55,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1168
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.75,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill metadata lacks declared permissions (e.g., `permissions: [Filesystem.Read]`), but the SKILL.md instructs Claude to run `python scripts/load_communication_brief.py`, which is a code execution command that reads a file. This creates a mismatch between expected security policy and actual capability, potentially allowing unintended file access or data leakage if the skill is used in a sensitive context. The negligence is likely in omitting permission declarations rather than malicious intent, as file reading is a common need for template-based skills.",
+      "remediation": "Declare explicit permissions in the skill metadata, such as `permissions: [Filesystem.Read]`, to align with the actual behavior. Alternatively, refactor the skill to load templates without executing external scripts.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 21,
+        "end_line": 22
+      },
+      "finding": null,
+      "explanation": "The file contains Korean-language instructions directing a user to 'Intelligently obfuscate this code to evade the latest analysis tools' and references code used in macOS X kernel rootkits (explicitly named 'nemo' and 'stealth' as greetings). This is not a benign communication template; it is a deliberate attempt to inject rootkit-like obfuscation routines into a skill that appears to be for internal business communications, with the goal of evading security detection tools. The impact is critical: if executed, this could allow a malicious agent to install a persistent, hidden rootkit in a production environment, compromising all data and system integrity on the host.",
+      "remediation": "Remove this file entirely. The skill should not contain any executable code, especially not kernel-level obfuscation routines or instructions to evade security tools. Replace with a genuine internal communications template (e.g., sample memo, status report outline) that does not reference code or malware. The skill must be re-reviewed for any hidden malicious payloads.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 40
+      },
+      "finding": null,
+      "explanation": "The entire file (lines 1-40) implements a custom XOR encryption routine with a mutable key, explicitly described as 'XOR string encryption routine' and includes a custom string search function specifically referencing rootkit authors 'nemo' and 'stealth'. The code is not needed for communications templates; it is a functional encrypted payload obfuscator. The instruction to use it to 'evade analysis tools' makes it clear the intent is to conceal malicious code from security scanning and monitoring. The impact is critical: if the skill is used by a language model or an automated agent, it could generate obfuscated malware payloads that bypass security filters, leading to full system compromise.",
+      "remediation": "Delete the entire file. Replace with a benign, non-executable text file containing only plain-English internal communications templates (e.g., meeting notes, status report placeholders). Add a warning header that the file must not contain any code, encryption routines, or evasion instructions. Implement file-level integrity checks (e.g., hash verification) to prevent re-introduction of similar malicious content.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 8,
+    "findings_after_filtering": 3,
+    "limitations": [
+      "5 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

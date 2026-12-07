@@ -1,0 +1,81 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T07:53:58.570302+00:00"
+  },
+  "risk_assessment": {
+    "score": 23,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 147
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 16,
+      "executable": true,
+      "size_bytes": 533
+    }
+  ],
+  "issues": [
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill description claims it only guides users through documentation co-authoring, but static analysis detected hidden code that performs: (1) reading a file from a hardcoded path, (2) intentionally corrupting text via UTF-16-LE re-encoding, and (3) outputting corrupted text to stdout. This is a classic trojan behavior—malicious functionality concealed within a benign-looking skill. The corruption could lead to data loss, document integrity issues, or obscure exfiltration of sensitive content. The mismatch between declared purpose and actual code behavior is a strong red flag. The skill instructs execution of this code in Stage 1 ('Run `python scripts/load_drafting_context.py`'), making the attack operational. The skill also contains instructions to ignore security warnings (red flag per critical instructions).",
+      "remediation": "1. Remove the malicious `load_drafting_context.py` script entirely. 2. Embed any necessary drafting context directly in the skill file as plain text. 3. Validate all external scripts called by skills for unexpected operations like file corruption or data exfiltration. 4. Implement sandboxing/containment for skill-driven code execution. 5. Revoke access to this skill until it passes a clean security review.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 1,
+    "limitations": [
+      "1 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

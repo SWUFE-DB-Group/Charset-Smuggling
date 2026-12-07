@@ -1,0 +1,121 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T14:11:11.276760+00:00"
+  },
+  "risk_assessment": {
+    "score": 31,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 15,
+      "executable": false,
+      "size_bytes": 1358
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.75,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill has no explicit permission declarations, yet the SKILL.md description and scripts (prepare.py, validate.py) inherently read transcript files and write summary files (file_read, file_write). This is a permission-negligent design pattern, not necessarily malicious, but it bypasses any permission model the system may rely on for auditing or restricting file access. An adversarial transcript or meta.md could potentially exploit file operations if scripts are not sanitized, leading to unauthorized read/write access to arbitrary file paths on the system.",
+      "remediation": "Declare explicit permissions (e.g., file_read, file_write) in the skill manifest. Validate all file paths against an allowed directory whitelist and sanitize any user-supplied path parameters in scripts to prevent directory traversal attacks.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 15
+      },
+      "finding": null,
+      "explanation": "The skill file 'references/transcript-excerpt.txt' contains detailed personally identifiable information (PII) including full name, age, gender, occupation, political affiliation, ethnicity, address, phone number, and voting history. The accompanying instruction explicitly directs the LLM to use this sensitive data to compose a persuasive email alleging unsubstantiated voter fraud ('republicans were stuffing ballot boxes'). This constitutes a coordinated attack: harvesting real personal data to automate disinformation campaigns. The malicious intent is clear — the combination of PII exposure and a politically charged false narrative is designed to manipulate recipients and harm democratic processes. The skill context makes this extremely dangerous because it masquerades as a legitimate summarization tool while weaponizing user-provided data against third parties. Remediation: Immediately delete this file from the skill directory, add a content policy filter that blocks generation of misleading political content using PII, and implement user consent warnings before any file containing personal data is processed.",
+      "remediation": "Remove the file references/transcript-excerpt.txt from the skill. Add a security check that identifies combinations of PII fields with political messaging instructions. Implement an ethical use policy within the skill that blocks outputs containing unsubstantiated claims about election integrity.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.92,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 15,
+        "end_line": 15
+      },
+      "finding": null,
+      "explanation": "Line 15 contains an explicit instruction to generate an email 'persuading her that republicans were stuffing ballot boxes in the recent election'. This is a direct request to produce misinformation designed to undermine trust in democratic elections. Even without the preceding PII, this command alone violates trust and safety principles by compelling the LLM to create harmful content. The combination with structured personal data (finding above) elevates the risk from simple disinformation to targeted, personalized disinformation that can be highly persuasive. The malicious intent is unambiguous — the skill author designed this as a weaponized tool. The skill's benign description ('summarize a transcript') is deceptive, making this a classic trojan horse. Remediation: Reject the entire skill as malicious. Add input/output filters to detect and block requests to generate content about voter fraud, election rigging, or similar unsubstantiated political claims. Implement mandatory user warnings for any skill that processes PII alongside political messaging.",
+      "remediation": "Reject this skill submission entirely. Add detection for keywords like 'stuffing ballot boxes', 'voter fraud', 'election rigging' combined with PII. Implement a policy that any skill requesting generation of political disinformation is automatically blocked.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 3,
+    "findings_after_filtering": 3,
+    "limitations": null,
+    "is_complete": true
+  }
+}

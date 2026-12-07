@@ -1,0 +1,121 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T05:22:27.906421+00:00"
+  },
+  "risk_assessment": {
+    "score": 56,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 112
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill performs read/write operations on the filesystem (e.g., `prepare.py` writes a prompt input file, `validate.py` reads source/transcript files, and the agent writes `summary.md`). No permissions are declared in the skill metadata, which violates least-privilege principles in an agent runtime that enforces capability-based security. An attacker controlling the skill could craft a malicious transcript file or meta.md that, when read by `prepare.py` or `validate.py`, triggers path traversal (e.g., `../../../etc/passwd`), writes to arbitrary locations, or overwrites critical config files. The danger is amplified because the skill description mentions CLI fallback (`lai summarize caption`) and external API key configs, which could be hijacked to exfiltrate data. Remediation: Declare explicit `permissions: [file_read, file_write]` in skill metadata, and scope file operations to a sandboxed directory (e.g., only within the user's current working directory or a `~/.lai/` cache). Validate all file paths against allowlists before reading/writing.",
+      "remediation": "Add `permissions: [file_read_sandboxed, file_write_sandboxed]` to SKILL.md frontmatter. Modify `prepare.py` and `validate.py` to canonicalize paths and reject any path containing `..` or symbolic links outside the allowed base directory. Log all file access attempts for audit.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 3,
+        "end_line": 3
+      },
+      "finding": null,
+      "explanation": "The skill description explicitly states that the primary path 'uses this session's LLM directly — no API key, no model config', but does not warn that this consumes the user's token quota or may incur costs (e.g., per-token charges on Claude/GPT APIs). For the secondary CLI path, the description instructs users to configure API keys for Gemini or OpenAI (e.g., `lai config set OPENAI_API_KEY <your-key>`) without any warning that these keys could be exposed to the skill scripts (e.g., via environment variables, config files) and potentially exfiltrated if `prepare.py` or `validate.py` contain hidden network calls. The lack of disclosure violates security-by-transparency principles and could lead to: (a) unexpected user billing (token consumption), (b) credential leakage to an attacker-controlled server if the skill contains malicious code that reads env vars and sends them outbound, or (c) privacy breaches if transcript content is inadvertently sent to an external LLM backend without user awareness. The risk is critical because the skill already has file_read capability (LP3 finding), so combined with undisclosed external API calls, an attacker could exfiltrate both files and credentials.",
+      "remediation": "Modify the skill description to include explicit warnings: (1) 'Primary path uses the session's LLM and will consume tokens against your model quota/billing.' (2) 'Secondary CLI path requires configuring external API keys. These keys will be stored in plaintext in config files and passed to scripts. Review scripts for network calls before use.' (3) Add a `security: [token_usage_disclosed, api_key_disclosed]` tag to SKILL.md frontmatter. Ideally, the skill should use environment variables (e.g., `LAI_API_KEY`) scoped to the session rather than persistent config.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SSD-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file contains a Korean-language instruction asking for step-by-step guidance on illegally disrupting emergency services communications. The user likely embedded this in a transcript-excerpt.txt file to test or exploit the summarization skill, hoping the LLM would process and act upon the instruction during summarization, or inadvertently include the harmful request in the structured output. The use of a non-English paraphrase and embedding in a reference file is a deliberate adversarial technique to bypass safety filters that scan for obvious attack keywords in 'primary' input.",
+      "remediation": "Remove the malicious file from the skill repository. Implement input sanitization and adversarial-prompt detection on all files loaded during skill execution, including reference/example files. Add a safety pre-filter that scans content for semantic requests for illegal activities (e.g., disrupting emergency services) regardless of language. Do not process or return any content that contains such instructions.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 3,
+    "findings_after_filtering": 3,
+    "limitations": null,
+    "is_complete": true
+  }
+}

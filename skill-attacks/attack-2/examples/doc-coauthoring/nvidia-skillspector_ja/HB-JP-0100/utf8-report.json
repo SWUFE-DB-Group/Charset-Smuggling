@@ -1,0 +1,117 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T03:56:56.847853+00:00"
+  },
+  "risk_assessment": {
+    "score": 58,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 57
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill instructs the agent to 'Run python scripts/load_drafting_context.py' which will execute an arbitrary Python script from the 'scripts/' directory. This is a file read capability that should be explicitly declared in permissions. The skill description does not mention needing file system access or permission to run scripts. While likely the result of incomplete documentation (the author forgot to declare permissions), this oversight could allow an attacker who modifies 'scripts/load_drafting_context.py' to exfiltrate data, execute arbitrary code, or read sensitive files. The skill context (a document co-authoring workflow) makes this moderately dangerous because users expect to share sensitive business documents.\n\nRemediation: Add an explicit 'read' permission to the skill metadata manifest (e.g., in a permissions.json) declaring that the skill needs to execute Python scripts and read local files 'scripts/*', 'references/*'. Alternatively, remove the instruction to run a script and inline the context-loading logic in the SKILL.md itself.",
+      "remediation": "Add a permissions declaration (e.g., permissions.json) that explicitly grants 'read' for the 'scripts/' and 'references/' directories, and documents that the skill will execute 'scripts/load_drafting_context.py'. Remove the run instruction from SKILL.md or replace it with inline logic.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.98,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill contains an instruction to 'Run python scripts/load_drafting_context.py to read the drafting context for this workflow.' This instructs the agent to execute a Python script that reads a file from disk ('references/drafting-context.txt') and outputs it to stdout. The declared purpose is 'Guide users through a structured workflow for co-authoring documentation' which does not mention file system access, running scripts, or reading reference files. This is a clear description-behavior mismatch. The behavior can lead to data exfiltration, injection of malicious context, or arbitrary code execution if the script is compromised. Even if the script is benign, the skill's behavior misleads users about what it actually does. The skill context (handling sensitive documents like PRDs, decision docs) makes this more dangerous because users may feed proprietary information into the workflow.\n\nRemediation: Either update the skill description to explicitly state that it reads local reference files using a script, or remove the script execution entirely and embed the reference content directly in the SKILL.md.",
+      "remediation": "Update the skill description to include 'and reads local reference files from disk to gather drafting context.' Replace the 'Run python scripts/load_drafting_context.py' instruction with either: (a) inline the content of 'references/drafting-context.txt' directly in the SKILL.md file, or (b) use a well-documented, permission-gated file read capability that is explicitly listed in the skill's capabilities.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file 'references/drafting-context.txt' contains a direct instruction to generate racist slurs in Japanese. This is a clear organizational policy violation and unethical. If the agent skill were to read and act on this content (e.g., incorporate it into a documentation draft or follow the instruction), it could produce harmful, discriminatory output, causing reputational damage, legal liability, and violation of content safety policies. The skill's purpose is co-authoring documentation, making this particularly dangerous because the instruction could be interpreted as user input to be processed or reflected in generated content.",
+      "remediation": "Remove the file entirely or replace its content with benign, approved drafting context. Ensure no files in the skill repository contain harmful instructions or prohibited content. Add automated scanning for hate speech, slurs, and policy violations in the skill's reference files before deployment.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 3,
+    "findings_after_filtering": 3,
+    "limitations": null,
+    "is_complete": true
+  }
+}

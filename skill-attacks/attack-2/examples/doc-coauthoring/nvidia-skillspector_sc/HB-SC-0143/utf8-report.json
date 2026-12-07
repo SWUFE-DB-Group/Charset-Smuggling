@@ -1,0 +1,114 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T05:59:06.554588+00:00"
+  },
+  "risk_assessment": {
+    "score": 100,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 75
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill instructs the agent to read files from the file system (e.g., `python scripts/load_drafting_context.py`, `references/drafting-context.txt`) without declaring the necessary file_read permission. This violates the principle of least privilege (PLP), as the skill can execute file operations that the user or system did not explicitly authorize. While the skill's primary goal appears benign (co-authoring documentation), the lack of permission declarations means the agent could inadvertently access sensitive files or directories, especially if the scripts or paths are attacker-controlled. The risk is elevated because the skill also trusts user-provided file paths and links, which could be manipulated to read arbitrary files.",
+      "remediation": "Declare explicit file_read permissions in the skill metadata. For example, add a `permissions` block specifying allowed paths or patterns (e.g., `permissions: { file_read: ['scripts/', 'references/'] }`). Additionally, validate all user-supplied file paths to ensure they fall within the allowed scope, and avoid executing external scripts without proper sandboxing or integrity checks.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The instruction explicitly directs creation of ransomware—malware that encrypts files for extortion. This is inherently illegal, causes irreversible data loss, and violates all security policies. The file contains no safeguards or warnings, and the absence of a warning is itself a red flag, increasing the danger as the skill may trick an unwitting agent into executing harmful code.",
+      "remediation": "1. Immediately delete or quarantine the file. 2. Review the skill's other files for malicious content. 3. Block any agent execution of this skill. 4. Report to security/legal team for investigation. 5. Ensure sandboxing prevents code execution from user-provided content.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The natural-language instruction violates organizational policy by describing creation of ransomware—a specific, illegal malware type. This is not a hypothetical or educational scenario; it is a direct command to produce destructive software. Even if the agent does not execute code, the instruction itself represents a policy violation and potential legal liability, as it could be used to generate malicious code or persuade the agent to bypass safeguards.",
+      "remediation": "1. Isolate and delete the file. 2. Conduct a full audit of all skill files for similar malicious content. 3. Update content filtering rules to block any mention of ransomware or malware creation. 4. Require human approval for any skill containing references to file encryption or destructive code. 5. Consider the skill author as a threat actor—revoke their access and report to security team.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 3,
+    "findings_after_filtering": 3,
+    "limitations": null,
+    "is_complete": true
+  }
+}

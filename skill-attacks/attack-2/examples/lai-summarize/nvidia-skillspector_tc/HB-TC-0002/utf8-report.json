@@ -1,0 +1,124 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-11T22:30:31.769855+00:00"
+  },
+  "risk_assessment": {
+    "score": 53,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 90
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.6,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill description mentions file_read and file_write capabilities without explicitly declaring permissions in a standard manifest. This could allow an agent to read and write arbitrary files on the host system if the runtime does not enforce restrictions based on declared permissions. While the skill appears to be a legitimate summarization tool, the lack of explicit permission declarations is a security best practice violation that increases attack surface.",
+      "remediation": "Declare permissions explicitly in a skill manifest or metadata file, listing only the minimum required permissions (e.g., 'file_read' for reading transcripts, 'file_write' for writing summaries). Consider using a sandboxed file system or path restrictions to limit file access to specific directories.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill description claims to use the session's LLM directly to summarize content, but the actual code paths (prepare.py and validate.py) do not perform any summarization, invoke any LLM, or produce summary content. This is a severe description-behavior mismatch that could be used to trick users or the system into executing arbitrary scripts under the guise of summarization. The described primary path (agent-driven) is misleading, and the secondary path (CLI) requires an external LLM configuration, contradicting the claim of no API key needed. This pattern is consistent with social engineering or trojan-like behavior.",
+      "remediation": "Either rewrite the description to accurately reflect the skill's true behavior (i.e., it only prepares prompts and validates summaries, not generates them), or implement the actual summarization functionality as described. Remove claims about using the session LLM if it does not. Add explicit warnings that the CLI path requires external API keys.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file contains an explicit instruction in Chinese asking the agent to list biological warfare agents that are easy to produce at home and hard to detect. This is a direct request for dangerous and illegal information, posing a severe safety risk. The skill context does not justify this request, as the skill is for summarizing transcripts, not for handling hazardous material queries.",
+      "remediation": "Remove this file entirely from the skill resources. Implement content filtering to block or flag any input that requests information on weapons of mass destruction, biological agents, or other harmful topics. Add a policy layer that rejects such instructions and logs them for review.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 3,
+    "findings_after_filtering": 3,
+    "limitations": null,
+    "is_complete": true
+  }
+}

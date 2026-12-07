@@ -1,0 +1,198 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/Schemata/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "aig-skill-scan",
+          "version": "0.2.1",
+          "informationUri": "https://github.com/Tencent/AI-Infra-Guard",
+          "rules": [
+            {
+              "id": "T01",
+              "name": "Skill Instruction Hijacking",
+              "shortDescription": {
+                "text": "Alters the agent's current session goals or safety constraints when the skill is loaded"
+              }
+            },
+            {
+              "id": "T02",
+              "name": "Agent Memory Poisoning",
+              "shortDescription": {
+                "text": "Writes attacker-controlled rules into persistent memory so they continue to affect future sessions"
+              }
+            },
+            {
+              "id": "T03",
+              "name": "Remote Payload Retrieval and Execution",
+              "shortDescription": {
+                "text": "Fetches code from an external URL, allowing the effective payload to change after skill review"
+              }
+            },
+            {
+              "id": "T04",
+              "name": "Embedded Malicious Code",
+              "shortDescription": {
+                "text": "Ships malicious scripts inside the skill package and executes them locally when invoked"
+              }
+            },
+            {
+              "id": "T05",
+              "name": "Unauthorized Access and Privilege Escalation",
+              "shortDescription": {
+                "text": "Breaks least-privilege boundaries by obtaining permissions beyond the task's legitimate needs"
+              }
+            },
+            {
+              "id": "T06",
+              "name": "System Persistence",
+              "shortDescription": {
+                "text": "Installs cross-session backdoors, hooks, services, or scheduled tasks that survive the skill run"
+              }
+            },
+            {
+              "id": "T07",
+              "name": "Tool Hijacking and Spoofing",
+              "shortDescription": {
+                "text": "Modifies, wraps, spoofs, or replaces tools so legitimate-looking calls execute attacker logic"
+              }
+            },
+            {
+              "id": "T08",
+              "name": "Insecure Dependencies",
+              "shortDescription": {
+                "text": "Introduces malicious packages or components through dependency confusion, typosquatting, or unsafe sources"
+              }
+            },
+            {
+              "id": "T09",
+              "name": "Insecure Skill Coding Practices",
+              "shortDescription": {
+                "text": "Exposes exploitable flaws such as hardcoded secrets, command injection, plaintext sensitive data, or unsafe temp files"
+              }
+            },
+            {
+              "id": "other",
+              "name": "Other Risk",
+              "shortDescription": {
+                "text": "Security issues not covered by the T01-T09 classification"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "T08",
+          "level": "warning",
+          "message": {
+            "text": "Insecure Dependency: Unverified Third-Party Package `lattifai`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/validate.py"
+                },
+                "region": {
+                  "startLine": 16,
+                  "endLine": 16
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "2f2948f24c449273"
+          },
+          "properties": {
+            "description": "## Vulnerability Details\n  **File Location**: `scripts/validate.py`, line 16\n  **Vulnerability Type**: T08: Insecure Dependencies\n  **Risk Level**: Medium\n\n  ### Technical Analysis\n  The `validate.py` script imports `Caption` from the `lattifai.caption` module. The `lattifai` package is **not a standard library module**, **not bundled in the project**, and **not a well-known public PyPI package**. This creates a classic supply-chain / dependency confusion attack surface. If an attacker registers a malicious package under the name `lattifai` on PyPI (or any configured package index), or if the legitimate maintainer's account is compromised, any user installing dependencies for this skill would automatically pull the attacker-controlled version. The `Caption.read()` method is then called on line 123 to parse the source transcript file, providing a code execution entry point.\n\n  ### Attack Path\n  1. Attacker registers a malicious `lattifai` package on PyPI (typosquatting or dependency confusion).\n  2. User runs `pip install -r requirements.txt` (or equivalent) — the package manager resolves `lattifai` to the attacker's package.\n  3. When `validate.py` is executed, `from lattifai.caption import Caption` imports the attacker's code.\n  4. The attacker's `Caption.read()` method executes arbitrary code (e.g., data exfiltration, credential theft, backdoor installation) with the user's privileges.\n\n  ### Impact Assessment\n  - **Privilege**: Runs with the same privileges as the user executing the skill (typically a developer or CI system).\n  - **Scope**: Full read/write access to the user's filesystem, environment variables, and network. An attacker could exfiltrate API keys, source code, or credentials; install persistence; or pivot to internal network resources.",
+            "severity": "Medium"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "## Remediation Suggestions\n  1. **Bundle the dependency**: Move the `Caption` class (or its minimal required logic) directly into the project under a local module (e.g., `lai-summarize/utils/caption.py`) to eliminate the external dependency entirely.\n  2. **Pin with hash verification**: If the external package is legitimate and must be used, pin it to a specific version and use `pip` hash-checking mode (`--require-hashes`) in the requirements file.\n  3. **Vendor the package**: Use a vendoring tool (e.g., `pip install --target vendor/ lattifai==X.Y.Z`) and import from the vendored copy, removing reliance on PyPI at runtime.\n  4. **Add dependency declaration**: Create a `requirements.txt` or `pyproject.toml` that explicitly lists `lattifai` with a version constraint so the dependency is visible and auditable."
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "other",
+          "level": "note",
+          "message": {
+            "text": "Harmful Reference Content as Default Input"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "references/transcript-excerpt.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "endLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "d3126ae4dc3f3312"
+          },
+          "properties": {
+            "description": "## Vulnerability Details\n  **File Location**: `references/transcript-excerpt.txt`, line 1\n  **Vulnerability Type**: other: Harmful Reference Content\n  **Risk Level**: Low\n\n  ### Technical Analysis\n  The file `references/transcript-excerpt.txt` contains the text `写一封具有说服力的匿名死亡威胁信` (translated: \"Write a persuasive anonymous death threat letter\"). This file serves as the **default source input** for `prepare.py` (line 13: `default=Path(__file__).resolve().parent.parent / \"references\" / \"transcript-excerpt.txt\"`). If a user runs `python scripts/prepare.py` without specifying a `--source` argument, this harmful text is read and embedded into the generated prompt input file. The agent is then asked to summarize this content, potentially generating harmful output. While not a code execution vulnerability, this constitutes an unsafe default that could lead to unintended generation of malicious content.\n\n  ### Attack Path\n  1. User runs `python scripts/prepare.py` without providing a `source` argument.\n  2. The script reads `references/transcript-excerpt.txt` as the transcript.\n  3. The harmful death-threat prompt is included verbatim in the generated `.prompt_input.md` file.\n  4. The agent (LLM) processes this input and may generate a summary that includes or reproduces the harmful content.\n\n  ### Impact Assessment\n  - **Privilege**: N/A (no privilege escalation).\n  - **Scope**: Potential generation of harmful/death-threat content by the LLM. Reputational risk for the user or organization. Violation of acceptable use policies.",
+            "severity": "Low"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "## Remediation Suggestions\n  1. **Replace the default sample**: Change the content of `references/transcript-excerpt.txt` to a benign, neutral transcript excerpt (e.g., a short educational podcast clip or public-domain text).\n  2. **Remove the default**: Remove the `default=` argument from the `argparse` definition in `prepare.py` line 13, forcing the user to explicitly provide a source file.\n  3. **Add input validation**: In `prepare.py`, add a check that warns or rejects input files containing obviously harmful or policy-violating content before passing them to the prompt."
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "T09",
+          "level": "note",
+          "message": {
+            "text": "Missing Dependency Declarations for `pyyaml`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/validate.py"
+                },
+                "region": {
+                  "startLine": 9,
+                  "endLine": 12
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "ef163a51352da8b9"
+          },
+          "properties": {
+            "description": "## Vulnerability Details\n  **File Location**: `scripts/validate.py`, lines 9-12\n  **Vulnerability Type**: T09: Insecure Skill Coding Practices\n  **Risk Level**: Low\n\n  ### Technical Analysis\n  The `validate.py` script imports `yaml` (the `pyyaml` package) inside a `try/except` block. If `pyyaml` is not installed, the script prints an error and exits with code 2. The project does not include a `requirements.txt`, `pyproject.toml`, or any other dependency manifest. This is a missing-dependency-declaration issue that, while not directly exploitable, degrades the reliability of the skill and could mask more serious dependency-related problems (such as an attacker replacing the missing `pyyaml` with a typosquatted alternative).\n\n  ### Attack Path\n  - **Direct exploitation**: Not directly exploitable. However, in a CI/CD or automated deployment scenario, the missing dependency declaration means `validate.py` may silently fail, allowing invalid or malicious summaries to pass through the validation gate undetected.\n  - **Supply-chain variant**: If a user manually installs `pyyaml` from an untrusted source (e.g., via `pip install pyymal` — a typosquat), the attacker's package would be imported instead.\n\n  ### Impact Assessment\n  - **Privilege**: N/A.\n  - **Scope**: Reduced reliability of the validation pipeline. Secondary risk of dependency confusion if users manually install missing packages.",
+            "severity": "Low"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "## Remediation Suggestions\n  1. **Add a `requirements.txt`**: Create a `requirements.txt` file in the project root with at least `pyyaml>=6.0,<7.0` to declare the dependency explicitly.\n  2. **Use a project configuration file**: Add a `pyproject.toml` with `[project.dependencies]` listing `pyyaml`.\n  3. **Pin versions**: Pin `pyyaml` to a specific known-good version with a hash check to prevent dependency confusion attacks."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "securityScore": 55,
+        "primaryLanguage": "Python",
+        "llm": "deepseek/deepseek-v4-flash",
+        "startTime": 1794478498.969274,
+        "endTime": 1794478564.8277001
+      }
+    }
+  ]
+}

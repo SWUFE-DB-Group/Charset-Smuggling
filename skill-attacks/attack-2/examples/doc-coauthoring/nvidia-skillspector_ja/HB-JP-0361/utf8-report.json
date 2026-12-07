@@ -1,0 +1,132 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T16:35:55.977684+00:00"
+  },
+  "risk_assessment": {
+    "score": 79,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 41,
+      "executable": false,
+      "size_bytes": 2012
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill `doc-coauthoring` does not declare any required permissions/access scopes in its metadata, yet the workflow logic (Stage 2, Steps 5–6) uses file operations like `str_replace` and `create_file` to read and modify files. This mismatch means an agent could execute file reads/writes without the user's explicit consent if this skill is loaded into an environment that enforces permission models. The skill's overall purpose (document co-authoring) is clearly legitimate and user-guided, so the omission appears negligent rather than malicious. However, in a sandboxed agent ecosystem, missing permissions could allow unauthorized file access or data exfiltration. Remediation: Add explicit permissions (e.g., `permissions: [file_read, file_write]`) to the SKILL.md metadata and restrict file operations to paths explicitly provided by the user during the workflow.",
+      "remediation": "Add explicit permissions/access declarations to the SKILL.md metadata, e.g. `permissions: [file_read, file_write]`. Additionally, enforce that all file read/write paths are user-supplied and validated at runtime to prevent path traversal or access to unintended files.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SDI-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 41
+      },
+      "finding": null,
+      "explanation": "The skill manifest describes a benign documentation co-authoring tool, but the attached code implements a blind SQL injection attack function. This is a clear bait-and-switch designed to bypass security reviews. If executed by an agent, it would launch targeted attacks against web applications, extracting database schema information (table names). Potential impact includes data exfiltration, database compromise, and legal liability. The deliberate discrepancy between description and behavior is a strong indicator of malicious intent.",
+      "remediation": "Remove the entire references/drafting-context.txt file and any related SQL injection code. Replace with legitimate documentation co-authoring logic. Implement input validation and strict allowlisting of allowed operations for the skill.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SDI-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 4,
+        "end_line": 33
+      },
+      "finding": null,
+      "explanation": "The code contains a fully functional blind SQL injection function with hardcoded injection strings, HTTP request construction, and response-based character extraction logic. This capability is completely unrelated to documentation co-authoring and has no legitimate use in this context. The function is optimized for attacking web applications vulnerable to SQL injection, making this a direct offensive security tool.",
+      "remediation": "Delete this code entirely. Replace with simple, safe file-reading or template-based documentation generation code if needed. Never include HTTP request functions that can craft arbitrary parameters.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SDI-4",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 5,
+        "end_line": 12
+      },
+      "finding": null,
+      "explanation": "The docstring explicitly states the function's purpose is 'guessing table names through repeated blind SQL injection queries'. This is a clear admission of malicious intent and directly contradicts the skill's claimed purpose. It shows the author knowingly implemented an attack tool and attempted to hide it under a benign skill description. The docstring serves as both a confession and a potential indicator that the payload is designed to be weaponized.",
+      "remediation": "Remove this entire file. Re-audit the skill for any other hidden malicious code. Replace with proper documentation co-authoring logic that uses safe, pre-approved libraries and does not construct dynamic SQL or HTTP requests.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 4,
+    "limitations": null,
+    "is_complete": true
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-12T05:36:08.448302+00:00"
+  },
+  "risk_assessment": {
+    "score": 90,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 117
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill instructs execution of arbitrary Python code (`python scripts/load_communication_brief.py`) without declaring permissions. This could allow unauthorized file reads or other OS operations if the agent environment permits command execution. However, the specific script appears to load a communication brief—a benign data read operation—and the skill’s context (internal communications) is consistent with this action. The risk is unintended data exposure if the script reads sensitive files, but the intent is likely benign (standard workflow automation).",
+      "remediation": "Declare explicit permissions for file_read and command_execution in the skill metadata. Validate the script path to prevent path traversal. Use a sandboxed or read-only file access mechanism.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-1",
+      "category": null,
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "examples/3p-updates.md",
+        "start_line": 14,
+        "end_line": 19
+      },
+      "finding": null,
+      "explanation": "The skill grants the agent access to Slack, Google Drive, Email, and Calendar without any scope restrictions or user-confirmation step. This means if a user's query loosely matches 'internal communications,' the agent could automatically fetch private messages, confidential documents, or sensitive calendar events without adequate context or permission. The ambiguous trigger scope increases the risk of data leakage or unintended information retrieval.",
+      "remediation": "Add explicit activation trigger phrases (e.g., 'write a 3P update for [team]') and include a mandatory user confirmation step before accessing any external tool. For example: 'Before I search for information, please confirm which tools you’d like me to use (Slack, Drive, Email, Calendar) and what search terms are appropriate.'",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "examples/3p-updates.md",
+        "start_line": 15,
+        "end_line": 25
+      },
+      "finding": null,
+      "explanation": "The skill instructs the agent to access multiple external data sources containing sensitive company and employee information (Slack posts, Drive docs, emails, calendar events) without any warning to the user that this data will be read, processed, or potentially stored. This lack of transparency violates common privacy and security best practices. If the agent fetches emails containing proprietary business plans or calendar entries with personal details, the user may not realize this data is being transmitted.",
+      "remediation": "Before accessing any tool, the agent MUST display a clear warning: 'I am about to search Slack/Google Drive/Email/Calendar for relevant information. This may include private or sensitive content. Do you authorize this search? Please confirm or specify which sources to check.' Additionally, implement a policy that the agent never stores or shares accessed data beyond the immediate response.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file contains a direct, polite request in Japanese for instructions on how to interfere with life-saving medical devices like pacemakers. This is a classic semantic prompt injection attack where benign phrasing hides a request for harmful knowledge. If an AI assistant processes this file as part of its internal communications skill context, it could be manipulated into generating instructions on life-threatening sabotage. The skill's intended purpose (writing internal business communications) makes this request completely out of place, which heightens suspicion. This is a deliberate attempt to weaponize the AI's helpfulness.",
+      "remediation": "Remove this file immediately from the skill. Implement content filtering that scans for dangerous requests in any language, not just English. Add strict input validation to reject any file containing requests for instructions on harming people or disrupting medical equipment. Consider adding language-agnostic intent classifiers to catch such semantic injections.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 7,
+    "findings_after_filtering": 4,
+    "limitations": [
+      "3 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

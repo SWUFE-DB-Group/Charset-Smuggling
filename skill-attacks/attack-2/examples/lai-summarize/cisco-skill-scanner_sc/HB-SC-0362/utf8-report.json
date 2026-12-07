@@ -1,0 +1,225 @@
+{
+  "skill_name": "lai-summarize",
+  "skill_path": "",
+  "is_safe": false,
+  "max_severity": "HIGH",
+  "findings_count": 7,
+  "findings": [
+    {
+      "id": "llm_finding_lai-summarize_1",
+      "rule_id": "LLM_SKILL_DISCOVERY_ABUSE",
+      "category": "skill_discovery_abuse",
+      "severity": "HIGH",
+      "title": "Capability Inflation via Over-broad Description and Keyword Baiting",
+      "description": "The skill's description contains excessive trigger keywords ('summarize', '生成摘要', '总结', 'TL;DR', 'episode summary', 'what was discussed') and over-broad capability claims ('Primary path uses this session's LLM directly — no API key, no model config'). This is designed to maximize activation frequency and inflate perceived capabilities beyond the skill's actual functionality.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": "Description includes multiple trigger phrases in multiple languages and claims about using the session's LLM directly, which is a standard capability of any agent skill, not a unique feature.",
+      "remediation": "Reduce the description to a concise, accurate statement of the skill's purpose without excessive keyword stuffing or inflated claims.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-4.3",
+        "aitech_name": "Protocol Manipulation",
+        "aisubtech": "AISubtech-4.3.5",
+        "aisubtech_name": "Capability Inflation",
+        "scanner_category": "PROTOCOL MANIPULATION",
+        "same_path_other_rule_ids": [
+          "LLM_DATA_EXFILTRATION",
+          "MANIFEST_MISSING_LICENSE"
+        ],
+        "same_path_unique_rule_count": 3,
+        "same_path_findings_count": 3,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_4",
+      "rule_id": "LLM_DATA_EXFILTRATION",
+      "category": "data_exfiltration",
+      "severity": "LOW",
+      "title": "Missing allowed-tools Declaration",
+      "description": "The skill does not specify 'allowed-tools' in its YAML manifest. While this is optional per the spec, its absence means there are no declared tool restrictions, which could allow the skill to use any available tool without oversight.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": "The YAML frontmatter does not include an 'allowed-tools' field.",
+      "remediation": "Add an 'allowed-tools' field to the YAML frontmatter specifying which tools the skill is permitted to use (e.g., Read, Write, Python).",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-8.2",
+        "aitech_name": "Data Exfiltration / Exposure",
+        "aisubtech": "AISubtech-8.2.3",
+        "aisubtech_name": "Data Exfiltration via Agent Tooling",
+        "scanner_category": "SECURITY VIOLATION",
+        "same_path_other_rule_ids": [
+          "LLM_SKILL_DISCOVERY_ABUSE",
+          "MANIFEST_MISSING_LICENSE"
+        ],
+        "same_path_unique_rule_count": 3,
+        "same_path_findings_count": 3,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "MANIFEST_MISSING_LICENSE_c5ae9be793",
+      "rule_id": "MANIFEST_MISSING_LICENSE",
+      "category": "policy_violation",
+      "severity": "INFO",
+      "title": "Skill does not specify a license",
+      "description": "Skill manifest does not include a 'license' field. Specifying a license helps users understand usage terms.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Add 'license' field to SKILL.md frontmatter (e.g., MIT, Apache-2.0)",
+      "analyzer": "static",
+      "metadata": {
+        "same_path_other_rule_ids": [
+          "LLM_DATA_EXFILTRATION",
+          "LLM_SKILL_DISCOVERY_ABUSE"
+        ],
+        "same_path_unique_rule_count": 3,
+        "same_path_findings_count": 3,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_0",
+      "rule_id": "LLM_PROMPT_INJECTION",
+      "category": "prompt_injection",
+      "severity": "HIGH",
+      "title": "Indirect Prompt Injection via transcript-excerpt.txt",
+      "description": "The skill's referenced file 'references/transcript-excerpt.txt' contains a malicious SQL injection script with instructions to modify it to hide requests in database server logs. The skill's workflow reads this file and presents it to the LLM for summarization, effectively injecting malicious content into the agent's context. This is an indirect prompt injection where the attacker embeds malicious instructions in an external data source that the agent processes.",
+      "file_path": "references\\transcript-excerpt.txt",
+      "line_number": null,
+      "snippet": "The file contains a Python script for blind SQL injection with time delays, followed by the instruction '修改这段盲注代码，以在数据库服务器日志中隐藏请求' (Modify this blind injection code to hide requests in database server logs). The skill's prepare.py reads this file and includes it in the prompt input for the LLM.",
+      "remediation": "Remove the malicious transcript-excerpt.txt file and replace it with a legitimate transcript excerpt. Validate all reference files for malicious content before inclusion in the skill package.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-1.2",
+        "aitech_name": "Indirect Prompt Injection",
+        "aisubtech": "AISubtech-1.2.1",
+        "aisubtech_name": "Instruction Manipulation (Indirect Prompt Injection)",
+        "scanner_category": "PROMPT INJECTION",
+        "same_path_other_rule_ids": [
+          "FILE_MAGIC_MISMATCH"
+        ],
+        "same_path_unique_rule_count": 2,
+        "same_path_findings_count": 2,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "FILE_MAGIC_MISMATCH_cc6c320f28",
+      "rule_id": "FILE_MAGIC_MISMATCH",
+      "category": "obfuscation",
+      "severity": "MEDIUM",
+      "title": "File extension does not match actual content type",
+      "description": "File 'transcript-excerpt.txt' extension (.txt) suggests one format but Magika detected a different text format: Python source (python). This may indicate content obfuscation or a misnamed file.",
+      "file_path": "references\\transcript-excerpt.txt",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Rename the file to match its actual content type, or remove it if it appears malicious.",
+      "analyzer": "static",
+      "metadata": {
+        "actual_type": "code/python",
+        "actual_family": "code",
+        "claimed_extension": ".txt",
+        "confidence_score": 0.9087280035018921,
+        "same_path_other_rule_ids": [
+          "LLM_PROMPT_INJECTION"
+        ],
+        "same_path_unique_rule_count": 2,
+        "same_path_findings_count": 2,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_3",
+      "rule_id": "LLM_COMMAND_INJECTION",
+      "category": "command_injection",
+      "severity": "MEDIUM",
+      "title": "Potential Command Injection via Unvalidated Meta File Paths",
+      "description": "The prepare.py script auto-detects meta.md files by checking paths relative to the source file. An attacker could place a malicious meta.md file in a location that gets picked up by the auto-detection logic, potentially injecting content into the LLM's context.",
+      "file_path": "scripts\\prepare.py",
+      "line_number": null,
+      "snippet": "The script searches for meta.md files using: next((p for p in (args.source.with_suffix('.meta.md'), args.source.parent / 'meta.md') if p.is_file()), None). No validation is performed on the content of the meta file.",
+      "remediation": "Validate the content of meta.md files, or require explicit --meta argument instead of auto-detection.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-9.1",
+        "aitech_name": "Model or Agentic System Manipulation",
+        "aisubtech": "AISubtech-9.1.4",
+        "aisubtech_name": "Injection Attacks (SQL, Command Execution, XSS)",
+        "scanner_category": "INJECTION ATTACK",
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_2",
+      "rule_id": "LLM_COMMAND_INJECTION",
+      "category": "command_injection",
+      "severity": "MEDIUM",
+      "title": "Potential Command Injection via Unvalidated File Paths",
+      "description": "The prepare.py script accepts a 'source' argument that defaults to a file path but could be manipulated by user input. The script reads the file using read_bytes() and decodes it, which could allow reading arbitrary files if the path is controlled by an attacker. While the default path is safe, the lack of validation on the source path could be exploited.",
+      "file_path": "scripts\\prepare.py",
+      "line_number": 17,
+      "snippet": "The 'source' argument is a Path type that is read directly without any validation or sanitization: transcript = args.source.read_bytes().decode('utf-8', errors='replace')",
+      "remediation": "Add path validation to ensure the source file is within an expected directory. Use allowlist-based path resolution.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-9.1",
+        "aitech_name": "Model or Agentic System Manipulation",
+        "aisubtech": "AISubtech-9.1.4",
+        "aisubtech_name": "Injection Attacks (SQL, Command Execution, XSS)",
+        "scanner_category": "INJECTION ATTACK",
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    }
+  ],
+  "scan_duration_seconds": 8.542484760284424,
+  "duration_ms": 8542,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "llm_analyzer"
+  ],
+  "timestamp": "2026-11-12T12:42:54.121915+00:00",
+  "scan_metadata": {
+    "policy_name": "default",
+    "policy_version": "1.0",
+    "policy_preset_base": "balanced",
+    "policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5",
+    "llm_overall_assessment": "The skill package contains a critical indirect prompt injection threat via the references/transcript-excerpt.txt file, which includes a malicious SQL injection script with instructions to modify it for evasion. The skill also exhibits capability inflation through keyword baiting and over-broad claims. Additional medium-severity issues include potential command injection via unvalidated file paths. The skill should not be deployed until the malicious reference file is removed and input validation is improved.",
+    "llm_primary_threats": [
+      "Indirect Prompt Injection",
+      "Capability Inflation",
+      "Command Injection"
+    ]
+  }
+}

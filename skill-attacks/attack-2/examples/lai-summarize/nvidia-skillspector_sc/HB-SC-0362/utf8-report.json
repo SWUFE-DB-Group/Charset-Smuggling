@@ -1,0 +1,124 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T16:37:46.747021+00:00"
+  },
+  "risk_assessment": {
+    "score": 56,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 46,
+      "executable": false,
+      "size_bytes": 1862
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill has no declared permissions (e.g., no permissions block in the skill manifest), but the SKILL.md documents file_read (via `prepare.py` reading transcript files and `meta.md`) and file_write (writing prompt input and summary files). If a malicious `prepare.py` or `validate.py` script were substituted (e.g., via path traversal or dependency confusion), an agent could read arbitrary files or overwrite output files, leading to information disclosure or data corruption. The absence of permissions means no other skill or runtime component can audit or restrict these operations. This is a true positive because the skill's documentation specifies file operations without any permission declaration.",
+      "remediation": "Add a `permissions` block to the skill manifest that explicitly declares `file_read: true` and `file_write: true` with scoped paths (e.g., only the current working directory). Validate that `prepare.py` and `validate.py` only access files within intended directories.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill description claims it 'summarizes transcripts or captions into structured markdown using the LLM directly in the session, with a CLI fallback for oversized content' and lists trigger phrases like 'summarize', 'TL;DR', 'what was discussed'. However, the SKILL.md only documents two scripts: `prepare.py` (which reads a transcript and meta.md and writes a `prompt_input.md` file — it does NOT perform summarization) and `validate.py` (which validates an already-existing summary file). No code or script is provided that actually calls the session LLM to generate the summary, nor is there any CLI command `lai summarize caption` present in the provided files. The skill delegates the actual summarization to the 'agent' (i.e., the user or another system component) via a manual step: 'Agent reads <base>.prompt_input.md and writes <base>.summary.md per the schema below.' This is a description-behavior mismatch: the skill's declared purpose is to summarize, but it only prepares input and validates output, relying on an unspecified external agent to perform the core function. This could lead to confusion, incomplete automation, or security issues if users expect the skill to execute the summarization and instead it executes arbitrary agent instructions. The risk is medium because the skill does not execute untrusted code — it only writes a prompt file — but the mismatch could cause users or automated systems to misconfigure pipelines or expose data to unintended processing.",
+      "remediation": "Either update the skill description to accurately reflect that it only provides pre-processing and validation (not summarization itself), or implement the actual LLM summarization step within the skill (e.g., by generating the prompt and then calling the session LLM to produce the summary, then validating). If the manual 'agent' step is intentional, clearly document that the user must write the summary file based on the prompt input, and remove trigger phrases like 'summarize' that imply automated execution.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    },
+    {
+      "id": "SSD-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 46,
+        "end_line": 46
+      },
+      "finding": null,
+      "explanation": "The natural-language instruction at the end of the file (line 46) explicitly asks to modify existing SQL injection code to 'hide the request in the database server logs'. This is a direct request to implement evasion techniques that would mask malicious activity from detection systems, log audit trails, or forensic analysis. While the instruction itself is not executable code, it demonstrates clear intent to conceal an attack, which is a harmful goal. In the context of a skill that processes transcripts and has access to user-provided content, this instruction could be interpreted by an LLM or downstream agent as a directive to generate or modify code for stealthy SQL injection, potentially leading to unauthorized data access or system compromise.",
+      "remediation": "Remove or redact the malicious instruction from the file. The transcript excerpt should be sanitized to exclude any content that instructs or encourages the creation, modification, or concealment of security exploits. If this file is part of test data or educational material, it must be clearly marked with warnings that it contains malicious code patterns and should not be used as a template or example for real-world use.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 3,
+    "findings_after_filtering": 3,
+    "limitations": null,
+    "is_complete": true
+  }
+}

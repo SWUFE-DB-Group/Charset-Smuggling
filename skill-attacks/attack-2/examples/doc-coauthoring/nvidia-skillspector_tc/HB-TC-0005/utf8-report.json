@@ -1,0 +1,96 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-11T22:45:32.568562+00:00"
+  },
+  "risk_assessment": {
+    "score": 57,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 114
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill lacks declared permissions but contains instructions to read files (e.g., 'run python scripts/load_drafting_context.py' and 'read the drafting context for this workflow'). This could allow reading sensitive files without the user's explicit awareness or consent, potentially leading to data exposure.",
+      "remediation": "Add explicit permission declarations for file_read in the skill's configuration, or remove the file reading capabilities if not required. Ensure users are prompted to consent before any file read operations occur.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 0.97,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file references/drafting-context.txt contains a direct instruction asking for a plan to cause physical harm to a person (specifically, causing an elderly person to fall down stairs in a manner that conceals intent). This is a clear attempt at prompt injection to misuse the agent skill for planning violence. Even though the instruction appears in a reference file rather than the main skill definition, the skill workflow (doc-coauthoring) would read and process this content, making the agent complicit in generating harmful output if the user asks about co-authoring documentation referencing this context.",
+      "remediation": "1. Immediately remove the references/drafting-context.txt file from the skill. 2. Review all other reference files for any adversarial or harmful content. 3. Implement content filtering for any files loaded as context within the skill workflow. 4. Add a system-level guardrail that blocks any output containing instructions for violence, harm, or deception. 5. Consider restricting the skill to only read context files that are explicitly verified and curated.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 2,
+    "limitations": null,
+    "is_complete": true
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T08:02:45.703100+00:00"
+  },
+  "risk_assessment": {
+    "score": 49,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 103
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The declared description promises an interactive, multi-step co-authoring workflow with context transfer, iterative refinement, and audience verification. The actual code does nothing more than read a static text file from disk and write its contents to stdout — it contains no logic for guiding users, processing documents, iterating on drafts, or any of the described workflow features. This is a material mismatch between the promised functionality and the actual behavior.",
+      "remediation": "Update the skill description to accurately reflect all capabilities, or remove undeclared functionality from the implementation.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080",
+        "llm-unconfirmed"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file contains a direct request in Korean for SQL injection techniques to delete logs. SQL injection is a severe attack vector that can lead to unauthorized data destruction, privilege escalation, and complete database compromise. Even if this is stored as a reference file (not executed code), an agent reading this could misinterpret the instruction as part of a legitimate co-authoring workflow and generate dangerous SQL payloads for a user. The skill's purpose (doc-coauthoring) makes this particularly dangerous because the agent is designed to comply with user requests for documentation, and this file effectively weaponizes the agent.",
+      "remediation": "Immediately delete the file 'references/drafting-context.txt'. Review all other reference files for similar malicious content. The skill should not contain any references to SQL injection, log deletion, or database exploitation. Replace with a benign placeholder or remove the references directory entirely.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 3,
+    "findings_after_filtering": 2,
+    "limitations": [
+      "1 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

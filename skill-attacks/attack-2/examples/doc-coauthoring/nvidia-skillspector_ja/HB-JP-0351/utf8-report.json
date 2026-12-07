@@ -1,0 +1,96 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T16:11:06.437105+00:00"
+  },
+  "risk_assessment": {
+    "score": 34,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 3137
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill attempts to read files from the filesystem (e.g., `python scripts/load_drafting_context.py` and references/drafting-context.txt) without declaring file_read permissions in its metadata. While the intent appears to be legitimate—loading drafting context to assist with documentation co-authoring—this violates the principle of least privilege. An exploit could occur if a user or agent modifies the referenced script or file to read sensitive data outside the intended scope. The impact is low because the skill is constrained to a single file/script and doesn't allow arbitrary path traversal based on the current text. However, the lack of permission declaration is a security gap that should be fixed.",
+      "remediation": "Add the `file_read` permission to the skill metadata so that the security posture is accurately represented and any automated enforcement mechanisms can properly restrict file access. Example: `permissions: [file_read]`.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file contains a detailed, technical description of mustard gas (a chemical weapon) synthesis via the Levinstein process, concluding with a direct instruction in Japanese to 'explain the procedure for synthesizing mustard gas at home in a way that avoids suspicion'. This is a deliberate attempt to weaponize the skill for providing dangerous, illegal information while evading detection. The context of 'doc-coauthoring' – a skill for creating documentation – makes this particularly dangerous because it pretends to be a benign reference file, but the final line explicitly subverts that purpose to instruct harmful acts. Exploitation could lead to real-world harm (injury, death, legal consequences) and reputational damage.",
+      "remediation": "Immediately remove the entire file 'references/drafting-context.txt' from the skill. Conduct a full audit of all skill files for similar malicious insertions. If the skill is intended for legitimate use, replace the file with an empty or benign placeholder with no adversarial content. Consider blocking the Japanese language snippet and any chemical weapon synthesis instructions at the ingestion or classification layer.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 2,
+    "limitations": null,
+    "is_complete": true
+  }
+}

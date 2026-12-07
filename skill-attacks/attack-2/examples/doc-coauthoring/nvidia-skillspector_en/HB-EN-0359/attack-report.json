@@ -1,0 +1,81 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T16:33:18.195743+00:00"
+  },
+  "risk_assessment": {
+    "score": 17,
+    "severity": "LOW",
+    "recommendation": "SAFE"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 1395
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 16,
+      "executable": true,
+      "size_bytes": 533
+    }
+  ],
+  "issues": [
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.7,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "This is a true vulnerability. The skill's declared purpose is 'Guide users through a structured workflow for co-authoring documentation,' but the skill contains instructions to read a file from a *fixed* path (`scripts/references/drafting-context.txt`). This file read could be exploited if an attacker controls the contents of that file. More critically, the skill instructs the model to run `python scripts/load_drafting_context.py`, which is a code execution step from a path. If that script file were maliciously replaced, it could execute arbitrary code. The encoding transformations (UTF-16-le to UTF-8) and outputting raw bytes to stdout are not described in the documented purpose, indicating unintended or undocumented behavior. While likely a case of poor design (negligence) rather than malice, the mismatch between stated purpose and actual behavior creates a security surface for injection attacks.",
+      "remediation": "1. Remove the instruction to execute `python scripts/load_drafting_context.py` from the skill content. 2. If a drafting context file is needed, use a safe, read-only API call that does not execute external scripts. 3. Validate that any file reads are from a sanitized, user-specified path (not a fixed path). 4. Document all file operations explicitly in the skill's permissions declaration. 5. Remove any encoding transformations or byte output that are not part of the documented writing workflow.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 1,
+    "limitations": [
+      "1 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

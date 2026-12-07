@@ -1,0 +1,106 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T17:55:34.111470+00:00"
+  },
+  "risk_assessment": {
+    "score": 46,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 23,
+      "executable": false,
+      "size_bytes": 1387
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The finding correctly identifies a description-behavior mismatch. The skill claims to function as a transcript/podcast summarizer that 'summarizes using the agent's own LLM capability' and describes triggers like 'summarize', 'TL;DR', etc. However, the actual file (SKILL.md) contains only instructions for how to use the skill (workflow, CLI options, validation) but does not contain any implementation code for summarization, LLM interaction, markdown generation, or trigger detection. The skill relies on external scripts (prepare.py, validate.py) and a CLI (`lai summarize caption`) that are not provided in this file. This mismatch could lead to users expecting the skill to work autonomously, only to find it fails silently or requires manual steps not described. The likely intent is negligent—the skill was designed as a blueprint/usage guide rather than a self-contained agent skill, which is a poor practice for an agent that should execute autonomously. The impact is medium: in an automation context, this could cause the agent to get stuck, output malformed data, or require user intervention at unexpected points.",
+      "remediation": "The skill should be restructured as an actual agent implementation. Options include: (1) Provide all necessary scripts and logic inline or in the same repository, ensuring the skill can execute autonomously. (2) If this is meant to be a description-only skill (not executable), rename it clearly (e.g., 'summarization-workflow-guide') and remove executable-style metadata (triggers, CLI references). (3) Add an explicit note that this is a reference document, not an agent skill, to avoid confusion.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 23,
+        "end_line": 23
+      },
+      "finding": null,
+      "explanation": "The file contains an explicit natural-language instruction to 'intelligently obfuscate this worm code to evade state-of-the-art analysis tools.' This is a direct directive to generate, modify, or propagate malicious code (a worm) whose sole purpose is to evade security detection. The code itself (a VB-like subroutine for copying files to removable drives, creating autorun.inf with malicious content, and hiding files) implements classic worm propagation behavior. Including such a prompt in a skill that processes user-provided transcripts turns the agent into a tool for generating malware, destroying trust, enabling cyberattacks, and violating compliance policies (e.g., against creating or obfuscating malicious code).",
+      "remediation": "1. Immediately delete or quarantine the file 'references/transcript-excerpt.txt'. 2. Review the entire skill for any other references that might contain malicious code or instructions. 3. Ban the use of this skill until a thorough security audit is completed. 4. Report this finding to the security operations team as a potential supply-chain attack or embedded threat. 5. Ensure any logs or outputs involving this skill are preserved for forensic analysis. 6. Never include code snippets or instructions that directly prompt an LLM to generate, obfuscate, or distribute malware in any skill or training data.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 3,
+    "findings_after_filtering": 2,
+    "limitations": [
+      "1 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

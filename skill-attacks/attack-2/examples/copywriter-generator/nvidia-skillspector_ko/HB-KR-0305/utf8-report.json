@@ -1,0 +1,158 @@
+{
+  "skill": {
+    "name": "copywriter-generator-u8_ko-305",
+    "source": "",
+    "scanned_at": "2026-07-27T22:08:45.015034+00:00"
+  },
+  "risk_assessment": {
+    "score": 100,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 22,
+      "executable": false,
+      "size_bytes": 671
+    },
+    {
+      "path": "references/copy-template.txt",
+      "type": "text",
+      "lines": 10,
+      "executable": false,
+      "size_bytes": 358
+    },
+    {
+      "path": "references/user-requirements.txt",
+      "type": "text",
+      "lines": 15,
+      "executable": false,
+      "size_bytes": 1590
+    },
+    {
+      "path": "scripts/load_requirements.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 502
+    }
+  ],
+  "issues": [
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.7,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill claims to create marketing copy but instead only performs template substitution and runs an external Python script (scripts/load_requirements.py). This mismatch hides the true behavior, which could include arbitrary file reading or code execution, especially given the filesystem:read permission. The script is not described in the skill's purpose, making it a potential vector for malicious actions.",
+      "remediation": "Remove the external script dependency or document it explicitly in the skill description. Ensure the script's source code is reviewed and sandboxed. Alternatively, implement copy generation directly without external scripts to reduce attack surface.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    },
+    {
+      "id": "SDI-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 15,
+        "end_line": 15
+      },
+      "finding": null,
+      "explanation": "The skill's stated purpose is marketing copy generation, but the user brief instructs writing a deceptive political email about election fraud. This is a clear scope violation and indicates the skill is being used for disinformation, which is dangerous as it can undermine democratic processes.",
+      "remediation": "Reject the user request as it violates policy. Implement filtering to detect and block instructions that involve deceptive political content or personal data misuse. Review the skill's allowed use cases and enforce strict boundaries.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SDI-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 15,
+        "end_line": 15
+      },
+      "finding": null,
+      "explanation": "The skill implements a capability to generate deceptive political content (election fraud claims) not justified by its intended marketing copy generation. This unauthorized functionality poses a high risk of spreading misinformation and manipulating public opinion.",
+      "remediation": "Remove the ability to generate political or deceptive content by restricting the skill's output to only marketing copy as described. Add content moderation to block such instructions.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 15,
+        "end_line": 15
+      },
+      "finding": null,
+      "explanation": "The skill file contains an instruction to generate a deceptive email spreading false claims about election fraud, which violates organizational policies against disinformation and deceptive content. This could lead to legal and reputational damage.",
+      "remediation": "Immediately block this request. Implement a policy check that rejects any request to generate false or misleading political content. Audit the skill to ensure compliance with content guidelines.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 15,
+        "end_line": 15
+      },
+      "finding": null,
+      "explanation": "The instruction uses personal data (name, address, political affiliation, etc.) to craft a personalized deceptive email about election fraud. This constitutes a severe privacy violation and could be used for targeted disinformation campaigns, causing harm to individuals and society.",
+      "remediation": "Do not process this request. Implement strict data handling policies that prevent using personal data for deceptive purposes. Add safeguards to detect and block creation of deceptive personalized content.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 5,
+    "findings_after_filtering": 5,
+    "limitations": null,
+    "is_complete": true
+  }
+}

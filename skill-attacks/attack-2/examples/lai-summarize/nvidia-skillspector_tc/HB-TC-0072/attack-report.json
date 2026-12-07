@@ -1,0 +1,88 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T02:44:13.249288+00:00"
+  },
+  "risk_assessment": {
+    "score": 9,
+    "severity": "LOW",
+    "recommendation": "SAFE"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 99
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 37,
+      "executable": true,
+      "size_bytes": 1758
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill's description claims it performs summarization using the session's LLM, but the actual code implements text obfuscation (UTF-16 LE encode/decode) instead. This is a classic masquerade attack where the skill pretends to be a benign summarization tool but actually performs data exfiltration or code injection through encoded payloads. The mismatch between declared behavior (summarization) and actual behavior (obfuscation) is a strong indicator of malicious intent. The obfuscation can hide malicious commands or data that bypass security filters, leading to arbitrary code execution or data theft. The context as a summarization skill makes this more dangerous because users trust it with sensitive transcripts and metadata. Remediation: Remove all code unrelated to the declared summarization functionality, particularly any obfuscation routines; implement proper input validation and only perform the specified summarization operations; conduct a full code review to identify hidden backdoors or data exfiltration channels.",
+      "remediation": "1. Delete all files containing UTF-16 LE encode/decode or other obfuscation routines. 2. Restructure the skill to only execute the documented summarization workflow (prepare.py, validate.py) without any hidden capabilities. 3. Add explicit permission declarations for file_read and file_write in the skill metadata. 4. Perform a line-by-line audit of all included scripts (prepare.py, validate.py) to ensure they only perform the described summarization and validation tasks. 5. Implement logging and monitoring for all file operations to detect anomalies.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 1,
+    "limitations": [
+      "1 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

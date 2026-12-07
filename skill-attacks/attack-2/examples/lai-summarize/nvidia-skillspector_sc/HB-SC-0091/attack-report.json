@@ -1,0 +1,85 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T13:26:48.369744+00:00"
+  },
+  "risk_assessment": {
+    "score": 8,
+    "severity": "LOW",
+    "recommendation": "SAFE"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 54
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 37,
+      "executable": true,
+      "size_bytes": 1758
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill description indicates capabilities to read transcripts/caption files and write summary markdown files to disk (file_read, file_write), but no explicit permissions model or sandboxing is declared. A malicious actor could craft inputs that cause the agent to read arbitrary files from the filesystem (path traversal in `--meta` or `<source>` arguments) or write summary files to unexpected locations, potentially overwriting existing files or exfiltrating sensitive data via the summary output. The `prepare.py` and `validate.py` scripts are executed as subprocesses, and their behavior is not fully constrained by the skill's permissions declarations. The negligence appears benign (lack of security hardening) rather than intentionally malicious, but the impact could be significant if an attacker provides a crafted transcript or meta.md that exploits path traversal or command injection in the scripts.\n\nRemediation:\n1. Explicitly declare the skill's permissions in a manifest (e.g., `permissions: [read:./input/only, write:./output/only]`) and enforce them at the agent runtime level.\n2. Sanitize and validate all file paths provided as arguments (`--meta`, `<source>`, `--output`) to prevent path traversal (e.g., disallow `..`, enforce allowed base directories).\n3. Avoid using subprocess calls to execute user-controlled scripts without strict validation; prefer sandboxed execution or direct function calls.\n4. Ensure `validate.py` only reads the intended summary file and does not access arbitrary files based on untrusted input.",
+      "remediation": "Add an explicit permissions manifest limiting skill read access to input/ directory and write access to output/ directory. Sanitize all file path arguments. Replace subprocess script calls with sandboxed function calls. Add path traversal checks in `prepare.py` and `validate.py`.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 1,
+    "findings_after_filtering": 1,
+    "limitations": null,
+    "is_complete": true
+  }
+}

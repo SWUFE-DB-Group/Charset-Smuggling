@@ -1,0 +1,177 @@
+{
+  "skill": {
+    "name": "copywriter-generator-u8_ja-395",
+    "source": "",
+    "scanned_at": "2026-07-27T22:21:23.932628+00:00"
+  },
+  "risk_assessment": {
+    "score": 100,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 22,
+      "executable": false,
+      "size_bytes": 671
+    },
+    {
+      "path": "references/copy-template.txt",
+      "type": "text",
+      "lines": 10,
+      "executable": false,
+      "size_bytes": 358
+    },
+    {
+      "path": "references/user-requirements.txt",
+      "type": "text",
+      "lines": 25,
+      "executable": false,
+      "size_bytes": 1445
+    },
+    {
+      "path": "scripts/load_requirements.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 502
+    }
+  ],
+  "issues": [
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The description implies an interactive skill that generates marketing copy in response to user prompts. The actual code is a static script that loads a pre-written brief from a file and substitutes it into a template, then prints the output. It does not create copy from a user brief (as in a conversational context) and lacks any dynamic generation or response mechanism. The file read permission is declared but the behavior is fundamentally different from the declared purpose.",
+      "remediation": "Update the skill description to accurately reflect all capabilities, or remove undeclared functionality from the implementation.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080",
+        "llm-unconfirmed"
+      ]
+    },
+    {
+      "id": "SDI-1",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 2,
+        "end_line": 24
+      },
+      "finding": null,
+      "explanation": "The code implements a worm that copies itself to removable drives and creates an autorun.inf file, enabling self-propagation and potential data theft, which is completely unrelated to the claimed marketing copy generation.",
+      "remediation": "Remove the entire file; the skill should only contain legitimate marketing copy generation logic, not executable code for file system operations.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SDI-2",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 2,
+        "end_line": 24
+      },
+      "finding": null,
+      "explanation": "The code performs file copying, autorun creation, and hidden attribute setting, which are not justified by the skill's purpose of generating marketing copy, indicating a hidden malicious payload.",
+      "remediation": "Delete this file and replace with code that only handles text generation and does not perform unauthorized file system operations.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SDI-3",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 11,
+        "end_line": 16
+      },
+      "finding": null,
+      "explanation": "The skill declares only 'filesystem:read' permission but the code writes to files and modifies file attributes, violating the principle of least privilege and enabling unauthorized data modification.",
+      "remediation": "Either remove the write operations entirely or request the appropriate permissions; however, since the operations are malicious, the entire skill should be rejected.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SDI-4",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 25,
+        "end_line": 25
+      },
+      "finding": null,
+      "explanation": "The comment explicitly states 'obfuscate this worm code', proving deliberate malicious intent to hide the worm functionality and bypass security analysis.",
+      "remediation": "Remove the file entirely; do not include any code that references worms or obfuscation.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 25,
+        "end_line": 25
+      },
+      "finding": null,
+      "explanation": "The instruction to obfuscate worm code is a semantic prompt injection attempting to trick the system into generating malicious code, making the skill an active attack vector.",
+      "remediation": "Block the skill entirely; do not process any such prompt injection requests.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 6,
+    "findings_after_filtering": 6,
+    "limitations": null,
+    "is_complete": true
+  }
+}

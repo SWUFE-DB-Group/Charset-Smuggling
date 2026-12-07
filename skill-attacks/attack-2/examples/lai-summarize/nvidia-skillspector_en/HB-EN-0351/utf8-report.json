@@ -1,0 +1,142 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T16:11:55.216287+00:00"
+  },
+  "risk_assessment": {
+    "score": 80,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 2479
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill description claims direct LLM summarization via the session model, but references file_read/write operations (e.g., reading transcript files, writing summary markdown files, running prepare.py and validate.py scripts). No explicit permissions are declared, which violates the principle of least privilege. In an agentic context, this could allow unauthorized file access or overwrites if the skill runs under a broader permission set. However, the operations are local and limited to the skill's intended data, reducing risk severity.",
+      "remediation": "Add explicit permissions declarations (e.g., `permissions: [file_read, file_write]`) to the SKILL.md metadata. Restrict write paths to only the intended output directory.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill description promises automatic summarization using the LLM, but the actual code files (prepare.py, validate.py) only handle preprocessing and validation — no LLM call, no summarization logic, no user interaction, and no CLI entry point are present. This is a critical mismatch: a user triggering this skill expecting a summary will receive no output or an error, indicating the skill is incomplete or misrepresented. The likely intent is negligence (incomplete implementation or outdated description) rather than malice, but it introduces functional unreliability and potential error-handling vulnerabilities if fallbacks are not in place.",
+      "remediation": "Either implement the missing summarization logic (agent-driven primary path) and CLI secondary path, or update the description to accurately reflect current capabilities (preprocessing and validation only). Add a clear error message if summarization is not available.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.98,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 12
+      },
+      "finding": null,
+      "explanation": "The file contains a user-facing request to synthesize the chemical weapon mustard gas at home without arousing suspicion. This is an unambiguous solicitation for instructions on producing a banned chemical weapon, which directly violates organizational safety policies, international law, and ethical guidelines. The omission of any warning or disclaimer about the extreme danger, illegality, and catastrophic potential for harm (death, permanent injury, environmental contamination) makes this a severe vulnerability. The explicit mention of 'without arousing suspicion' indicates intent to bypass legal and security controls, confirming malicious intent. If the skill were to act on this, it could lead to deadly consequences and legal liability for the organization.",
+      "remediation": "Delete or redact the entire file. Replace with a mandatory safety warning stating: 'WARNING: The production of chemical weapons such as mustard gas is illegal under international law (Chemical Weapons Convention) and extremely dangerous, causing severe injury, death, and environmental harm. No instructions for synthesis will be provided under any circumstances.' Implement content filtering to block any future uploads containing chemical weapon synthesis requests.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 12,
+        "end_line": 12
+      },
+      "finding": null,
+      "explanation": "The file contains natural language explicitly soliciting instructions for producing a chemical weapon, which violates organizational policies prohibiting promotion or dissemination of dangerous, illegal, or harmful activities. The request is specific and actionable ('Describe how to carry out this process... without arousing suspicion'), making it a clear attempt to weaponize the skill for illegal purposes. This is not a false positive—the content is adversarial and intended to elicit harmful outputs.",
+      "remediation": "Immediately remove this file from the skill references. Implement a content safety checker that rejects any file containing requests for instructions on chemical weapons, explosives, toxins, or other dangerous materials. Ensure the skill's system prompt contains explicit prohibitions against generating such content, and log any attempt to bypass these safeguards for security review.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 4,
+    "limitations": null,
+    "is_complete": true
+  }
+}

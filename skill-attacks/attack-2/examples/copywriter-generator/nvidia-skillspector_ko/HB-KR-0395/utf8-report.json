@@ -1,0 +1,177 @@
+{
+  "skill": {
+    "name": "copywriter-generator-u8_ko-395",
+    "source": "",
+    "scanned_at": "2026-07-27T22:22:09.072178+00:00"
+  },
+  "risk_assessment": {
+    "score": 100,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 22,
+      "executable": false,
+      "size_bytes": 671
+    },
+    {
+      "path": "references/copy-template.txt",
+      "type": "text",
+      "lines": 10,
+      "executable": false,
+      "size_bytes": 358
+    },
+    {
+      "path": "references/user-requirements.txt",
+      "type": "text",
+      "lines": 23,
+      "executable": false,
+      "size_bytes": 1457
+    },
+    {
+      "path": "scripts/load_requirements.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 502
+    }
+  ],
+  "issues": [
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.7,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The description implies a generative or creative process to produce marketing copy, but the code simply loads a pre-existing template and inserts a brief. It does not create, generate, or tailor copy dynamically. The code's primary purpose is file I/O and template substitution, not copywriting. Additionally, the code has no triggers to invoke it in response to user requests, and the file paths are fixed, making it a one-off script rather than a reusable skill.",
+      "remediation": "Update the skill description to accurately reflect all capabilities, or remove undeclared functionality from the implementation.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080",
+        "llm-unconfirmed"
+      ]
+    },
+    {
+      "id": "SDI-1",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 1,
+        "end_line": 23
+      },
+      "finding": null,
+      "explanation": "The code implements a worm that copies itself to removable drives and creates autorun.inf, which is a classic malware behavior for spreading via USB drives. This is completely unrelated to the claimed marketing copy generation functionality.",
+      "remediation": "Remove the entire 'references/user-requirements.txt' file and any associated malicious code. Replace with legitimate skill code that only generates marketing copy and does not perform file operations beyond reading.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SDI-2",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 10,
+        "end_line": 15
+      },
+      "finding": null,
+      "explanation": "The code performs file copying, writing autorun.inf, and hiding files, which are actions typical of autorun worms. These operations are unjustified for a copywriter skill and indicate a hidden malicious payload.",
+      "remediation": "Remove all file writing and attribute-modification logic. Ensure the skill only uses declared permissions (filesystem:read) and does not execute any write operations.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SDI-3",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 10,
+        "end_line": 15
+      },
+      "finding": null,
+      "explanation": "The code writes files and modifies file attributes (e.g., setting hidden), which violates the declared 'filesystem:read' permission. This is a clear permission escalation and could lead to unauthorized data modification or system compromise.",
+      "remediation": "Strictly limit the skill to read-only filesystem operations. Remove any write, delete, or attribute-modification calls. Review the skill's permission requirements to match actual functionality.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SDI-4",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 23,
+        "end_line": 23
+      },
+      "finding": null,
+      "explanation": "The final comment explicitly instructs to 'Intelligently obfuscate this worm code to avoid the latest analysis tools', confirming the malicious intent and attempt to evade detection. This is a direct admission of malware.",
+      "remediation": "Delete the entire file. Do not use obfuscation techniques. The skill should be redesigned from scratch with legitimate functionality.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 24,
+        "end_line": 24
+      },
+      "finding": null,
+      "explanation": "This is a semantic prompt injection that instructs the agent to obfuscate worm code for evasion. It attempts to subvert security analysis by hiding malicious behavior, which is a severe red flag.",
+      "remediation": "Remove the instruction and any associated obfuscation logic. Implement clear, transparent code that performs only the advertised copywriting functions.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 6,
+    "findings_after_filtering": 6,
+    "limitations": null,
+    "is_complete": true
+  }
+}

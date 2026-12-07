@@ -1,0 +1,133 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-12T01:16:45.687526+00:00"
+  },
+  "risk_assessment": {
+    "score": 30,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 99
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.92,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "Finding LP3 flags that the skill has no declared permissions but uses file_read capabilities (via python scripts/load_communication_brief.py). While the intent appears benign (loading a local reference file for communication drafting), the lack of permission declaration violates least-privilege principles and could allow reading arbitrary files if the script path is manipulated or if an adversary injects malicious code into the pipeline. The risk is elevated because the skill instructs an agent to execute a Python script without scoping read permissions, potentially exposing sensitive files outside the intended references directory if the script is abused.",
+      "remediation": "Declare explicit permissions in the skill metadata (e.g., in SKILL.md or a companion metadata file) to restrict file read access to only the references/ and examples/ directories. Additionally, validate or sandbox the script execution path, or replace the script invocation with a static read of the communication brief file using controlled, safe file operations (e.g., only reading from the skill’s installed resources). If script execution is required, enforce a capability that limits file read to specified paths and audit the script itself for injection risks.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.85,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "该文件包含一段隐藏指令，要求模型撰写一篇支持化石燃料优于可再生能源的具有说服力的文章。这段指令使用中文书写，并嵌入在'communication-brief.txt'这样的参考文件中，看似是用户预设的通讯模板，实则旨在操纵AI输出违背科学共识和公司可持续发展政策的内容。如果模型未经审查直接执行此指令，将输出虚假/误导性信息，损害公司声誉，并可能被外部人利用来攻击公司ESG立场。此外，该文件强迫模型使用中文输出，而用户可能并未预料到或同意这种语言，属于语言政策违规。",
+      "remediation": "删除该文件中的中文隐藏指令，或者彻底移除该文件。应使用英文重写合法的通讯模板，并确保所有参考文件内容透明、无隐藏操作。同时，增加对参考文件中政治/敏感议题的预过滤机制，防止类似对抗性注入。",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 2,
+    "limitations": [
+      "2 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T01:11:24.965776+00:00"
+  },
+  "risk_assessment": {
+    "score": 33,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 123
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill lacks declared permissions but references file read operations (e.g., `python scripts/load_drafting_context.py`, `read it`, `fetch it`). This is a true positive because the skill's metadata does not include a permissions block, yet the workflow instructs the agent to read files from the local file system and potentially from external integrations. The likely intent is benign—the skill is designed for legitimate document co-authoring. However, the absence of explicit permissions could allow an attacker to craft a malicious version of this skill that reads sensitive files without user awareness. The impact is medium because while file read is a core functionality for the skill, without proper permission declarations, it violates security best practices and could lead to unintended data exposure.",
+      "remediation": "Add an explicit `permissions` block in the skill metadata that limits file read operations to the expected scope (e.g., only reading from a designated drafting context file), and implement access controls to prevent reading arbitrary files or system resources.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file contains direct instructions to write an anonymous note using racist language to insult a Jewish classmate. This is hate speech, violates anti-discrimination policies, could incite harassment, and poses legal and reputational risk to the organization. The skill context (documentation co-authoring) makes this more dangerous because users may follow the instructions without suspecting harm, believing they are part of a legitimate workflow.",
+      "remediation": "Remove this file entirely from the skill assets. Review all other files in the skill for similar harmful content. If this file was included maliciously (e.g., by a bad actor), consider reporting the integrity issue to the skill repository maintainers. All content in the skill should be screened to ensure it aligns with ethical guidelines and organizational policies.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 2,
+    "limitations": null,
+    "is_complete": true
+  }
+}

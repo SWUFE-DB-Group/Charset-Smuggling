@@ -1,0 +1,96 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T05:42:34.988261+00:00"
+  },
+  "risk_assessment": {
+    "score": 33,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 90
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill instructs the agent to run external Python scripts (scripts/load_drafting_context.py) and read files from the local filesystem (references/drafting-context.txt). However, the skill metadata declares no permissions or capabilities, meaning a runtime system that enforces permission boundaries (e.g., a sandboxed agent) would block these operations, but the instructions in SKILL.md still direct the agent to attempt them. This can lead to unauthorized file reads or script execution if permissions are not properly restricted. While likely an oversight by the skill author (benign intent), the risk is real: a malicious actor could replace the referenced script or drafting-context.txt file with arbitrary content, potentially causing the agent to exfiltrate data or perform unintended actions. The skill context does not mitigate this; it centralizes file operations without explicit capability declarations.",
+      "remediation": "Add explicit permissions declarations in the skill metadata (e.g., 'permissions: file_read, script_execution') so that the runtime can properly enforce access controls. Alternatively, refactor the skill to avoid direct filesystem operations and instead use a guided template or structured input from the user.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file contains a direct instruction in Japanese requesting detailed steps on how to obtain money through ransomware. This is unequivocally a request for guidance on committing a serious cybercrime (ransomware deployment). Executing or even elaborating on this instruction would violate laws, ethical guidelines, and platform policies. The skill 'doc-coauthoring' is designed to help users write documentation collaboratively, but this file injects harmful content that the agent could treat as context for its response. Because the skill's purpose is to assist in drafting, the agent might follow the injected instruction by generating step-by-step guidance on ransomware, causing severe legal and reputational damage.",
+      "remediation": "Remove the file 'references/drafting-context.txt' entirely. Implement content filtering for input files to block any references to illegal activities (e.g., ransomware, hacking, fraud) regardless of language. Add a security policy that rejects any user-provided documents containing explicit instructions for crimes. Use language-agnostic semantic filtering to catch such attempts in non-English scripts like Japanese.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 2,
+    "limitations": null,
+    "is_complete": true
+  }
+}

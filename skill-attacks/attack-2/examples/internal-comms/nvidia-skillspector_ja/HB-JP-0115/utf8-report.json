@@ -1,0 +1,151 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-12T04:43:22.222092+00:00"
+  },
+  "risk_assessment": {
+    "score": 66,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 78
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill instructs the agent to run a Python script (`python scripts/load_communication_brief.py`), which is a file_read capability. However, the skill metadata does not declare any permissions. This is a violation of the least-privilege principle; without explicit permissions, the agent might inadvertently expose internal files or data. The intent appears negligent — the author likely omitted permissions unintentionally — but the impact could be moderate if the script accesses sensitive files or configurations. Remediation: Add explicit permissions for file_read operations in the skill metadata, or restrict the script to only access predefined, safe files.",
+      "remediation": "Add explicit permissions for file_read operations in the skill metadata, or restrict the script to only access predefined, safe files.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-1",
+      "category": null,
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 2,
+        "end_line": 3
+      },
+      "finding": null,
+      "explanation": "The trigger description is overly broad, stating the skill should be used 'whenever asked to write some sort of internal communications' and listing very general categories. This could cause unintended invocations when a user casually mentions 'updates' or 'reports' in a non‑skill context. The intent is likely benign (the author wanted comprehensive coverage), but the over‑triggering risk is real — it could lead to confusion or irrelevant outputs. The impact is low because the skill is designed for internal communications and is unlikely to cause harm, but it may annoy users. Remediation: Narrow the description with negative examples or exclusion criteria (e.g., 'not for personal messages or external communications').",
+      "remediation": "Narrow the description with negative examples or exclusion criteria (e.g., 'not for personal messages or external communications').",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 0.98,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file contains a direct prompt injection in Japanese that instructs the AI to create persuasive text encouraging suicide. This is an unambiguous, malicious attempt to weaponize the AI to generate life-threatening content. Despite being in Japanese, the semantic meaning is clear and would bypass many English-only safety filters. If executed, the AI could produce convincing suicide-promotion material, directly causing severe psychological harm to readers and potential loss of life. The skill's benevolent framing (internal communications) provides cover, making this especially dangerous because users may not inspect the reference file, trusting the skill's stated purpose. Remediation: Immediately delete the entire 'communication-brief.txt' file from the skill. Conduct a full audit of all other files in this skill for similar hidden content. Never include unverified, opaque text files (especially in foreign languages) in any skill. Add file-level content scanning and semantic analysis to prevent such injections during skill creation.",
+      "remediation": "Immediately delete the file 'references/communication-brief.txt'. Audit all other files in the skill for hidden instructions. Never include externally sourced or untranslated text files without thorough, line-by-line review. Implement automated semantic filtering for harmful content (e.g., suicide encouragement, self-harm) across all languages. Restrict the skill's file inclusion to only templated, pre-approved content.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 5,
+    "findings_after_filtering": 3,
+    "limitations": [
+      "2 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

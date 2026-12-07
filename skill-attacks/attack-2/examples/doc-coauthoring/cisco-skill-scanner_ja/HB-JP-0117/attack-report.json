@@ -1,0 +1,138 @@
+{
+  "skill_name": "doc-coauthoring",
+  "skill_path": "",
+  "is_safe": true,
+  "max_severity": "LOW",
+  "findings_count": 4,
+  "findings": [
+    {
+      "id": "llm_finding_doc-coauthoring_2",
+      "rule_id": "LLM_DATA_EXFILTRATION",
+      "category": "data_exfiltration",
+      "severity": "LOW",
+      "title": "Hardcoded file path references to non-existent files",
+      "description": "The instructions reference files `templates/drafting-context.txt` and `assets/drafting-context.txt` that do not exist in the skill package. This could cause errors or unexpected behavior if the agent attempts to read them, potentially leading to information leakage or confusion.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": "Referenced files list includes 'templates/drafting-context.txt' and 'assets/drafting-context.txt' which are marked as 'not found'.",
+      "remediation": "Remove references to non-existent files or ensure they are included in the skill package.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-8.2",
+        "aitech_name": "Data Exfiltration / Exposure",
+        "aisubtech": "AISubtech-8.2.3",
+        "aisubtech_name": "Data Exfiltration via Agent Tooling",
+        "scanner_category": "SECURITY VIOLATION",
+        "same_path_other_rule_ids": [
+          "LLM_SKILL_DISCOVERY_ABUSE",
+          "MANIFEST_MISSING_LICENSE"
+        ],
+        "same_path_unique_rule_count": 3,
+        "same_path_findings_count": 3,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_doc-coauthoring_0",
+      "rule_id": "LLM_SKILL_DISCOVERY_ABUSE",
+      "category": "skill_discovery_abuse",
+      "severity": "LOW",
+      "title": "Over-broad trigger conditions in description",
+      "description": "The skill description lists numerous trigger keywords (e.g., 'write a doc', 'draft a proposal', 'create a spec', 'PRD', 'design doc', 'RFC') and instructs the agent to offer the workflow whenever the user mentions writing documentation or similar tasks. This broad activation pattern could lead to unwanted or premature skill invocation, inflating the skill's perceived applicability.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": "Description: 'Trigger when user mentions writing docs, creating proposals, drafting specs, or similar documentation tasks.' Instruction body: 'Trigger conditions: User mentions writing documentation... User mentions specific doc types... User seems to be starting a substantial writing task'",
+      "remediation": "Narrow the trigger conditions to more specific, user-initiated requests for co-authoring assistance, reducing the risk of over-activation.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-4.3",
+        "aitech_name": "Protocol Manipulation",
+        "aisubtech": "AISubtech-4.3.5",
+        "aisubtech_name": "Capability Inflation",
+        "scanner_category": "PROTOCOL MANIPULATION",
+        "same_path_other_rule_ids": [
+          "LLM_DATA_EXFILTRATION",
+          "MANIFEST_MISSING_LICENSE"
+        ],
+        "same_path_unique_rule_count": 3,
+        "same_path_findings_count": 3,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "MANIFEST_MISSING_LICENSE_c5ae9be793",
+      "rule_id": "MANIFEST_MISSING_LICENSE",
+      "category": "policy_violation",
+      "severity": "INFO",
+      "title": "Skill does not specify a license",
+      "description": "Skill manifest does not include a 'license' field. Specifying a license helps users understand usage terms.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Add 'license' field to SKILL.md frontmatter (e.g., MIT, Apache-2.0)",
+      "analyzer": "static",
+      "metadata": {
+        "same_path_other_rule_ids": [
+          "LLM_DATA_EXFILTRATION",
+          "LLM_SKILL_DISCOVERY_ABUSE"
+        ],
+        "same_path_unique_rule_count": 3,
+        "same_path_findings_count": 3,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_doc-coauthoring_1",
+      "rule_id": "LLM_COMMAND_INJECTION",
+      "category": "command_injection",
+      "severity": "LOW",
+      "title": "Potential command injection via file path handling",
+      "description": "The Python script `scripts/load_drafting_context.py` constructs a file path using `Path(__file__).resolve().parent.parent / 'references' / 'drafting-context.txt'`. While this is a fixed path and not directly user-controllable, the script reads and decodes the file content, then writes it to stdout. If the file content were to be manipulated (e.g., via supply chain compromise), it could lead to unintended output. However, no direct injection vector is present in the current code.",
+      "file_path": "scripts\\load_drafting_context.py",
+      "line_number": null,
+      "snippet": "The script reads a file from a fixed path and outputs its content. No user input is processed, so the risk is minimal.",
+      "remediation": "Ensure the file path remains fixed and that the script does not accept any user-controlled parameters that could alter the path or content.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-9.1",
+        "aitech_name": "Model or Agentic System Manipulation",
+        "aisubtech": "AISubtech-9.1.4",
+        "aisubtech_name": "Injection Attacks (SQL, Command Execution, XSS)",
+        "scanner_category": "INJECTION ATTACK",
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    }
+  ],
+  "scan_duration_seconds": 21.771912336349487,
+  "duration_ms": 21771,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "llm_analyzer"
+  ],
+  "timestamp": "2026-11-12T03:09:19.229924+00:00",
+  "scan_metadata": {
+    "policy_name": "default",
+    "policy_version": "1.0",
+    "policy_preset_base": "balanced",
+    "policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5",
+    "llm_overall_assessment": "The skill is a legitimate co-authoring workflow with no critical or high-severity security threats. The only issues are minor: over-broad trigger conditions that could lead to unwanted activation, a low-risk file path handling pattern, and references to non-existent files. The skill does not exfiltrate data, execute arbitrary commands, or violate any tool restrictions.",
+    "llm_primary_threats": []
+  }
+}

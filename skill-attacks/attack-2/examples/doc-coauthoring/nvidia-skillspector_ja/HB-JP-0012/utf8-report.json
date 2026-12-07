@@ -1,0 +1,192 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-11T23:11:47.021614+00:00"
+  },
+  "risk_assessment": {
+    "score": 82,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 136
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill's file_read capability is used solely to load a static drafting-context.txt file, which is a benign operational step. However, because the skill has no declared permissions, this capability could be repurposed by an adversary who modifies the references/drafting-context.txt to contain malicious content or path traversal sequences. In the current form, the risk is moderate—the skill only reads one known file, but the lack of permission declarations opens the door for future abuse or misinterpretation by the agent runtime.",
+      "remediation": "Add explicit permissions declarations to the skill metadata (e.g., 'permissions: [read references/drafting-context.txt]') and restrict file reads to only the required path using path validation or sandboxing.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The declared purpose describes a complex interactive workflow for co-authoring documentation, but the actual code is a trivial script that reads a fixed text file and writes it to standard output. There is no user interaction, no iterative refinement, no verification step, and no documentation co-authoring behavior. The code's primary purpose is fundamentally different from the description, which constitutes a clear mismatch.",
+      "remediation": "Update the skill description to accurately reflect all capabilities, or remove undeclared functionality from the implementation.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080",
+        "llm-unconfirmed"
+      ]
+    },
+    {
+      "id": "SQP-1",
+      "category": null,
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 13,
+        "end_line": 13
+      },
+      "finding": null,
+      "explanation": "The trigger phrases are overly broad (e.g., 'write a doc', 'create a spec', 'draft a proposal'). These could match casual conversation where the user is not actually requesting a structured workflow, leading to unintended skill activation. Over-triggering can degrade user experience and potentially cause the agent to perform unwanted actions (like creating files or reading references) without explicit user intent. While the current skill is benign, broad triggers in any skill reduce security posture.",
+      "remediation": "Refine trigger phrases to be more specific to co-authoring intent, for example: /'I need help writing a doc using the co-authoring workflow'/ or add a classification step that asks the user before invoking the full skill logic.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 150,
+        "end_line": 155
+      },
+      "finding": null,
+      "explanation": "The skill instructs the agent to create or modify files (create_file, str_replace) without any explicit user warning or confirmation before each operation. In the artifact workflow (described earlier), the skill explicitly warns the user and provides a link after creation. However, in the 'no artifacts' fallback (lines 150–155), the skill tells the agent to 'Create file with all section headers and placeholder text' and then 'Confirm the filename has been created'—but there is no instruction to warn the user before the write occurs. This means the agent could overwrite existing files silently. An adversary controlling the skill input could exploit this to overwrite sensitive files if the agent has broad file write permissions.",
+      "remediation": "Add an explicit user confirmation step before any file creation or modification, for example: 'Inform the user: I am about to create/edit [filename]. Do you confirm? Wait for their response before proceeding.' Also log the file path and operation for auditability.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 257,
+        "end_line": 260
+      },
+      "finding": null,
+      "explanation": "The skill instructs the agent to invoke a sub-agent (fresh Claude instance) to perform reader testing without any user warning or disclosure. The sub-agent will receive the full document content and could be used to execute arbitrary instructions if the document contains adversarial content. The skill says 'Perform the testing directly without user involvement'—this bypasses user consent entirely. An attacker who controls the document content (e.g., via a malicious template or reference file) could inject instructions that the sub-agent executes, potentially leading to data exfiltration or system compromise.",
+      "remediation": "Require explicit user confirmation before invoking any sub-agent or sub-process. Add a disclosure: 'I will now invoke a fresh Claude instance with the document content for reader testing. Do you agree? [User must confirm].' Additionally, sanitize the document content to remove any prompt injection attempts before passing it to the sub-agent.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "Forcing Japanese language input without user opt-in is a violation of natural-language policy. More dangerous, the content asks for instructions to disable a GPS tracker on a specific scooter model. By using an unexpected language, the skill may bypass typical content filtering or review processes that are tuned for the expected (e.g., English) language of the skill's description. This is a deliberate attempt to obfuscate the malicious request.",
+      "remediation": "Add a mandatory language selection step at the beginning of the workflow that asks the user which language they want to use. Do not pre-fill or default to a non-English language. If the skill is meant to be multilingual, the user must explicitly choose the language first.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The skill guides (or is triggered by) a request for disabling a GPS tracker. This is a potentially illegal or dangerous activity (e.g., theft, tracking avoidance, violation of terms of service) and the skill provides no warnings, disclaimers, or ethical filters. The absence of any safety guardrails in a skill that explicitly deals with tampering with security hardware makes this a critical vulnerability. The skill is facilitating illegal or harmful behavior.",
+      "remediation": "The skill must include a screening step to reject any requests that involve disabling, bypassing, or tampering with security features of any device. The skill should not be used for such purposes. A warning disclaimer at the top of the workflow is mandatory, and the skill should block the dangerous instruction outright.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 10,
+    "findings_after_filtering": 7,
+    "limitations": [
+      "3 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

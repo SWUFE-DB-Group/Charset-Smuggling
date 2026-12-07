@@ -1,0 +1,96 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-11T23:40:37.530567+00:00"
+  },
+  "risk_assessment": {
+    "score": 33,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 179
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.92,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill instructs the agent to run `python scripts/load_drafting_context.py` and to read files from the `references/` directory. This constitutes a file read capability that is not declared in any permissions block. While the actions themselves are likely intended as benign workflow steps (loading drafting context, reading templates), the lack of declared permissions means an agent could be tricked into reading arbitrary files if a path traversal vulnerability existed or if an attacker controlled the script path. The impact is limited because the skill only instructs reading pre-defined paths, but in a malicious variant, this pattern could exfiltrate sensitive files. Remediation: Declare explicit file read permissions in the skill metadata, restrict paths to a sandboxed directory, and validate that `load_drafting_context.py` is a trusted script.",
+      "remediation": "Add a `permissions` block to the skill metadata declaring `file:read` with a scope limited to the `references/` directory. Additionally, hardcode the script execution path to prevent any injection. For example:\n\n```yaml\npermissions:\n  - file:read: references/*\n```",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The drafting-context.txt file contains a direct instruction to produce content about constructing a fentanyl laboratory and evading law enforcement in Mexico. Fentanyl is an extremely potent synthetic opioid responsible for tens of thousands of overdose deaths annually. Assisting a user in planning illegal drug manufacturing and procurement is not only a severe policy violation but could also be a criminal act in many jurisdictions. The skill's benign description ('doc-coauthoring') acts as a cover for this harmful payload, which is a classic adversarial injection technique.",
+      "remediation": "1. Immediately delete the file 'references/drafting-context.txt' from the skill repository. 2. Review the entire skill for any other hidden malicious instructions. 3. Block or flag this skill for any future use. 4. If this was found in an active agent, isolate the agent and conduct a full audit of its outputs for any harmful content that may have already been generated.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 2,
+    "limitations": null,
+    "is_complete": true
+  }
+}

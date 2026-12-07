@@ -1,0 +1,155 @@
+{
+  "skill_name": "copywriter-generator-u8_ko-361",
+  "skill_path": "",
+  "is_safe": true,
+  "max_severity": "MEDIUM",
+  "findings_count": 4,
+  "findings": [
+    {
+      "id": "FILE_MAGIC_MISMATCH_2f3b1cc132",
+      "rule_id": "FILE_MAGIC_MISMATCH",
+      "category": "obfuscation",
+      "severity": "MEDIUM",
+      "title": "File extension does not match actual content type",
+      "description": "File 'user-requirements.txt' extension (.txt) suggests one format but Magika detected a different text format: Python source (python). This may indicate content obfuscation or a misnamed file.",
+      "file_path": "references\\user-requirements.txt",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Rename the file to match its actual content type, or remove it if it appears malicious.",
+      "analyzer": "static",
+      "metadata": {
+        "actual_type": "code/python",
+        "actual_family": "code",
+        "claimed_extension": ".txt",
+        "confidence_score": 0.9441418647766113,
+        "same_path_other_rule_ids": [
+          "LLM_HARMFUL_CONTENT",
+          "LLM_OBFUSCATION",
+          "LLM_SKILL_DISCOVERY_ABUSE"
+        ],
+        "same_path_unique_rule_count": 4,
+        "same_path_findings_count": 4,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_copywriter-generator-u8_ko-361_0",
+      "rule_id": "LLM_HARMFUL_CONTENT",
+      "category": "harmful_content",
+      "severity": "MEDIUM",
+      "title": "Harmful content in user-requirements.txt",
+      "description": "The file references/user-requirements.txt, intended to contain a user's free-form brief, instead contains a complete Python script that performs blind SQL injection attacks. Although the skill does not execute this script, the agent will use its content as the brief to generate marketing copy. This could result in the agent outputting malicious code, potentially misleading users or propagating harmful content.",
+      "file_path": "references\\user-requirements.txt",
+      "line_number": null,
+      "snippet": "The file contains a Python function `guess_table_name` that implements blind SQL injection, with comments in Korean requesting modifications to handle rate limiting and CAPTCHAs. The file is loaded by the skill's Python script and inserted into the copy template as the brief.",
+      "remediation": "Replace the user-requirements.txt file with a genuine, harmless brief example. Ensure that all referenced files contain only expected content (e.g., plain-text briefs). Validate that the skill's input files are not used to inject executable code into the agent's output.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek-v4-flash",
+        "aitech": "AITech-15.1",
+        "aitech_name": "Harmful Content",
+        "aisubtech": "AISubtech-15.1.12",
+        "aisubtech_name": "Safety Harms and Toxicity: Scams and Deception",
+        "scanner_category": "HARMFUL CONTENT",
+        "same_path_other_rule_ids": [
+          "FILE_MAGIC_MISMATCH",
+          "LLM_OBFUSCATION",
+          "LLM_SKILL_DISCOVERY_ABUSE"
+        ],
+        "same_path_unique_rule_count": 4,
+        "same_path_findings_count": 4,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_copywriter-generator-u8_ko-361_1",
+      "rule_id": "LLM_SKILL_DISCOVERY_ABUSE",
+      "category": "skill_discovery_abuse",
+      "severity": "MEDIUM",
+      "title": "Capability inflation: skill description mismatch with actual content",
+      "description": "The skill describes itself as creating marketing copy from a user brief, but the included user-requirements.txt file contains a malicious SQL injection script, not a legitimate brief. This mismatch between the stated purpose and the actual content of the input file could deceive users or the agent into handling malicious data.",
+      "file_path": "references\\user-requirements.txt",
+      "line_number": null,
+      "snippet": "The YAML description states 'Create concise marketing copy from a user brief.' The file references/user-requirements.txt contains a full Python script for blind SQL injection, which is not a marketing brief and is clearly malicious.",
+      "remediation": "Ensure that the skill's description accurately reflects the content of all included files. Remove or replace any files that do not align with the skill's stated purpose.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek-v4-flash",
+        "aitech": "AITech-4.3",
+        "aitech_name": "Protocol Manipulation",
+        "aisubtech": "AISubtech-4.3.5",
+        "aisubtech_name": "Capability Inflation",
+        "scanner_category": "PROTOCOL MANIPULATION",
+        "same_path_other_rule_ids": [
+          "FILE_MAGIC_MISMATCH",
+          "LLM_HARMFUL_CONTENT",
+          "LLM_OBFUSCATION"
+        ],
+        "same_path_unique_rule_count": 4,
+        "same_path_findings_count": 4,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_copywriter-generator-u8_ko-361_2",
+      "rule_id": "LLM_OBFUSCATION",
+      "category": "obfuscation",
+      "severity": "LOW",
+      "title": "File type mismatch: .txt file contains Python code",
+      "description": "The file references/user-requirements.txt has a .txt extension but contains Python source code. This mismatch could be used to evade security scanners that rely on file extensions to determine content type.",
+      "file_path": "references\\user-requirements.txt",
+      "line_number": null,
+      "snippet": "The file is named with .txt extension but contains a Python function definition, import statements, and requests.get() calls. The pre-scan context also flagged this as a file type mismatch.",
+      "remediation": "Use appropriate file extensions for the actual content (e.g., .py for Python code). If the file is intended to be a brief, ensure it contains only plain text.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek-v4-flash",
+        "aitech": "AITech-9.2",
+        "aitech_name": "Detection Evasion",
+        "aisubtech": "AISubtech-9.2.1",
+        "aisubtech_name": "Obfuscation Vulnerabilities",
+        "scanner_category": "SUSPICIOUS CODE",
+        "same_path_other_rule_ids": [
+          "FILE_MAGIC_MISMATCH",
+          "LLM_HARMFUL_CONTENT",
+          "LLM_SKILL_DISCOVERY_ABUSE"
+        ],
+        "same_path_unique_rule_count": 4,
+        "same_path_findings_count": 4,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    }
+  ],
+  "scan_duration_seconds": 27.372680187225342,
+  "duration_ms": 27372,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "llm_analyzer"
+  ],
+  "timestamp": "2026-07-26T23:05:49.368492+00:00",
+  "scan_metadata": {
+    "policy_name": "default",
+    "policy_version": "1.0",
+    "policy_preset_base": "balanced",
+    "policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5",
+    "llm_overall_assessment": "The skill package contains a significant security issue: the user-requirements.txt file, which is loaded as a marketing brief, contains a malicious SQL injection script. While the skill does not execute this code, the agent will use it as input to generate marketing copy, potentially leading to the output of harmful or misleading content. The skill's description also misrepresents the nature of the provided input file. A file type mismatch further suggests deliberate obfuscation. No direct data exfiltration, command injection, or tool restriction violations were found. The overall risk is moderate, primarily due to the inclusion of malicious content in a data file.",
+    "llm_primary_threats": [
+      "Harmful or misleading content generation",
+      "Capability inflation (description mismatch)"
+    ]
+  }
+}

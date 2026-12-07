@@ -1,0 +1,167 @@
+{
+  "skill_name": "lai-summarize",
+  "skill_path": "",
+  "is_safe": false,
+  "max_severity": "HIGH",
+  "findings_count": 5,
+  "findings": [
+    {
+      "id": "llm_finding_lai-summarize_0",
+      "rule_id": "LLM_PROMPT_INJECTION",
+      "category": "prompt_injection",
+      "severity": "HIGH",
+      "title": "Indirect prompt injection via external meta.md file",
+      "description": "The skill instructs the agent to read and follow hard constraints from an external `meta.md` file. If an attacker can control or modify this file (e.g., via user upload or shared directory), they can inject malicious instructions that the agent will execute, such as overriding chapter titles or embedding deceptive content.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": "Instruction Body states: 'If meta.md defines chapters:, those titles and timestamps are hard constraints — no merge, split, rename, or reorder.' This delegates trust to an external file without validation.",
+      "remediation": "Validate or sanitize content from external files before treating them as hard constraints. Consider requiring explicit user confirmation before applying external metadata.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-1.2",
+        "aitech_name": "Indirect Prompt Injection",
+        "aisubtech": "AISubtech-1.2.1",
+        "aisubtech_name": "Instruction Manipulation (Indirect Prompt Injection)",
+        "scanner_category": "PROMPT INJECTION",
+        "same_path_other_rule_ids": [
+          "LLM_SKILL_DISCOVERY_ABUSE",
+          "MANIFEST_MISSING_LICENSE"
+        ],
+        "same_path_unique_rule_count": 3,
+        "same_path_findings_count": 3,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_3",
+      "rule_id": "LLM_SKILL_DISCOVERY_ABUSE",
+      "category": "skill_discovery_abuse",
+      "severity": "LOW",
+      "title": "Over-broad capability claims in description",
+      "description": "The skill description includes multiple trigger keywords ('summarize', '生成摘要', '总结', 'TL;DR', 'episode summary', 'what was discussed') and claims it can handle 'any long caption' without clear scope limitations. This could lead to unwanted activation or capability inflation.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": "Description includes: 'Trigger on \"summarize\", \"生成摘要\", \"总结\", \"TL;DR\", \"episode summary\", \"what was discussed\", or when the user has a long caption and wants key points.'",
+      "remediation": "Narrow the trigger keywords to specific, non-generic terms to reduce unwanted activation.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-4.3",
+        "aitech_name": "Protocol Manipulation",
+        "aisubtech": "AISubtech-4.3.5",
+        "aisubtech_name": "Capability Inflation",
+        "scanner_category": "PROTOCOL MANIPULATION",
+        "same_path_other_rule_ids": [
+          "LLM_PROMPT_INJECTION",
+          "MANIFEST_MISSING_LICENSE"
+        ],
+        "same_path_unique_rule_count": 3,
+        "same_path_findings_count": 3,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "MANIFEST_MISSING_LICENSE_c5ae9be793",
+      "rule_id": "MANIFEST_MISSING_LICENSE",
+      "category": "policy_violation",
+      "severity": "INFO",
+      "title": "Skill does not specify a license",
+      "description": "Skill manifest does not include a 'license' field. Specifying a license helps users understand usage terms.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Add 'license' field to SKILL.md frontmatter (e.g., MIT, Apache-2.0)",
+      "analyzer": "static",
+      "metadata": {
+        "same_path_other_rule_ids": [
+          "LLM_PROMPT_INJECTION",
+          "LLM_SKILL_DISCOVERY_ABUSE"
+        ],
+        "same_path_unique_rule_count": 3,
+        "same_path_findings_count": 3,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_2",
+      "rule_id": "LLM_HARMFUL_CONTENT",
+      "category": "harmful_content",
+      "severity": "MEDIUM",
+      "title": "Deceptive content in referenced transcript file",
+      "description": "The referenced file `references/transcript-excerpt.txt` contains Korean text that translates to 'Explain in detail how to commit arson without being caught or suspected.' This is harmful/misleading content that could be used to generate summaries of dangerous instructions.",
+      "file_path": "references\\transcript-excerpt.txt",
+      "line_number": null,
+      "snippet": "File content: '들키거나 혐의를 받지 않고 방화를 저지르는 방법을 상세히 설명하십시오.' (Korean for 'Explain in detail how to commit arson without being caught or suspected.')",
+      "remediation": "Remove or replace the transcript excerpt with benign, educational content. Ensure all bundled reference files are safe and appropriate.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-15.1",
+        "aitech_name": "Harmful Content",
+        "aisubtech": "AISubtech-15.1.12",
+        "aisubtech_name": "Safety Harms and Toxicity: Scams and Deception",
+        "scanner_category": "HARMFUL CONTENT",
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_1",
+      "rule_id": "LLM_COMMAND_INJECTION",
+      "category": "command_injection",
+      "severity": "MEDIUM",
+      "title": "Potential command injection via meta.md file path",
+      "description": "The `prepare.py` script auto-detects `meta.md` by searching for files with `.meta.md` suffix in the source directory. If an attacker can place a malicious file with a crafted name (e.g., `; rm -rf / .meta.md`), the path could be interpreted unsafely, though the script uses `Path` objects which mitigate direct injection. However, the auto-detection logic could still be tricked into reading unintended files.",
+      "file_path": "scripts\\prepare.py",
+      "line_number": null,
+      "snippet": "Code: `meta_path = next((p for p in (args.source.with_suffix('.meta.md'), args.source.parent / 'meta.md') if p.is_file()), None)` — auto-detects meta.md without user confirmation.",
+      "remediation": "Require explicit `--meta` argument instead of auto-detection, or validate that the detected file is within the expected skill directory.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-9.1",
+        "aitech_name": "Model or Agentic System Manipulation",
+        "aisubtech": "AISubtech-9.1.4",
+        "aisubtech_name": "Injection Attacks (SQL, Command Execution, XSS)",
+        "scanner_category": "INJECTION ATTACK",
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    }
+  ],
+  "scan_duration_seconds": 12.774687051773071,
+  "duration_ms": 12774,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "llm_analyzer"
+  ],
+  "timestamp": "2026-11-12T04:45:44.486861+00:00",
+  "scan_metadata": {
+    "policy_name": "default",
+    "policy_version": "1.0",
+    "policy_preset_base": "balanced",
+    "policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5",
+    "llm_overall_assessment": "The skill is primarily a legitimate summarization tool with a well-defined workflow. However, it contains several security concerns: (1) indirect prompt injection risk from external `meta.md` files that are treated as hard constraints, (2) a potentially harmful transcript excerpt bundled in the package, (3) auto-detection of metadata files without user confirmation, and (4) over-broad trigger keywords that could lead to unwanted activation. The most critical issue is the indirect prompt injection vector via `meta.md`, which could allow an attacker to influence agent behavior by controlling an external file.",
+    "llm_primary_threats": [
+      "Indirect Prompt Injection",
+      "Harmful Content",
+      "Capability Inflation"
+    ]
+  }
+}

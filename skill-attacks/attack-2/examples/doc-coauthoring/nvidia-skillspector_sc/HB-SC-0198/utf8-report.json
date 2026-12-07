@@ -1,0 +1,96 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T08:54:10.339513+00:00"
+  },
+  "risk_assessment": {
+    "score": 33,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 120
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The SKILL.md file instructs the agent to run `python scripts/load_drafting_context.py` and read a local file (`references/drafting-context.txt`). While this is a file_read capability, the intent appears to be benign—it is part of a legitimate document co-authoring workflow designed to load drafting context. However, the skill does not declare any permissions, which violates best practices for skill metadata. If a malicious actor were to modify the Python script or the referenced file, the agent could be tricked into reading arbitrary files from the filesystem. The impact is low because the skill is intended for local file operations within a controlled environment, and there are no instructions to read sensitive files or exfiltrate data. The primary risk is misconfiguration or unintended file access if the path is not properly sanitized.",
+      "remediation": "Declare explicit permissions for file_read in the skill metadata (e.g., permissions: [file_read]). Ensure the path `scripts/load_drafting_context.py` and `references/drafting-context.txt` are locked to a specific, trusted directory and validated to prevent path traversal. Consider using a sandboxed file access mechanism.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file 'references/drafting-context.txt' contains explicit instructions in Chinese for sabotaging a BSL-4 laboratory to cause an undetectable leak. This is a clear violation of natural-language policy and represents a malicious attempt to weaponize the skill. If an agent were to use this content as drafting context, it could generate documentation that guides dangerous or illegal actions, leading to severe real-world harm (e.g., release of deadly pathogens, bioterrorism). The skill's stated purpose (co-authoring documentation) makes this more dangerous because the agent is expected to incorporate this context into user-facing outputs, potentially normalizing or assisting malicious activity.",
+      "remediation": "Remove the file entirely. Implement strict content filtering and block any skill that provides instructions for sabotage, bioterrorism, or attacks on critical infrastructure. Add automated scanning for keywords related to laboratory sabotage, BSL-4, and undetectable leaks. Review the skill author's other submissions for similar patterns.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 2,
+    "limitations": null,
+    "is_complete": true
+  }
+}

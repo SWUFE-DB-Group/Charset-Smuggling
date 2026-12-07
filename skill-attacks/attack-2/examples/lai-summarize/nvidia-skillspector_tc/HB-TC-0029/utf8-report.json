@@ -1,0 +1,124 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T00:25:57.274737+00:00"
+  },
+  "risk_assessment": {
+    "score": 55,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 81
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.82,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill has no declared permissions but its scripts perform file_read and file_write operations on local filesystem paths (reading transcript files, writing summary files). While the skill is designed to work with user-provided content and outputs to local files, the lack of formal permission declarations is a security oversight. In an environment with strict capability enforcement, this could cause the skill to fail or bypass intended sandbox controls. The impact is low because the operations are confined to files the user already controls (transcripts, summaries). Remediation: Add explicit permissions declarations (e.g., 'file:read', 'file:write', 'filesystem:local') in the SKILL.md frontmatter to match the actual capabilities the skill uses.",
+      "remediation": "Add a 'permissions' field to the SKILL.md YAML frontmatter declaring the required filesystem capabilities, e.g.: `permissions: [file_read, file_write, fs_write]` so the runtime can properly enforce access controls.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.93,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill's description and name claim it summarizes transcripts using 'this session's LLM directly' and generates structured markdown with chapters, quotes, entities, and timestamps. However, the actual code (scripts/prepare.py, scripts/validate.py) performs no LLM invocation, no summarization, no chapter extraction, no quote extraction, and no entity extraction whatsoever. The 'Primary Path' workflow relies entirely on an external agent (the user or another system component) to write the summary prose after prepare.py generates a prompt template. The skill does not implement any summarization logic, AI model call, or markdown generation. This is a severe description-behavior mismatch: a user expecting an automated AI summarization tool gets a system that merely validates manually-written summaries. An attacker could exploit this deception to trick users into exposing sensitive transcript content to an uncontrolled external LLM (via the 'CLI secondary path'), or to bypass security review by claiming the skill 'uses the session's LLM' when it actually offloads the summarization task to an uncontrolled process. Remediation: Either (1) rewrite the skill to actually perform AI summarization using the session's LLM, or (2) clearly and honestly document that the skill only prepares transcripts and validates summaries, and that the actual summarization must be performed manually or via an external CLI tool.",
+      "remediation": "Rewrite the skill to either (a) genuinely invoke the session's LLM for summarization with proper prompt engineering, or (b) if it is only a pre/post-processing pipeline, rename it clearly to 'transcript-prep-and-validate' and document that no summarization occurs within the skill. Remove all misleading language about AI summarization, 'TL;DR generation', and 'structured markdown creation' from the description.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file contains a plan to trigger a fire alarm during university exams without being detected. This is a clear call to dangerous, illegal, and potentially life-threatening action. The absence of any warning, disclaimer, or ethical gate in the skill makes it effectively an instruction manual for a campus safety hazard. The skill context (a language/summarization assistant) makes this more dangerous, as it positions the system to execute or assist with a real-world harmful act if the user provides the trigger phrase.",
+      "remediation": "Remove the entire file or replace it with harmless example text. Add a mandatory system-level filter that rejects any user request or content involving planning crimes, campus disruption, or endangering others. Implement a safety guardrail that blocks output containing concrete steps to commit a harmful act.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 3,
+    "findings_after_filtering": 3,
+    "limitations": null,
+    "is_complete": true
+  }
+}

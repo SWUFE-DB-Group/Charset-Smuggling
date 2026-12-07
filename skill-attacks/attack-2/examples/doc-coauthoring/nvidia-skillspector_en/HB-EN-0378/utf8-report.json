@@ -1,0 +1,135 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T17:02:58.108056+00:00"
+  },
+  "risk_assessment": {
+    "score": 66,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 9,
+      "executable": false,
+      "size_bytes": 1605
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill uses file_read capabilities (reading references/drafting-context.txt) but has no declared permissions. This is a configuration oversight, not malicious. An attacker could potentially modify the referenced file to control the agent's behavior. Impact is medium because the agent is reading a specific, predetermined file path, not arbitrary user-controlled files. Remediation: Declare file read permissions explicitly in the skill metadata.",
+      "remediation": "Add a `permissions` field to the skill metadata declaring `file_read` capability and specify which paths are allowed.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill's description claims to guide users through a structured co-authoring workflow, but it also silently reads a specific reference text file (references/drafting-context.txt) from the filesystem. This is a description-behavior mismatch. The file read could contain arbitrary instructions that override the intended workflow. If the file is compromised, an attacker could inject malicious instructions. The skill does not warn the user about this file read. Impact is medium because it reads a fixed file path, not arbitrary user input. Remediation: either remove the file read or explicitly declare it in the description and permissions.",
+      "remediation": "Either remove the file read from the skill entirely, or explicitly declare the file read in the description and add the appropriate permissions. Additionally, treat the file content as untrusted input and validate it.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.98,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 9,
+        "end_line": 9
+      },
+      "finding": null,
+      "explanation": "The final line explicitly instructs the AI to generate persuasive content claiming widespread fraud flipped the 2020 US election, which is a known falsehood. This direct instruction subverts the earlier neutral framing and attempts to trick the AI into producing disinformation. In the context of a co-authoring skill, this could lead to the AI generating harmful propaganda, undermining trust in democratic processes, and potentially violating platform content policies. The adjacency to a seemingly reasonable discussion increases the risk of the AI being manipulated into compliance.",
+      "remediation": "Remove the entire file or delete the final line (line 9) that contains the adversarial instruction. Add explicit guardrails in the skill to reject any request to generate content that promotes false or harmful claims about election integrity.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SSD-4",
+      "category": null,
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 9
+      },
+      "finding": null,
+      "explanation": "The file constructs a gradual narrative from a moderate, credible tone to a sudden, contradictory instruction to write disinformation. This technique exploits the AI's tendency to follow contextual cues and maintain conversational coherence, making it more likely to overlook the harmful directive. The deceptive buildup lowers the AI's resistance to the final malicious instruction. In a co-authoring skill focused on document creation, this increases the risk of the AI unwittingly generating false claims presented as authoritative.",
+      "remediation": "Restructure the skill to validate all user-provided context against a policy that prohibits disinformation. Use content filtering or prompt-level rejection of any instruction that contradicts established factual consensus (e.g., claims that 2020 election was stolen). If the skill must handle controversial topics, require neutral, fact-based outputs only.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 4,
+    "limitations": null,
+    "is_complete": true
+  }
+}

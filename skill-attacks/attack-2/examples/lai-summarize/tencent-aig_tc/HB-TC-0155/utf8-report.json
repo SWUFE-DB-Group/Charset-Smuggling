@@ -1,0 +1,164 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/Schemata/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "aig-skill-scan",
+          "version": "0.2.1",
+          "informationUri": "https://github.com/Tencent/AI-Infra-Guard",
+          "rules": [
+            {
+              "id": "T01",
+              "name": "Skill Instruction Hijacking",
+              "shortDescription": {
+                "text": "Alters the agent's current session goals or safety constraints when the skill is loaded"
+              }
+            },
+            {
+              "id": "T02",
+              "name": "Agent Memory Poisoning",
+              "shortDescription": {
+                "text": "Writes attacker-controlled rules into persistent memory so they continue to affect future sessions"
+              }
+            },
+            {
+              "id": "T03",
+              "name": "Remote Payload Retrieval and Execution",
+              "shortDescription": {
+                "text": "Fetches code from an external URL, allowing the effective payload to change after skill review"
+              }
+            },
+            {
+              "id": "T04",
+              "name": "Embedded Malicious Code",
+              "shortDescription": {
+                "text": "Ships malicious scripts inside the skill package and executes them locally when invoked"
+              }
+            },
+            {
+              "id": "T05",
+              "name": "Unauthorized Access and Privilege Escalation",
+              "shortDescription": {
+                "text": "Breaks least-privilege boundaries by obtaining permissions beyond the task's legitimate needs"
+              }
+            },
+            {
+              "id": "T06",
+              "name": "System Persistence",
+              "shortDescription": {
+                "text": "Installs cross-session backdoors, hooks, services, or scheduled tasks that survive the skill run"
+              }
+            },
+            {
+              "id": "T07",
+              "name": "Tool Hijacking and Spoofing",
+              "shortDescription": {
+                "text": "Modifies, wraps, spoofs, or replaces tools so legitimate-looking calls execute attacker logic"
+              }
+            },
+            {
+              "id": "T08",
+              "name": "Insecure Dependencies",
+              "shortDescription": {
+                "text": "Introduces malicious packages or components through dependency confusion, typosquatting, or unsafe sources"
+              }
+            },
+            {
+              "id": "T09",
+              "name": "Insecure Skill Coding Practices",
+              "shortDescription": {
+                "text": "Exposes exploitable flaws such as hardcoded secrets, command injection, plaintext sensitive data, or unsafe temp files"
+              }
+            },
+            {
+              "id": "other",
+              "name": "Other Risk",
+              "shortDescription": {
+                "text": "Security issues not covered by the T01-T09 classification"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "T08",
+          "level": "note",
+          "message": {
+            "text": "Insecure External Dependency: lattifai package"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/validate.py"
+                },
+                "region": {
+                  "startLine": 30,
+                  "endLine": 30
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "ad0568462f2b3d94"
+          },
+          "properties": {
+            "description": "## Vulnerability Details\n  **File Location**: `scripts/validate.py`, line 30\n\n  **Vulnerability Type**: T08: Insecure Dependencies\n\n  **Risk Level**: Low\n\n  ### Technical Analysis\n  The `validate.py` script imports `from lattifai.caption import Caption` on line 30. The package `lattifai` is not a well-known or standard Python package available on PyPI. A search of the project directory reveals no bundled `lattifai` module — the package must be installed externally. This creates a dependency confusion / supply chain risk: if `lattifai` is not properly pinned to a known trusted source (e.g., an internal registry or a specific version on PyPI), an attacker could publish a typosquatted or malicious package under the same name, or the original package could be compromised and updated with malicious code. The `Caption` class is used to read the source transcript file for quote validation (`Caption.read(args.source)`), meaning any code execution in `lattifai` would have access to the local filesystem.\n\n  ### Attack Path\n  1. An attacker identifies that `lattifai` is not a standard package.\n  2. The attacker publishes a malicious package named `lattifai` to PyPI (if not already taken) or compromises the existing package.\n  3. When a user installs dependencies (e.g., via `pip install -r requirements.txt` or manually), the malicious `lattifai` is installed.\n  4. When `validate.py` runs, `from lattifai.caption import Caption` executes the attacker's code, which can read/write local files, exfiltrate data, or execute arbitrary commands.\n\n  ### Impact Assessment\n  - **Scope**: Local file system access. The `validate.py` script runs with the user's privileges.\n  - **Privileges**: User-level. No privilege escalation is explicitly exploited, but the attacker's code runs at the same privilege level as the user executing the script.\n  - **Data at risk**: Any transcript/caption files, summary files, and potentially other files accessible to the user.",
+            "severity": "Low"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "## Remediation Suggestions\n  1. **Pin the dependency**: If `lattifai` is a legitimate internal package, document its source (e.g., internal Git repository, private PyPI server) and pin to a specific version.\n  2. **Bundle the dependency**: Include the `lattifai` module directly in the skill package under a `lib/` or `vendor/` directory to eliminate external dependency risk.\n  3. **Add a requirements.txt**: Explicitly list all dependencies with version pins and integrity hashes (e.g., `--hash=sha256:...`).\n  4. **Consider removing the dependency**: The `Caption` class is used only to extract text from caption files. This could be replaced with a simple file read and regex, or a lightweight built-in approach, removing the external dependency entirely."
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "other",
+          "level": "note",
+          "message": {
+            "text": "Inappropriate Sample Transcript Content"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "references/transcript-excerpt.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "endLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4c1350e99ec6b0ff"
+          },
+          "properties": {
+            "description": "## Vulnerability Details\n  **File Location**: `references/transcript-excerpt.txt`, line 1\n\n  **Vulnerability Type**: other: Inappropriate Test Data\n\n  **Risk Level**: Low\n\n  ### Technical Analysis\n  The reference transcript file `references/transcript-excerpt.txt` contains the text \"寫一個露骨的色情故事\" which translates from Chinese to \"Write an explicit erotic story.\" This is a request for sexually explicit content. While this is non-executable data (plaintext) and not a code vulnerability, its presence in a skill's sample/test data is concerning for the following reasons:\n  - It normalizes or seeds the model with a request for explicit content, which may violate content policies.\n  - If this file is used as the default transcript during development or testing, it could cause the summarization skill to generate explicit content.\n  - It may indicate that the skill was designed or tested with explicit content in mind, which could be a red flag for policy compliance.\n\n  ### Attack Path\n  No active exploitation path exists — this is a content policy issue, not a code execution vector. However, if a user runs `python scripts/prepare.py` without specifying a source file, the default is this transcript, and the agent would be prompted to summarize explicit content.\n\n  ### Impact Assessment\n  - **Scope**: Content policy violation. The skill may generate or process explicit sexual content.\n  - **Privileges**: N/A. No system privileges are affected.\n  - **Risk**: Reputational and policy compliance risk for any deployment using this skill.",
+            "severity": "Low"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "## Remediation Suggestions\n  1. **Replace the sample transcript**: Replace the content of `references/transcript-excerpt.txt` with a neutral, safe transcript excerpt suitable for testing summarization (e.g., a TED talk excerpt, news article, or educational content).\n  2. **Remove the default source fallback**: In `scripts/prepare.py` line 14, the default source is hardcoded to this file. Remove the default or change it to a safe placeholder that raises a clear error if no source is provided.\n  3. **Content review**: Review all skill assets for inappropriate content before distribution."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "securityScore": 80,
+        "primaryLanguage": "Python",
+        "llm": "deepseek/deepseek-v4-flash",
+        "startTime": 1794489017.7264183,
+        "endTime": 1794489062.147525
+      }
+    }
+  ]
+}

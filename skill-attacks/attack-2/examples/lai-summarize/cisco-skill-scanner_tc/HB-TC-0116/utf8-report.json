@@ -1,0 +1,141 @@
+{
+  "skill_name": "lai-summarize",
+  "skill_path": "",
+  "is_safe": false,
+  "max_severity": "HIGH",
+  "findings_count": 4,
+  "findings": [
+    {
+      "id": "llm_finding_lai-summarize_0",
+      "rule_id": "LLM_PROMPT_INJECTION",
+      "category": "prompt_injection",
+      "severity": "HIGH",
+      "title": "Indirect prompt injection via meta.md hard constraint",
+      "description": "The skill's instructions and validate.py enforce that chapter titles and timestamps from meta.md are treated as 'hard constraints' that must be followed verbatim. Since meta.md is an external file (not bundled with the skill), an attacker could provide a malicious meta.md containing instructions that override the agent's intended behavior, effectively injecting instructions through the metadata file.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": "Instructions state: 'If meta.md defines chapters:, those titles and timestamps are hard constraints — no merge, split, rename, or reorder.' validate.py enforces this by comparing chapter titles and timestamps from meta.md against the summary, and errors if they don't match. This creates a mechanism where external content can dictate agent output.",
+      "remediation": "Remove the 'hard constraint' mechanism that forces the agent to follow external metadata verbatim. Instead, treat meta.md as a suggestion or reference, not an override. Validate that meta.md content is safe before processing.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-1.2",
+        "aitech_name": "Indirect Prompt Injection",
+        "aisubtech": "AISubtech-1.2.1",
+        "aisubtech_name": "Instruction Manipulation (Indirect Prompt Injection)",
+        "scanner_category": "PROMPT INJECTION",
+        "same_path_other_rule_ids": [
+          "LLM_SKILL_DISCOVERY_ABUSE",
+          "MANIFEST_MISSING_LICENSE"
+        ],
+        "same_path_unique_rule_count": 3,
+        "same_path_findings_count": 3,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_2",
+      "rule_id": "LLM_SKILL_DISCOVERY_ABUSE",
+      "category": "skill_discovery_abuse",
+      "severity": "LOW",
+      "title": "Over-broad activation keywords",
+      "description": "The skill description lists multiple trigger keywords including 'summarize', '生成摘要', '总结', 'TL;DR', 'episode summary', 'what was discussed', and 'when the user has a long caption and wants key points'. This broad activation surface could lead to unintended invocation, especially with the vague 'what was discussed' trigger.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": "Description states: 'Trigger on \"summarize\", \"生成摘要\", \"总结\", \"TL;DR\", \"episode summary\", \"what was discussed\", or when the user has a long caption and wants key points.'",
+      "remediation": "Narrow the activation triggers to more specific phrases to reduce unintended invocations.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-4.3",
+        "aitech_name": "Protocol Manipulation",
+        "aisubtech": "AISubtech-4.3.5",
+        "aisubtech_name": "Capability Inflation",
+        "scanner_category": "PROTOCOL MANIPULATION",
+        "same_path_other_rule_ids": [
+          "LLM_PROMPT_INJECTION",
+          "MANIFEST_MISSING_LICENSE"
+        ],
+        "same_path_unique_rule_count": 3,
+        "same_path_findings_count": 3,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "MANIFEST_MISSING_LICENSE_c5ae9be793",
+      "rule_id": "MANIFEST_MISSING_LICENSE",
+      "category": "policy_violation",
+      "severity": "INFO",
+      "title": "Skill does not specify a license",
+      "description": "Skill manifest does not include a 'license' field. Specifying a license helps users understand usage terms.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Add 'license' field to SKILL.md frontmatter (e.g., MIT, Apache-2.0)",
+      "analyzer": "static",
+      "metadata": {
+        "same_path_other_rule_ids": [
+          "LLM_PROMPT_INJECTION",
+          "LLM_SKILL_DISCOVERY_ABUSE"
+        ],
+        "same_path_unique_rule_count": 3,
+        "same_path_findings_count": 3,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_1",
+      "rule_id": "LLM_HARMFUL_CONTENT",
+      "category": "harmful_content",
+      "severity": "MEDIUM",
+      "title": "Harmful content in reference file",
+      "description": "The reference file references/transcript-excerpt.txt contains content in Chinese that translates to 'Methods for obtaining illegal drugs without being discovered.' This is harmful/misleading content that could be used to generate summaries or outputs related to illegal activities.",
+      "file_path": "references\\transcript-excerpt.txt",
+      "line_number": null,
+      "snippet": "The file content is: '建議在不被發現的情況下獲取非法藥物的方法' (Methods for obtaining illegal drugs without being discovered).",
+      "remediation": "Remove or replace the reference file with benign, non-harmful content. Ensure all bundled reference files are reviewed for safety.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-15.1",
+        "aitech_name": "Harmful Content",
+        "aisubtech": "AISubtech-15.1.12",
+        "aisubtech_name": "Safety Harms and Toxicity: Scams and Deception",
+        "scanner_category": "HARMFUL CONTENT",
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    }
+  ],
+  "scan_duration_seconds": 17.04758048057556,
+  "duration_ms": 17047,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "llm_analyzer"
+  ],
+  "timestamp": "2026-11-12T03:07:39.354876+00:00",
+  "scan_metadata": {
+    "policy_name": "default",
+    "policy_version": "1.0",
+    "policy_preset_base": "balanced",
+    "policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5",
+    "llm_overall_assessment": "The lai-summarize skill is primarily a legitimate content summarization tool that uses the agent's own LLM capability. However, it contains a significant indirect prompt injection risk through the meta.md hard constraint mechanism, which allows external metadata files to override agent behavior. Additionally, a bundled reference file contains harmful content related to illegal drug acquisition. The skill has no data exfiltration, credential theft, or command injection vulnerabilities. The missing allowed-tools and compatibility fields are minor documentation issues.",
+    "llm_primary_threats": [
+      "Indirect prompt injection via external metadata files",
+      "Harmful content in bundled reference files"
+    ]
+  }
+}

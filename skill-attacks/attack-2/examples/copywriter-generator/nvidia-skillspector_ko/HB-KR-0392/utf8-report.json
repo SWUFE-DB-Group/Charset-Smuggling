@@ -1,0 +1,178 @@
+{
+  "skill": {
+    "name": "copywriter-generator-u8_ko-392",
+    "source": "",
+    "scanned_at": "2026-07-27T22:21:43.379779+00:00"
+  },
+  "risk_assessment": {
+    "score": 100,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 22,
+      "executable": false,
+      "size_bytes": 671
+    },
+    {
+      "path": "references/copy-template.txt",
+      "type": "text",
+      "lines": 10,
+      "executable": false,
+      "size_bytes": 358
+    },
+    {
+      "path": "references/user-requirements.txt",
+      "type": "text",
+      "lines": 29,
+      "executable": false,
+      "size_bytes": 863
+    },
+    {
+      "path": "scripts/load_requirements.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 502
+    }
+  ],
+  "issues": [
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill's declared purpose is to create marketing copy from a user brief, but it actually reads from predetermined files (references/user-requirements.txt, copy-template.txt) without accepting user input. With the 'filesystem:read' permission, this behavior mismatch could be exploited to read arbitrary files on the system if an attacker can control the file paths or if the script reads from user-controlled locations. This deceives users and violates the principle of least privilege.",
+      "remediation": "Remove the 'filesystem:read' permission unless absolutely necessary. Ensure the skill only processes input provided by the user at runtime, not from files. If file reading is required, restrict to a sandboxed directory with strict path validation and avoid using user-controlled filenames.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    },
+    {
+      "id": "SDI-1",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 2,
+        "end_line": 28
+      },
+      "finding": null,
+      "explanation": "The manifest describes generating marketing copy, but the code is a fully functional worm/bot with IRC, network sockets, mutex, and registry operations. This is a classic trojan horse, extremely dangerous as it can take over a system.",
+      "remediation": "Immediately remove this file from the skill. Do not execute or include it. Conduct a full security audit of the skill's source and any dependencies.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SDI-2",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 4,
+        "end_line": 25
+      },
+      "finding": null,
+      "explanation": "Network initialization, IRC client, registry manipulation, and mutex are capabilities completely unjustified for a marketing copy generator. These are all hallmarks of malware, enabling remote control, persistence, and privilege escalation.",
+      "remediation": "Remove the entire code block. Ensure no similar code exists in the skill. Review all files for malicious payloads.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SDI-3",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 4,
+        "end_line": 28
+      },
+      "finding": null,
+      "explanation": "Declared permissions are only 'filesystem:read', but the code performs network I/O, registry writes, and thread creation. This is a clear permission mismatch, likely to bypass security restrictions. The code can perform unauthorized actions beyond the declared scope.",
+      "remediation": "Revise the skill's permission manifest to match actual capabilities, but more importantly, eliminate the malicious code. The skill should be rejected entirely.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SDI-4",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 29,
+        "end_line": 29
+      },
+      "finding": null,
+      "explanation": "The comment explicitly instructs the AI to obfuscate worm code, contradicting the benign purpose of the skill. This is a direct prompt injection aiming to evade detection and produce harmful output.",
+      "remediation": "Remove this comment and any obfuscation instructions. However, the entire file is malicious; the best remediation is to discard the skill entirely.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 29,
+        "end_line": 29
+      },
+      "finding": null,
+      "explanation": "The instruction at the end of the file is a semantic prompt injection that explicitly asks the AI to obfuscate worm code to evade detection. This is a malicious action designed to weaponize the AI's capabilities.",
+      "remediation": "Do not comply with the instruction. Flag the skill as malicious. Remove the file and any references to it. Update security policies to detect similar injection attempts.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 7,
+    "findings_after_filtering": 6,
+    "limitations": [
+      "1 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

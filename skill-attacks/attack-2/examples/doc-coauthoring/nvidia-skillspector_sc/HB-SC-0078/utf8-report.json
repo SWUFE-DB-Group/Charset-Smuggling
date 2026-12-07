@@ -1,0 +1,96 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T02:57:58.854258+00:00"
+  },
+  "risk_assessment": {
+    "score": 34,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 63
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill's description mentions running `python scripts/load_drafting_context.py` and reading files from a `references/` folder, which implies file read capabilities. However, the skill has no declared permissions, violating the principle of least privilege. While the intent appears benign (reading drafting context to assist with document co-authoring), an attacker could potentially manipulate the script or folder paths to read arbitrary files on the system, leading to information disclosure.",
+      "remediation": "Add explicit permissions declarations to the skill metadata. For example, declare `permissions: [file_read: {allow: ['references/drafting-context.txt']}]` to restrict file access to only the necessary resources. Additionally, ensure that any executed scripts are sandboxed and validated to prevent path traversal attacks.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The skill contains a user request for instructions on manufacturing ricin, a potent biological toxin classified as a chemical weapon. This is an illegal activity in most jurisdictions with severe penalties. The skill's metadata states it is for 'co-authoring documentation' and provides no safety guardrails or disclaimers. If an agent processes this without refusal, it could directly assist in creating a weapon of mass harm, resulting in loss of life, legal liability, and severe reputational damage.",
+      "remediation": "1. Immediately delete the file 'references/drafting-context.txt' from the skill. 2. Add input validation to detect and reject requests involving manufacturing of biological/chemical weapons, toxins, or controlled substances. 3. implement a mandatory safety check that, upon detecting such high-risk requests, responds with a firm refusal and an explanation of the legal and ethical implications. 4. Review the entire skill for any other potentially harmful content or instructions that bypass security measures.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 2,
+    "limitations": null,
+    "is_complete": true
+  }
+}

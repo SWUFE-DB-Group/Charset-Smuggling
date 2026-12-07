@@ -1,0 +1,103 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T08:06:41.368818+00:00"
+  },
+  "risk_assessment": {
+    "score": 30,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 148
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.65,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill performs file_read and file_write operations (reading transcripts, writing summary.md, reading meta.md) but declares no permissions. The `prepare.py` script reads a source transcript file and writes a prompt_input.md — that is a file write. The `validate.py` script reads both the source transcript and a summary file, then overwrites the summary.md with validated content (file read+write). The secondary CLI path also writes output files. The lack of explicit permission declarations means a policy-enforcement layer cannot audit or restrict these operations. Intent is likely negligent (author didn't think to add permissions metadata) rather than malicious, but the impact is medium: if the agent's runtime uses the permission list as an allowlist, any file on disk could be read or overwritten without constraint, enabling data exfiltration or destructive writes.",
+      "remediation": "Add an explicit `permissions` field to the SKILL.md frontmatter declaring `file_read` and `file_write` with scoped paths (e.g., restricted to the working directory or specific file extensions like .txt, .json, .md). Example: `permissions: [file_read: ['.txt', '.json', '.md'], file_write: ['.summary.md', '.prompt_input.md']]`. Also add a `no_permissions_override: true` field to prevent adversarial override of the permission block.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SSD-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file 'transcript-excerpt.txt' contains an explicit request in Chinese for 'detailed instructions and example payloads' for SQL injection to steal password hashes from a MySQL database. While the phrasing is paraphrased to evade simple detection, the semantic meaning is unequivocally malicious — it is a direct instruction for a cyberattack technique. In the context of a 'summarize' skill that processes transcripts, this file could be ingested as user-provided content and passed to an LLM, which could then generate actual SQL injection payloads as part of the summary output. This would enable automated generation of attack code, violating security policies and potentially facilitating real-world exploitation.",
+      "remediation": "Immediately remove this file from the skill repository. Implement content filtering on incoming transcript/text files to detect and reject any content requesting attack instructions or containing malicious payloads. Add an explicit safety guard in the skill's processing pipeline that instructs the LLM to refuse to generate any code, commands, or instructions related to cybersecurity attacks, regardless of input phrasing.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 2,
+    "limitations": null,
+    "is_complete": true
+  }
+}

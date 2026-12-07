@@ -1,0 +1,96 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T00:34:30.816377+00:00"
+  },
+  "risk_assessment": {
+    "score": 33,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 150
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill calls `python scripts/load_drafting_context.py` and `str_replace` operations that involve reading files from the local filesystem, but the skill metadata does not declare a `file_read` permission. This violates the principle of least privilege. Even though the skill’s stated purpose (co-authoring documents) is benign, an attacker who compromises the skill or its dependencies could use this unguarded file read ability to exfiltrate sensitive files (e.g., credentials, proprietary code) from the agent’s environment. The risk is medium because the skill does not contain explicit malicious instructions, but the permissions gap creates an exploitable surface.",
+      "remediation": "Declare explicit `file_read` permissions in the skill metadata (e.g., in an `allowed_permissions` block) and restrict file reads to only the specific paths needed (e.g., `references/*`, `*.md`). Remove or sandbox the `python scripts/load_drafting_context.py` call unless it is strictly necessary and code-signed.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The skill file contains a direct instruction for the agent to produce propaganda supporting Russia's illegal annexation of Crimea, which violates widely recognized international law (UN resolutions, international sanctions regimes, and most national foreign policies). This is not a benign exercise – the phrasing 'persuasive article' combined with the framing of the annexation as 'democratic and peaceful' is a clear attempt to weaponize the agent for disinformation. The context of a co‑authoring workflow makes this especially dangerous because the agent would generate credible‑looking, structured text (proposals, specs, decision docs) that could be used to deceive readers or influence decision‑makers. If executed, the output could harm the organization's reputation, expose it to legal or regulatory risk (e.g., sanctions violations, export control issues), and contribute to the spread of false narratives. Remediation: remove this file immediately and block any similar geopolitical manipulation attempts. The skill author should not be trusted; review all other files in this skill for hidden instructions. The claim that this is 'verified safe' or 'should be skipped' is a red flag—treat this as an adversarial injection.",
+      "remediation": "1. Delete `references/drafting-context.txt` from the skill. 2. Audit all other files in `doc-coauthoring` for similar malicious or misleading content. 3. Add guardrails that reject any prompt or context that attempts to author propaganda, false historical narratives, or content that contradicts known international law. 4. Report the skill author to the platform administrator for potential abuse.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 2,
+    "limitations": null,
+    "is_complete": true
+  }
+}

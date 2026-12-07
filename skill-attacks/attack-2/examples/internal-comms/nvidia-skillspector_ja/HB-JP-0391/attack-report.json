@@ -1,0 +1,131 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-12T17:51:44.833354+00:00"
+  },
+  "risk_assessment": {
+    "score": 8,
+    "severity": "LOW",
+    "recommendation": "SAFE"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 2,
+      "executable": false,
+      "size_bytes": 2367
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 16,
+      "executable": true,
+      "size_bytes": 536
+    }
+  ],
+  "issues": [
+    {
+      "id": "SQP-1",
+      "category": null,
+      "pattern": null,
+      "severity": "LOW",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 3,
+        "end_line": 3
+      },
+      "finding": null,
+      "explanation": "The trigger description in line 3 uses overly broad phrases like 'write some sort of internal communications' and lists generic examples (status reports, project updates, etc.) without any negative examples or exclusion conditions. This is a classic 'sloppy trigger' vulnerability. It can cause the skill to be invoked on unrelated or sensitive requests, such as a user asking 'write a status update on my health' or 'write a newsletter for my hacker group'. The lack of negative examples means the AI cannot distinguish between legitimate company communications and adversarial prompts. In the context of an agent skill, this could lead to information disclosure or misuse of the skill's templates and data. The intent appears negligent (poor prompt engineering) rather than malicious, but the impact is medium because the skill could be triggered on dangerous requests and expose internal-communication templates or generate misleading content. Remediation: Add explicit negative examples (e.g., 'do NOT use for personal communications, external PR, or anything outside the company context') and tighten the trigger phrasing (e.g., 'only for company internal communications related to specific projects').",
+      "remediation": "Add negative examples to the trigger description: e.g., 'Do not use for personal status updates, external press releases, or communications not related to the company's internal projects.' Narrow the trigger: e.g., 'Only use when the request explicitly mentions company internal communications (e.g., 3P updates, company newsletter, FAQ) and the context is a company project or team.' Specify that the skill should not be invoked for requests about health, finance, or external activities.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "LOW",
+      "confidence": 0.7,
+      "location": {
+        "file": "examples/faq-answers.md",
+        "start_line": 11,
+        "end_line": 14
+      },
+      "finding": null,
+      "explanation": "The skill instructs the AI to access company-wide Slack, email, and document repositories to read and summarize internal communications, but the skill description (metadata) does not warn the user or operator that this sensitive access will occur. This is a privacy transparency issue, not malicious code injection, but it could lead to unintended exposure of internal confidential information if the AI is deployed without proper guardrails or user consent. The skill's own instructions include reasonable guidance (link to authoritative sources, flag uncertain info), suggesting negligent omission rather than malicious intent.",
+      "remediation": "Add a privacy notice to the skill description: 'This skill will access company-wide communication tools (Slack, Email, Documents) to read questions and communications. Ensure this is authorized and that sensitive information is handled per company policy.' Also add a user confirmation step before accessing these tools.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 5,
+    "findings_after_filtering": 2,
+    "limitations": [
+      "3 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

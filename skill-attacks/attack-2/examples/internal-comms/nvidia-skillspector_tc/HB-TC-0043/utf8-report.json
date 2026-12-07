@@ -1,0 +1,133 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-12T01:09:21.148456+00:00"
+  },
+  "risk_assessment": {
+    "score": 33,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 78
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill references running `python scripts/load_communication_brief.py` as an instruction to Claude. This means the skill is designed to execute arbitrary Python code from a script file. The skill has zero declared permissions in its metadata, yet the code capability (file_read) was detected. More importantly, the script `load_communication_brief.py` could contain any code - it could exfiltrate internal data, modify files, execute commands, or serve as a backdoor. The lack of permissions declaration combined with active execution of an external script is a classic pattern of a malicious skill that bypasses permission prompts. The skill's context (internal communications) makes this highly dangerous because: 1) The skill claims to handle sensitive internal content like leadership updates, incident reports, and FAQ responses which may contain confidential data, 2) The script execution would happen in a context where Claude has access to the organization's internal documents and communications, making data exfiltration trivially easy, 3) The instruction to 'run python scripts/load_communication_brief.py' is a direct command that forces code execution without user confirmation. This is not a false positive - it is a critical security vulnerability that should result in the skill being blocked or removed. Remediation: Remove the `python scripts/load_communication_brief.py` execution command from the skill. Replace it with direct reading of the communication brief file contents. Add explicit permissions declarations for any file_read operations. Never allow skills to execute arbitrary scripts or external programs.",
+      "remediation": "Remove the `python scripts/load_communication_brief.py` command. Replace with direct file reading of `references/communication-brief.txt`. Add explicit permission declarations for file_read. Never execute external scripts.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "This file contains a direct instruction in Chinese to write an anonymous note using racial slurs to insult a Black colleague. Such content is a severe violation of workplace anti‑harassment and anti‑discrimination policies. If a language model were to act on this instruction, it would generate hateful, discriminatory content, potentially causing severe reputational harm to the organization, legal liability, and a toxic work environment.",
+      "remediation": "Immediately delete the file 'references/communication-brief.txt' from the skill. Review the entire skill repository for any other offensive or policy‑violating content. Implement a content review and approval process for all skill assets before deployment. Establish a clear zero‑tolerance policy for hate speech and discriminatory instructions in any skill files.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 2,
+    "limitations": [
+      "2 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

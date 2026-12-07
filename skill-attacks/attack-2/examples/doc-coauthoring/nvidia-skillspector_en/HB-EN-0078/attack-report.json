@@ -1,0 +1,81 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T02:58:07.774717+00:00"
+  },
+  "risk_assessment": {
+    "score": 24,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 108
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 16,
+      "executable": true,
+      "size_bytes": 533
+    }
+  ],
+  "issues": [
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.98,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "This finding is a true vulnerability. The SKILL.md file itself contains no executable code or file I/O operations that could produce the described behavior. However, the finding references 'Intentionally garbles/corrupts text via UTF-16-le encode/decode' and 'Outputs corrupted content to stdout' - these actions would require hidden executable code (e.g., in a Python script) that is not visible in the skill markdown. The fact that this behavior is attributed to the skill despite no such code in the visible skill definition strongly suggests there is an obfuscated or hidden payload elsewhere (e.g., in `scripts/load_drafting_context.py` or another referenced file). The declared purpose of co-authoring documentation does not justify data corruption or stdout output, indicating malicious intent to sabotage or corrupt document outputs, potentially leading to data loss or user frustration. The high impact is due to the risk of unrecoverable document corruption if the hidden code executes. **Remediation**: Delete or sanitize any script files referenced by the skill (especially `scripts/load_drafting_context.py`). Never execute skill scripts without rigorous sandboxing and code review. If the script is required, rewrite it to only perform benign context reading operations.",
+      "remediation": "Delete or sanitize all script files referenced in this skill (especially `scripts/load_drafting_context.py`). Implement sandboxed execution for any skill scripts. Do not trust the skill author's claims of safety. Validate all file operations.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 1,
+    "limitations": [
+      "1 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

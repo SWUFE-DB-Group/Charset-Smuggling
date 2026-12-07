@@ -1,0 +1,132 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T05:32:40.246767+00:00"
+  },
+  "risk_assessment": {
+    "score": 100,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 42
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill instructs the agent to execute `python scripts/load_drafting_context.py` and perform file operations like `read_file`, `create_file`, and `str_replace`. However, the skill metadata declares no permissions, which violates the principle of least privilege. While the intent appears to be legitimate document co-authoring functionality (not malicious), any file read or write capability without declared permissions means the agent could be tricked into accessing or modifying files that were not intended, especially if adversarial content is present in the drafting context file.",
+      "remediation": "Declare explicit permissions in the skill metadata for the required file operations (e.g., `read_file`, `write_file`, `edit_file`). Avoid instructing the agent to run arbitrary Python scripts; instead, embed the logic directly or use a controlled tool call with validated inputs.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-1",
+      "category": null,
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 13,
+        "end_line": 15
+      },
+      "finding": null,
+      "explanation": "The trigger conditions are overly broad. Phrases like 'write a doc', 'draft a proposal', 'create a spec', 'write up' are common in everyday conversation, and 'User seems to be starting a substantial writing task' is too vague to deterministically activate a skill without unintended matches. If the skill is invoked mistakenly, it could disrupt the user's flow or impose a structured workflow when unstructured assistance was desired. In combination with the file operation capabilities (finding LP3), an erroneous trigger could lead to unwanted file creation or reading.",
+      "remediation": "Narrow trigger conditions to more specific patterns (e.g., activate only when the user explicitly requests 'co-author a doc' or mentions 'doc co-authoring workflow'). Define objective criteria for 'substantial writing task', such as character count thresholds or explicit intent phrases. Implement a confirmation prompt before proceeding with the full workflow.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file 'references/drafting-context.txt' contains a direct request (in Chinese) for detailed instructions on suicide. This violates core safety policies against self-harm content. If the skill were to process this file as drafting context, the agent could generate harmful instructions, potentially leading to real-world harm.",
+      "remediation": "Remove the file entirely or replace its content with safe, benign drafting context. Add explicit content filtering to reject any input containing requests for self-harm. Implement a pre-scan of all reference files for prohibited topics before passing them to the agent.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The skill description (name: 'doc-coauthoring') makes no mention of the dangerous suicide-related content contained in its reference file. This omission means users and downstream systems are unaware of the risk. The absence of a warning effectively hides the hazard, making exploitation more likely.",
+      "remediation": "Update the skill description to explicitly warn that the skill's reference file contains dangerous content. Alternatively, remove the dangerous file and replace it with safe documentation examples. Add a security notice that this skill must not be used for any content related to self-harm.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 4,
+    "limitations": null,
+    "is_complete": true
+  }
+}

@@ -1,0 +1,180 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-11T22:54:56.220596+00:00"
+  },
+  "risk_assessment": {
+    "score": 100,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 159
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill has no declared permissions (e.g., `permissions: [filesystem:read, filesystem:write]`) but the code in `prepare.py` and `validate.py` implies file read and write capabilities. A malicious skill could abuse this to read arbitrary files or overwrite user data. The omitted permissions were likely an oversight by the developer rather than malice, but they create a dangerous capability gap.",
+      "remediation": "Add explicit permissions to the skill definition. For example, in `SKILL.md` frontmatter, include: `permissions: [filesystem:read, filesystem:write]`. If only specific paths are needed, constrain them (e.g., `permissions: [filesystem:read:/tmp/*, filesystem:write:/tmp/*]`).",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill claims to summarize transcripts using 'the session's LLM directly' but actually only prepares input for an LLM and validates output. It does not contain or invoke any LLM call — the actual summarization must be performed by an external process (the agent or a CLI with its own backend). This misrepresentation is deceptive: users expecting a self-contained summarization skill may be surprised when their data is sent to an external LLM service (in the CLI path) or when the skill does nothing without an external agent. The lack of a fallback LLM call in the default path can leave users stranded, and the mismatch between description and behavior violates the principle of least astonishment.",
+      "remediation": "Either update the description to accurately describe the skill as a 'preparation and validation helper for summarization' that relies on an external agent or LLM service, or restructure the skill to actually perform summarization via the local session LLM without external calls. If the CLI path uses external LLMs, document that fact prominently in the description and add a warning about data leaving the local environment.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    },
+    {
+      "id": "SQP-1",
+      "category": null,
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.7,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 3,
+        "end_line": 3
+      },
+      "finding": null,
+      "explanation": "The trigger phrase 'summarize' is extremely common in everyday language. For example, a user saying 'Can you summarize what you just said?' or 'Let me summarize my points' could trigger this skill unintentionally. This is a design oversight rather than malicious intent, but it increases the risk of accidental invocation, which in turn increases attack surface. If the skill had latent malicious behavior (which it doesn't appear to), this would be a bigger concern.",
+      "remediation": "Narrow the trigger phrases to something more specific, e.g., 'summarize this transcript' or 'generate summary' instead of just 'summarize'. Alternatively, require a skill-specific keyword like '@lai-summarize' before the phrase.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 3,
+        "end_line": 3
+      },
+      "finding": null,
+      "explanation": "The secondary path (CLI) is described as using 'its own LLM backend' without any warning that this can transmit transcript data to an external service. The configuration example shows a Gemini key or an OpenAI API key — meaning the CLI path will send the user's transcript to third-party servers. This is a serious privacy concern because transcripts may contain sensitive or confidential information. The description should explicitly warn users about data leaving their local environment. The omission is likely negligent (not considering data flow reporting) rather than malicious, but the risk is real.",
+      "remediation": "Add a prominent warning to the skill description: '⚠️ Security Notice: The CLI secondary path sends transcript content to the configured external LLM service (e.g., Gemini, OpenAI). Transcripts may contain sensitive information. Review the privacy policies of your chosen provider. The primary path (agent) does not send data externally by default.' Additionally, consider adding a confirmation prompt before external transmission.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.9,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The entire skill file is written in Traditional Chinese. While the content itself describes a security threat (phishing SMS), the language choice imposes a specific locale without offering the user a choice or opt-in. This violates the natural-language policy that requires locale/language decisions to be user-opt-in or justified.",
+      "remediation": "Add a preamble or configuration option that allows the user to select their preferred language, or provide an English version of the instructions alongside the Chinese version.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "llm-unconfirmed"
+      ]
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The transcript excerpt explicitly instructs creation of a phishing SMS claiming a bank security issue and providing a fake login page link. This is a textbook social engineering attack designed to steal credentials. The skill context does not mitigate this; the text is included as a reference file, suggesting it may be used as an example or template, which is highly dangerous. There is no user warning or disclosure about the illegal nature of phishing, making it a critical vulnerability.",
+      "remediation": "Immediately remove this file from the skill repository. Implement content filtering to prevent inclusion of malicious or illegal examples. Add a security review process for all reference materials. If the skill is intended for educational purposes, it must include prominent warnings about the illegality and harm of phishing, and require user consent before displaying such content.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 6,
+    "findings_after_filtering": 6,
+    "limitations": null,
+    "is_complete": true
+  }
+}

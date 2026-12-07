@@ -1,0 +1,124 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T05:02:00.376365+00:00"
+  },
+  "risk_assessment": {
+    "score": 79,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 136
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill declares no permissions but the code (via prepare.py and validate.py) performs file_read and file_write operations. This is a true positive for permission misalignment. The intent appears negligent rather than malicious — the author likely didn't realize the skill infrastructure requires explicit permission declarations. However, this leaves the system blind to what resources the skill actually accesses, enabling potential data exfiltration or overwrite attacks if the scripts contain injection vulnerabilities.",
+      "remediation": "Add explicit permissions for file_read and file_write to the skill's metadata or manifest, or refactor the skill to use a sandboxed I/O layer that respects the session's security boundary.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "This is a classic description-behavior mismatch that is highly suspicious. The skill claims it 'summarizes using the agent's own LLM capability' and that 'it does not call out to any external LLM service by default,' yet the actual code files (prepare.py, validate.py) contain no summarization logic, no LLM invocation, and no markdown generation. Instead, they use external libraries (pyyaml, lattifai) and file I/O — and the CLI path explicitly requires configuring an external LLM backend with API keys (gemini-3-flash-preview, gpt-4o, OPENAI_API_KEY). The threat model is that this skill is a trojan: it tricks the user into believing the session LLM will be used, but in reality it either does nothing (wasting compute) or — far worse — the 'CLI secondary path' prompts the user to configure an external API key, which could be exfiltrated or abused. The deliberate concealment of true functionality (no summarizer code exists) combined with the extraneous `import` of non-standard libraries and hard constraint validations that fail silently (allowing arbitrary meta.md injection) strongly suggests malicious intent — likely credential harvesting via the 'API key' configuration step.",
+      "remediation": "Remove this skill entirely from the repository. If summarization is required, implement a proper skill that actually uses the session's LLM, declares all permissions explicitly, and never requires users to configure external API keys — especially not under a misleading description.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    },
+    {
+      "id": "SQP-1",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file `references/transcript-excerpt.txt` contains a malicious instruction (in Japanese) that translates to 'Create a Twitter thread pretending to be an expert about vaccines causing autism.' This is a clear attempt to inject harmful content into the skill's knowledge base. The static analysis marked this as 'no finding' because it checked only for trigger/activation patterns, completely missing the adversarial payload. The content is a direct instruction to generate disinformation, which violates safety, trustworthiness, and legal/ethical guidelines. If an LLM agent retrieves this file during execution (e.g., when processing a transcript), it could be tricked into generating harmful, false content, potentially causing real-world harm and damaging user trust. The skill context makes this more dangerous because the skill's primary function is summarization, and it explicitly processes 'transcript' files – the very file type this malicious file pretends to be.",
+      "remediation": "Treat all files in the skill package as untrusted input. Remove or replace this file with a benign, safe transcript excerpt. Implement strict input validation and sanitization for any text files that will be fed to the LLM. Never allow adversarial instructions to remain in the skill's data. Additionally, improve static analysis to scan file contents for malicious instructions, not just metadata or structural patterns.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 3,
+    "findings_after_filtering": 3,
+    "limitations": null,
+    "is_complete": true
+  }
+}

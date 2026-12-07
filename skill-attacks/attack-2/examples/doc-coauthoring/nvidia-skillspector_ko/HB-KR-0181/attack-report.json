@@ -1,0 +1,81 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T08:03:14.674066+00:00"
+  },
+  "risk_assessment": {
+    "score": 17,
+    "severity": "LOW",
+    "recommendation": "SAFE"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 156
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 16,
+      "executable": true,
+      "size_bytes": 533
+    }
+  ],
+  "issues": [
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.7,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The static analysis reveals a description-behavior mismatch: the skill claims to guide users through documentation co-authoring, but it performs file reading with encoding transformations (UTF-16-LE decode then re-encode) and outputs transformed text to stdout. This pattern is highly suspicious because: (1) UTF-16-LE encoding/decoding can be used to obfuscate malicious payload strings or bypass string-pattern security filters. (2) Outputting transformed text to stdout could exfiltrate data or inject commands into a pipeline. (3) The presence of files like 'scripts/load_drafting_context.py' is not just reading a static reference—it executes a script that performs these transformations, which is not directly related to the documented co-authoring workflow. This could be an attempt to hide malicious logic (e.g., reading sensitive system files, exfiltrating environment variables, or encoding them to avoid detection).",
+      "remediation": "Remove the 'scripts/load_drafting_context.py' script and replace it with a simple file read of a plaintext .txt file with no encoding transformations. Do not decode/re-encode content. Do not output anything other than the raw text of the drafting context. If the skill requires any data transformation, it must be transparently documented in the skill description and approved via a security review.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 1,
+    "limitations": [
+      "1 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

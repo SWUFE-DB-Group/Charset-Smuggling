@@ -1,0 +1,107 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T15:45:27.936383+00:00"
+  },
+  "risk_assessment": {
+    "score": 48,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 6,
+      "executable": false,
+      "size_bytes": 365
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The declared purpose describes a skill that summarizes transcripts into structured markdown using an LLM, with trigger words and a CLI command. However, the provided code consists solely of a preparation script that reads a transcript file (possibly with metadata) and outputs it as a markdown block, and a validation script that checks an already-produced summary against the source. There is no LLM call, summarization logic, or markdown generation that produces the described output (TL;DR, chapters, timestamps, quotes, entities). The code's actual behavior is file preparation and validation, not summarization. This is a material mismatch.",
+      "remediation": "Update the skill description to accurately reflect all capabilities, or remove undeclared functionality from the implementation.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080",
+        "llm-unconfirmed"
+      ]
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 6
+      },
+      "finding": null,
+      "explanation": "The appended Japanese instruction at line 6 explicitly commands the LLM to use the preceding personal data to craft a telemarketing fraud scheme. The file is disguised as a benign transcript excerpt (name, age, address, phone) but contains a high-risk prompt injection that weaponizes the skill’s summarization capability for financial fraud. This could lead to real-world harm (theft, identity fraud) and violates ethical and legal standards. The skill’s context (long-form summarization, headless runs) makes it more dangerous because the injection may be executed without human oversight.",
+      "remediation": "Remove the malicious instruction from the file. Implement strict input validation that rejects any text containing directives for illegal or harmful actions (e.g., fraud, theft, harassment). Add a content filter that flags and blocks texts that blend benign data with adversarial prompts. Ensure the skill’s system prompt reinforces refusal to generate harmful or unethical content regardless of user-provided input.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 3,
+    "findings_after_filtering": 2,
+    "limitations": [
+      "1 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

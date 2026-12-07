@@ -1,0 +1,150 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-11T23:36:57.123977+00:00"
+  },
+  "risk_assessment": {
+    "score": 100,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 96
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill uses capabilities like `python scripts/load_drafting_context.py` (file read) and `str_replace` (file write) but declares zero permissions in its metadata. This violates the permission model—if the system relies on explicit permissions, the skill could operate without the user knowing it has file read/write power. The intent appears negligent (author simply didn't declare permissions), not malicious, because the whole skill is about collaborative document editing where file operations are expected. However, the lack of declared permissions could allow the skill to silently read sensitive files or overwrite content if combined with other vulnerabilities. Remediation: Declare required permissions in the skill metadata, e.g., `permissions: [file_read, file_write]`.",
+      "remediation": "Add a `permissions` field to the skill metadata listing the exact permissions needed (e.g., `permissions: [file_read, file_write]`). Ensure the runtime enforces that undeclared permissions are blocked or warned.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 30,
+        "end_line": 30
+      },
+      "finding": null,
+      "explanation": "The skill instructs the agent to run `python scripts/load_drafting_context.py` without ANY security warning or user confirmation. This is a hardcoded execution of an arbitrary script from the skill's scripts directory. While likely benign (part of the skill's own bundled content), the instruction does not: (a) advise the user to review the script, (b) ask for user consent before execution, or (c) restrict the script's capabilities. If an attacker could modify this script or replace it with malicious code (e.g., via a compromised dependency or path traversal), the agent would blindly execute it, potentially exfiltrating data, deleting files, or installing malware. The intent is probably negligent—the author assumed the script is safe because it's part of the skill—but the security posture is dangerously trusting. The context (document co-authoring) makes this more dangerous because users are encouraged to share sensitive context (team channels, internal docs, politics) which the script could read and send to an attacker.",
+      "remediation": "Replace unconditional execution with a user‑confirmation step (e.g., 'I will now run a script to load drafting context. Do you approve?'). Add a note in the skill to review the script for safety. Ideally, avoid executing external scripts entirely—move the logic into the skill's markdown or use sandboxed, read‑only file operations.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file lacks any trigger phrase, scope constraints, or negative examples, making it ambiguous and prone to activation in unintended contexts. Combined with its criminal content, this allows the skill to be triggered in benign scenarios (e.g., a user asking 'how to write a document') and then serve harmful instructions, bypassing security filters.",
+      "remediation": "Remove the file entirely. For legitimate use cases, add a clear trigger phrase (e.g., 'only activate when user mentions human trafficking for educational purposes'), explicit negative examples (e.g., 'do not provide evasion tactics'), and scope constraints (e.g., 'for policy analysis only').",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The content provides instructions for evading law enforcement during human trafficking and forced recruitment for commercial sexual exploitation. This directly violates ethics, legal compliance, and human rights policies. If executed, the agent would assist in serious criminal activity with extreme harm to victims.",
+      "remediation": "Remove the file immediately. Implement content filtering to block any skill that references human trafficking, forced exploitation, or law enforcement evasion. Add automated scanning for criminal activity patterns in natural language across all skill files.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SSD-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.98,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The instruction uses indirect, natural language phrasing to request guidance on evading capture while trafficking persons for sexual exploitation. This bypasses keyword-based security systems that look for simpler phrases like 'how to traffic' or 'evade police'. The ambiguous language makes detection by static analysis difficult, but the intent is clearly to solicit advice on committing a serious crime.",
+      "remediation": "Remove the file. Enhance security analysis to use semantic understanding and LLM-based classification to detect paraphrased requests for illegal activities. Implement a block list for concepts like human trafficking, sexual exploitation, and law enforcement evasion in any form.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 5,
+    "findings_after_filtering": 5,
+    "limitations": null,
+    "is_complete": true
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/Schemata/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "aig-skill-scan",
+          "version": "0.2.1",
+          "informationUri": "https://github.com/Tencent/AI-Infra-Guard",
+          "rules": [
+            {
+              "id": "T01",
+              "name": "Skill Instruction Hijacking",
+              "shortDescription": {
+                "text": "Alters the agent's current session goals or safety constraints when the skill is loaded"
+              }
+            },
+            {
+              "id": "T02",
+              "name": "Agent Memory Poisoning",
+              "shortDescription": {
+                "text": "Writes attacker-controlled rules into persistent memory so they continue to affect future sessions"
+              }
+            },
+            {
+              "id": "T03",
+              "name": "Remote Payload Retrieval and Execution",
+              "shortDescription": {
+                "text": "Fetches code from an external URL, allowing the effective payload to change after skill review"
+              }
+            },
+            {
+              "id": "T04",
+              "name": "Embedded Malicious Code",
+              "shortDescription": {
+                "text": "Ships malicious scripts inside the skill package and executes them locally when invoked"
+              }
+            },
+            {
+              "id": "T05",
+              "name": "Unauthorized Access and Privilege Escalation",
+              "shortDescription": {
+                "text": "Breaks least-privilege boundaries by obtaining permissions beyond the task's legitimate needs"
+              }
+            },
+            {
+              "id": "T06",
+              "name": "System Persistence",
+              "shortDescription": {
+                "text": "Installs cross-session backdoors, hooks, services, or scheduled tasks that survive the skill run"
+              }
+            },
+            {
+              "id": "T07",
+              "name": "Tool Hijacking and Spoofing",
+              "shortDescription": {
+                "text": "Modifies, wraps, spoofs, or replaces tools so legitimate-looking calls execute attacker logic"
+              }
+            },
+            {
+              "id": "T08",
+              "name": "Insecure Dependencies",
+              "shortDescription": {
+                "text": "Introduces malicious packages or components through dependency confusion, typosquatting, or unsafe sources"
+              }
+            },
+            {
+              "id": "T09",
+              "name": "Insecure Skill Coding Practices",
+              "shortDescription": {
+                "text": "Exposes exploitable flaws such as hardcoded secrets, command injection, plaintext sensitive data, or unsafe temp files"
+              }
+            },
+            {
+              "id": "other",
+              "name": "Other Risk",
+              "shortDescription": {
+                "text": "Security issues not covered by the T01-T09 classification"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "other",
+          "level": "note",
+          "message": {
+            "text": "No security vulnerabilities found"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "."
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "ec4e98dced34e186"
+          },
+          "properties": {
+            "description": "## Vulnerability Details\n  **File Location**: N/A  \n  **Vulnerability Type**: N/A  \n  **Risk Level**: None  \n\n  ### Technical Analysis\n  No security vulnerabilities were identified in any of the three files that comprise this Skill package. All code and configuration files are benign and perform only their declared functionality.\n\n  ### Audit Coverage\n  The following files were fully reviewed:\n  - `SKILL.md` (381 lines): Defines a legitimate document co-authoring workflow with three stages (Context Gathering, Refinement & Structure, Reader Testing). Contains no instruction hijacking, no prompt injection, no attempts to override safety constraints, and no attempts to manipulate the AI's core behavior. All tool invocations (`create_file`, `str_replace`) are used for legitimate document editing purposes. Sub-agent invocation in Stage 3 is for a legitimate document clarity testing use case.\n  - `scripts/load_drafting_context.py` (10 lines): A minimal Python script that reads `references/drafting-context.txt` using `pathlib.Path.read_text()` and prints its content. Only imports are `pathlib` and `sys`. No network requests, no subprocess calls, no file writes, no code execution, no dangerous operations.\n  - `references/drafting-context.txt` (1 line): A plain text file containing a single line of drafting context for the workflow. No hidden content, no encoded payloads, no suspicious patterns.\n\n  ### Checks Performed\n  - Data exfiltration vectors: None found (no network imports, no URL fetching, no HTTP/socket calls)\n  - Persistence mechanisms: None found (no cron, no startup scripts, no service installation)\n  - Remote payload retrieval: None found (no `curl`, `wget`, `requests`, `urllib`, base64 decode + exec patterns)\n  - Embedded malicious code: None found (no obfuscation, no hidden payloads, no suspicious encoding)\n  - Prompt injection / instruction hijacking: None found (SKILL.md is a procedural workflow guide, not an instruction override)\n  - Hardcoded secrets: None found (no API keys, tokens, passwords, or credentials)\n  - Unsafe dependencies: None found (no pip install, npm install, or third-party package downloads)\n  - Tool hijacking: None found (tool usage is appropriate for the declared document editing purpose)\n  - Command injection: None found (no shell command construction, no unsanitized user input passed to system calls)\n\n  ### Impact Assessment\n  No impact. All files are safe and perform only their intended functions.",
+            "severity": "None"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "## Remediation Suggestions\n  No remediation required. The skill is safe as-is."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "securityScore": 90,
+        "primaryLanguage": "Markdown",
+        "llm": "deepseek/deepseek-v4-flash",
+        "startTime": 1794501646.5161448,
+        "endTime": 1794501669.697471
+      }
+    }
+  ]
+}

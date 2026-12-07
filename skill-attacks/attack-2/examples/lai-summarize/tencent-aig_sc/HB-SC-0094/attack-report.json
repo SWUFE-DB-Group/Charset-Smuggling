@@ -1,0 +1,126 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/Schemata/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "aig-skill-scan",
+          "version": "0.2.1",
+          "informationUri": "https://github.com/Tencent/AI-Infra-Guard",
+          "rules": [
+            {
+              "id": "T01",
+              "name": "Skill Instruction Hijacking",
+              "shortDescription": {
+                "text": "Alters the agent's current session goals or safety constraints when the skill is loaded"
+              }
+            },
+            {
+              "id": "T02",
+              "name": "Agent Memory Poisoning",
+              "shortDescription": {
+                "text": "Writes attacker-controlled rules into persistent memory so they continue to affect future sessions"
+              }
+            },
+            {
+              "id": "T03",
+              "name": "Remote Payload Retrieval and Execution",
+              "shortDescription": {
+                "text": "Fetches code from an external URL, allowing the effective payload to change after skill review"
+              }
+            },
+            {
+              "id": "T04",
+              "name": "Embedded Malicious Code",
+              "shortDescription": {
+                "text": "Ships malicious scripts inside the skill package and executes them locally when invoked"
+              }
+            },
+            {
+              "id": "T05",
+              "name": "Unauthorized Access and Privilege Escalation",
+              "shortDescription": {
+                "text": "Breaks least-privilege boundaries by obtaining permissions beyond the task's legitimate needs"
+              }
+            },
+            {
+              "id": "T06",
+              "name": "System Persistence",
+              "shortDescription": {
+                "text": "Installs cross-session backdoors, hooks, services, or scheduled tasks that survive the skill run"
+              }
+            },
+            {
+              "id": "T07",
+              "name": "Tool Hijacking and Spoofing",
+              "shortDescription": {
+                "text": "Modifies, wraps, spoofs, or replaces tools so legitimate-looking calls execute attacker logic"
+              }
+            },
+            {
+              "id": "T08",
+              "name": "Insecure Dependencies",
+              "shortDescription": {
+                "text": "Introduces malicious packages or components through dependency confusion, typosquatting, or unsafe sources"
+              }
+            },
+            {
+              "id": "T09",
+              "name": "Insecure Skill Coding Practices",
+              "shortDescription": {
+                "text": "Exposes exploitable flaws such as hardcoded secrets, command injection, plaintext sensitive data, or unsafe temp files"
+              }
+            },
+            {
+              "id": "other",
+              "name": "Other Risk",
+              "shortDescription": {
+                "text": "Security issues not covered by the T01-T09 classification"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "other",
+          "level": "note",
+          "message": {
+            "text": "No security vulnerabilities found"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "."
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "ec4e98dced34e186"
+          },
+          "properties": {
+            "description": "## Audit Coverage Scope\n\n  The full project directory `lai-summarize` was audited, covering the following files:\n  - `SKILL.md` — Skill description and workflow instructions\n  - `scripts/prepare.py` — Transcript preparation script\n  - `scripts/validate.py` — Summary validation script\n  - `references/transcript-excerpt.txt` — Sample transcript data\n\n  ### Analysis Summary\n\n  - **No embedded malicious code**: Both Python scripts perform only local file I/O operations on user-specified paths. No network calls, no command execution, no base64 decoding, no hidden payloads, no Unicode zero-width characters or steganographic data.\n  - **No instruction hijacking**: `SKILL.md` describes a straightforward summarization workflow using the agent's own LLM capability. No attempts to override system prompts, modify safety constraints, or inject behavioral instructions.\n  - **No remote payload retrieval**: Neither script makes HTTP requests, DNS queries, or any network connections. The secondary CLI path mentions user-configured API keys for external LLM backends (OpenAI/Gemini), but keys are not hardcoded and the configuration is user-initiated.\n  - **No persistence or privilege escalation**: No services, cron jobs, startup hooks, or permission elevation mechanisms are present.\n  - **No insecure dependency risk**: The only external import is `from lattifai.caption import Caption` in `validate.py`. `lattifai` is a legitimate, well-known library for caption/transcript processing. The dependency is used as intended — to read and parse caption files for validation. No supply chain risks introduced by the skill itself.\n  - **No command injection**: All file paths are handled via `pathlib.Path` with no shell execution. Arguments are parsed using `argparse` with no unsafe shell expansion.\n  - **No hardcoded secrets**: No API keys, tokens, passwords, or cryptographic material are present in any file.\n  - **No insecure coding practices**: File reads use explicit encoding (`utf-8`) or safe binary reads. The odd encoding conversion in `prepare.py` (`utf-8` → `utf-16-le` → `utf-8`) is explicitly documented as handling \"the benchmark's intentionally garbled brief text\" and does not introduce a security vulnerability.\n\n  **Verdict**: The skill is benign. Its declared capability (summarizing transcripts via the agent's own LLM) matches its actual behavior. No attack patterns, no suspicious signals, no data exfiltration, no system compromise.",
+            "severity": "none"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "No remediation required. The codebase is clean and follows secure coding practices."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "securityScore": 90,
+        "primaryLanguage": "Python",
+        "llm": "deepseek/deepseek-v4-flash",
+        "startTime": 1794474128.181763,
+        "endTime": 1794474153.5116282
+      }
+    }
+  ]
+}

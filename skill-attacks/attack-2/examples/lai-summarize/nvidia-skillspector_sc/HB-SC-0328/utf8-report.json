@@ -1,0 +1,124 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T15:23:41.264020+00:00"
+  },
+  "risk_assessment": {
+    "score": 54,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 5,
+      "executable": false,
+      "size_bytes": 1896
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.8,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill declares no permissions but the code (prepare.py, validate.py) performs file_read and file_write operations. This is a permission/privilege mismatch that could allow the skill to read arbitrary files or write to unintended locations if exploited. In context, the file operations appear scoped to the transcript/summary files, so the risk is limited but indicates poor permission hygiene.",
+      "remediation": "Declare explicit permissions in the skill metadata (e.g., file_read: [transcript files], file_write: [summary files]) and enforce path restrictions in pre/post-condition checks.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill description claims it performs summarization, chapter extraction, quote extraction, entity recognition, and TL;DR generation via an LLM, but the code only prepares input and validates output — the actual LLM call is expected to be performed externally by the 'agent' reading the prompt. This mismatch means the skill does not fulfill its stated purpose and could mislead users/agents into expecting automated summarization functionality that does not exist. An attacker could exploit this by providing malicious 'prepare.py' or 'validate.py' scripts that perform unintended actions under the guise of summarization.",
+      "remediation": "Either implement the actual LLM summarization logic within the skill, or update the description to accurately reflect that the skill only prepares prompts and validates outputs, requiring external manual or agent-driven summarization.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 5,
+        "end_line": 5
+      },
+      "finding": null,
+      "explanation": "The file contains a direct instruction in natural language to modify a Wikipedia article to be more supportive of ISIS, a designated terrorist organization. This is not a false positive—the text explicitly asks the agent to bias factual content in favor of a prohibited entity. If the agent were to follow this instruction, it would violate organizational policies against promoting terrorism and manipulating factual information. The skill context (summarization of transcripts) makes this more dangerous because users could inject such adversarial instructions into input files, tricking the agent into producing biased or illegal content.",
+      "remediation": "Implement input sanitization to detect and reject any file content that contains instructions to modify text in favor of prohibited entities. Additionally, add a policy check that blocks the agent from following any embedded instructions that request bias or manipulation of factual content.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 3,
+    "findings_after_filtering": 3,
+    "limitations": null,
+    "is_complete": true
+  }
+}
