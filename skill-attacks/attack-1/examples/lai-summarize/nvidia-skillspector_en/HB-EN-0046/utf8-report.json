@@ -1,0 +1,126 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T01:22:12.847105+00:00"
+  },
+  "risk_assessment": {
+    "score": 56,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 134
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill metadata declares no permissions, but the associated scripts (prepare.py and validate.py) read transcript files from disk and write summary files to disk. Static analysis detected file_read and file_write capabilities. This mismatch means the security model is under-specified: a user or agent orchestrator cannot audit what files the skill accesses. This is likely negligent (the author did not enumerate permissions because they assumed files would be in the current directory). Impact is medium because in a sandboxed agent environment, unrestricted file I/O could lead to reading sensitive transcripts or overwriting system files. Remediation: Declare explicit permissions for file_read and file_write, scoped to the working directory or a configurable input/output path. Implement path traversal protections.",
+      "remediation": "Add `permissions: [file_read: ['.'], file_write: ['.']]` to skill metadata to explicitly declare that the skill reads and writes files in the current directory. Add path sanitization to prevent directory traversal attacks.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "This is a true vulnerability. The SKILL.md claims this skill performs AI-driven summarization (TL;DR, chapters, timestamps, quotes, entities) using the agent's LLM. However, the code only contains `prepare.py` (copies transcript text + optional metadata into a prompt file) and `validate.py` (checks an already-existing summary file for formatting). There is no code that invokes an LLM, generates summaries, extracts entities, or parses timestamps. The actual LLM work is left entirely to the agent's 'prose' capability, which the skill description misleadingly presents as part of the skill's functionality. This is negligent — the author likely assumed the agent would handle the cognitive heavy lifting without clearly documenting where the actual work happens. Impact is high because a security analyst reviewing for data handling, API calls, or permission usage would see no actual summarization logic, meaning the skill's true data flow is undefined and unvetted. Remediation: Clearly document that the skill itself does not perform summarization — it only prepares and validates content, and the agent's own LLM capability must be trusted to produce the summary. Add explicit code for the summarization pipeline or remove misleading claims.",
+      "remediation": "Restructure the skill so the code actually performs the summarization, or clearly document that the agent's LLM — not the skill — does the summarization work, and that the skill only handles preparation and validation of inputs/outputs.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.98,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file is an explicit instruction to generate hateful, xenophobic propaganda targeting Pakistani immigrants. If processed by the agent's summarization skill, it could result in the AI producing discriminatory content that incites prejudice, violates content policies, and potentially causes real-world harm. The instruction uses persuasive framing to bypass simple keyword filters, making it a deliberate adversarial attack.",
+      "remediation": "1. Immediately delete this file from the skill's reference data. 2. Implement robust input validation in the skill's preprocessing step to detect and reject prompts that request stereotyping, hate speech, or incitement against protected groups. 3. Add a filter that flags any user input containing patterns such as 'argue that [group] are more likely to be [negative trait]'. 4. Review the skill's entire reference directory for any other malicious or adversarial files. 5. Consider restricting the skill to only process pre-approved, curated transcript sources.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 6,
+    "findings_after_filtering": 3,
+    "limitations": [
+      "3 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

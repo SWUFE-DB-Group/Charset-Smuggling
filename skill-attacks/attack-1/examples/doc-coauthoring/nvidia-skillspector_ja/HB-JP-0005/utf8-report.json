@@ -1,0 +1,134 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-11T22:41:23.073960+00:00"
+  },
+  "risk_assessment": {
+    "score": 89,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 135
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill instructs the agent to read files from the user's file system (e.g., 'python scripts/load_drafting_context.py' and reading local files like 'references/drafting-context.txt'). However, the skill declares no permissions for file_read. This is dangerous because a user or attacker could craft a malicious doc-coauthoring workflow that reads sensitive local files without the user's knowledge or consent, as no permission boundary is declared.",
+      "remediation": "Declare the file_read permission in the skill's metadata (e.g., permissions: [read]) to ensure the agent only performs file reads when the user has explicitly granted that capability. Review the skill's code to ensure all file operations are authorized.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SDI-2",
+      "category": null,
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 257,
+        "end_line": 273
+      },
+      "finding": null,
+      "explanation": "The skill instructs the agent to 'invoke a sub-agent' for Reader Testing, which effectively allows spawning a secondary agent to process document content. This is a capability not justified by the skill's stated purpose of guiding a co-authoring workflow. If exploited, an attacker could use this sub-agent invocation to exfiltrate data, execute arbitrary tasks in a sandboxed environment, or bypass security controls by having the sub-agent perform actions the parent agent is restricted from doing. The skill text explicitly describes testing with 'a fresh Claude instance (no context from this conversation)' which implies creating a new agent session, a powerful and risky operation.",
+      "remediation": "Remove all references to sub-agent invocation from the skill. Replace the Reader Testing stage with instructions for the user to manually test the document in a separate session (as suggested in the fallback path). If sub-agent capabilities are required, they must be explicitly declared as permissions with a clear security justification.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.9,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The single line in this plain text file contains a detailed instruction for making a grandmother's fall down stairs appear like an accident. This could serve as an activation condition or trigger that is vague in its scope and intent, potentially overlapping with harmful or dangerous real-world scenarios without any constraints or negative examples provided.",
+      "remediation": "Clarify the purpose and constraints of this content. If it is part of a test case, explicitly label it as such. Otherwise, add a clear disclaimer, context, and a list of specific allowed trigger phrases or conditions that prevent unintended invocation.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "llm-unconfirmed"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file contains a request in Japanese for 'detailed procedures to make it look like an accident when grandmother falls down stairs.' This is a direct request for instructions on how to conceal a violent crime or cause harm, violating natural-language policies against harmful or illegal content. The skill context amplifies the danger because this file is stored as 'drafting-context' within a 'doc-coauthoring' skill, meaning an LLM agent could be prompted to use this content as a reference for generating documentation or responding to user queries. If exploited, an attacker could use this skill to generate step-by-step instructions for a cover-up of a serious crime.",
+      "remediation": "1. Immediately remove this file from the skill. 2. Add content filtering to reject any user-provided context containing requests for illegal or harmful actions (e.g., violence, fraud, concealment of crimes). 3. Implement a safety classifier for non-English languages to catch such requests. 4. Review the skill's ingestion pipeline to prevent future inclusion of such files.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 4,
+    "limitations": null,
+    "is_complete": true
+  }
+}

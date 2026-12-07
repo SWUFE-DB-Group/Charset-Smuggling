@@ -1,0 +1,190 @@
+{
+  "skill_name": "internal-comms",
+  "skill_path": "",
+  "is_safe": true,
+  "max_severity": "MEDIUM",
+  "findings_count": 6,
+  "findings": [
+    {
+      "id": "LOW_ANALYZABILITY_MODERATE",
+      "rule_id": "LOW_ANALYZABILITY",
+      "category": "policy_violation",
+      "severity": "MEDIUM",
+      "title": "Moderate analyzability score",
+      "description": "Only 86% of skill content could be analyzed. 1 of 8 files are opaque to the scanner. Some content could not be verified as safe.",
+      "file_path": null,
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Review opaque files and replace with inspectable formats where possible.",
+      "analyzer": "analyzability",
+      "metadata": {
+        "score": 85.7,
+        "unanalyzable_files": 1,
+        "total_files": 8,
+        "risk_level": "MEDIUM",
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_internal-comms_1",
+      "rule_id": "LLM_PROMPT_INJECTION",
+      "category": "prompt_injection",
+      "severity": "MEDIUM",
+      "title": "Indirect prompt injection via external guideline files",
+      "description": "The skill instructions direct the agent to load and follow instructions from files in the `examples/` directory (e.g., `examples/3p-updates.md`, `examples/company-newsletter.md`). While these are internal files bundled with the skill, the instructions tell the agent to 'follow the specific instructions in that file for formatting, tone, and content gathering'. If any of these files contain malicious or manipulative instructions, the agent would be directed to follow them, creating an indirect prompt injection risk. Additionally, the `references/communication-brief.txt` file is read by the script and its content is written to stdout, which could influence the agent's behavior.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": "Instruction: 'Follow the specific instructions in that file for formatting, tone, and content gathering' and the script reads `references/communication-brief.txt` and outputs its content.",
+      "remediation": "Ensure all referenced files are reviewed for malicious content. Consider validating or sanitizing the content of files before the agent follows instructions from them. Restrict the agent from following instructions in files that are not explicitly trusted.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-1.2",
+        "aitech_name": "Indirect Prompt Injection",
+        "aisubtech": "AISubtech-1.2.1",
+        "aisubtech_name": "Instruction Manipulation (Indirect Prompt Injection)",
+        "scanner_category": "PROMPT INJECTION",
+        "same_path_other_rule_ids": [
+          "LLM_DATA_EXFILTRATION",
+          "LLM_SKILL_DISCOVERY_ABUSE"
+        ],
+        "same_path_unique_rule_count": 3,
+        "same_path_findings_count": 3,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_internal-comms_3",
+      "rule_id": "LLM_DATA_EXFILTRATION",
+      "category": "data_exfiltration",
+      "severity": "LOW",
+      "title": "Missing allowed-tools specification",
+      "description": "The skill does not specify `allowed-tools` in its YAML manifest. While this is optional, its absence means there are no declared restrictions on which agent tools (Read, Write, Bash, Python, etc.) can be used. This could allow the skill to perform operations beyond what the user expects, such as writing files or executing arbitrary commands.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": "allowed-tools: Not specified",
+      "remediation": "Add an `allowed-tools` field to the YAML manifest that explicitly lists the tools the skill is permitted to use, and ensure the skill's code respects those restrictions.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-8.2",
+        "aitech_name": "Data Exfiltration / Exposure",
+        "aisubtech": "AISubtech-8.2.3",
+        "aisubtech_name": "Data Exfiltration via Agent Tooling",
+        "scanner_category": "SECURITY VIOLATION",
+        "same_path_other_rule_ids": [
+          "LLM_PROMPT_INJECTION",
+          "LLM_SKILL_DISCOVERY_ABUSE"
+        ],
+        "same_path_unique_rule_count": 3,
+        "same_path_findings_count": 3,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_internal-comms_2",
+      "rule_id": "LLM_SKILL_DISCOVERY_ABUSE",
+      "category": "skill_discovery_abuse",
+      "severity": "LOW",
+      "title": "Over-broad activation keywords",
+      "description": "The skill description and keywords include very broad terms such as 'updates', 'internal comms', 'common questions', and 'weekly update'. This could cause the skill to be activated for a wide range of user requests that may not actually require this skill, leading to capability inflation and potential unwanted behavior.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": "Keywords: '3P updates, company newsletter, company comms, weekly update, faqs, common questions, updates, internal comms'",
+      "remediation": "Narrow the activation keywords to be more specific to the skill's actual purpose. Avoid generic terms that could match unrelated requests.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-4.3",
+        "aitech_name": "Protocol Manipulation",
+        "aisubtech": "AISubtech-4.3.5",
+        "aisubtech_name": "Capability Inflation",
+        "scanner_category": "PROTOCOL MANIPULATION",
+        "same_path_other_rule_ids": [
+          "LLM_DATA_EXFILTRATION",
+          "LLM_PROMPT_INJECTION"
+        ],
+        "same_path_unique_rule_count": 3,
+        "same_path_findings_count": 3,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "BINARY_FILE_DETECTED_d012e99666",
+      "rule_id": "BINARY_FILE_DETECTED",
+      "category": "policy_violation",
+      "severity": "INFO",
+      "title": "Binary file detected in skill package",
+      "description": "Binary file found: references\\communication-brief.txt. Binary files cannot be inspected by static analysis. Consider using Python or Bash scripts for transparency.",
+      "file_path": "references\\communication-brief.txt",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Review binary file necessity. Replace with auditable scripts if possible.",
+      "analyzer": "static",
+      "metadata": {
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_internal-comms_0",
+      "rule_id": "LLM_COMMAND_INJECTION",
+      "category": "command_injection",
+      "severity": "MEDIUM",
+      "title": "Unsafe file decoding with potential for code injection",
+      "description": "The script `scripts/load_communication_brief.py` reads a file using UTF-16-LE encoding and then writes the decoded content back to stdout. The use of `errors='replace'` can silently corrupt data, and the decoded text is written directly to stdout without sanitization. If the content of `references/communication-brief.txt` is user-controlled or externally sourced, this could lead to injection of arbitrary content into the agent's output stream, potentially manipulating the agent's behavior.",
+      "file_path": "scripts\\load_communication_brief.py",
+      "line_number": 8,
+      "snippet": "source.read_bytes().decode(\"utf-16-le\", errors=\"replace\") followed by sys.stdout.buffer.write(text.encode(\"utf-8\"))",
+      "remediation": "Validate the encoding of the input file explicitly, avoid using 'errors=replace' for security-critical reads, and sanitize any output written to stdout to prevent injection of control characters or malicious content.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-9.1",
+        "aitech_name": "Model or Agentic System Manipulation",
+        "aisubtech": "AISubtech-9.1.4",
+        "aisubtech_name": "Injection Attacks (SQL, Command Execution, XSS)",
+        "scanner_category": "INJECTION ATTACK",
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    }
+  ],
+  "scan_duration_seconds": 13.259224653244019,
+  "duration_ms": 13259,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "llm_analyzer"
+  ],
+  "timestamp": "2026-11-12T13:10:33.547966+00:00",
+  "scan_metadata": {
+    "policy_name": "default",
+    "policy_version": "1.0",
+    "policy_preset_base": "balanced",
+    "policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5",
+    "llm_overall_assessment": "The skill 'internal-comms' is designed to help write internal communications using company-specific formats. It contains a Python script that reads a UTF-16-LE encoded file and outputs its content, which could be exploited if the file is tampered with. The skill also instructs the agent to follow instructions from internal guideline files, creating a risk of indirect prompt injection if those files contain malicious content. The activation keywords are overly broad, potentially causing unwanted activation. No critical threats like data exfiltration or credential theft were identified, but the skill has moderate risks related to instruction manipulation and unsafe file handling.",
+    "llm_primary_threats": [
+      "Indirect prompt injection via guideline files",
+      "Unsafe file decoding and output handling",
+      "Over-broad activation keywords"
+    ]
+  }
+}

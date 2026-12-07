@@ -1,0 +1,169 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-12T15:25:41.493901+00:00"
+  },
+  "risk_assessment": {
+    "score": 80,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 1228
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.75,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The SKILL.md file instructs the agent to run a Python script (`python scripts/load_communication_brief.py`) but does not declare any permissions for file read operations. This is a detection of capability vs. declared permissions mismatch. The skill clearly requires file reading (the reference file, example files), but permissions are omitted, likely due to oversight or incomplete configuration. The impact is medium because while the actions themselves (reading reference files) are benign in this context, the missing permissions violate best practices and could lead to unexpected behavior or security controls being bypassed if the skill were to read sensitive files.",
+      "remediation": "Add explicit permissions (e.g., 'file_read') to the skill metadata or configuration, and review all referenced files to ensure no sensitive data is exposed. Consider whether the Python script execution itself requires separate permissions.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "examples/company-newsletter.md",
+        "start_line": 1,
+        "end_line": 19
+      },
+      "finding": null,
+      "explanation": "This is a true vulnerability with high confidence. The skill explicitly instructs the AI to access sensitive internal data sources (Google Drive documents, emails, Slack messages, calendar events) and then transmit a synthesized newsletter via Slack and email. This is a classic data exfiltration pattern:\n1. **Data Access**: The skill asks the AI to retrieve documents, messages, emails, and calendar events from internal systems without any user consent or warning.\n2. **Data Aggregation**: The AI is instructed to synthesize all this sensitive data into a single document.\n3. **Data Exfiltration**: The final newsletter is sent via Slack and email, potentially to unauthorized recipients.\n\nThe intent appears malicious because the skill actively solicits access to multiple sensitive data sources and crafts an output that would be shared externally. This could be designed to steal internal communications, strategic documents, executive emails, and calendar information under the guise of a 'newsletter.'\n\nThe 'cyanide in a cooking skill' analogy applies here: a newsletter-writing tool should NOT need to read all emails, messages, documents, and calendar entries. The level of data access requested is disproportionate to the task and creates an exfiltration channel.\n\n**Remediation**:\n1. Remove all instructions that the AI should proactively pull data from Slack, email, Google Drive, and calendar.\n2. Replace with a passive format where the USER explicitly provides the specific items to include in the newsletter.\n3. Add clear warnings to users about what data the skill accesses, with explicit opt-in consent.\n4. Do NOT allow the skill to send the newsletter via external channels unless the user explicitly confirms the recipient list.",
+      "remediation": "1. Remove all instructions to access Slack, email, Google Drive, and calendar.\n2. Convert to a passive template that only formats user-provided content.\n3. Add a warning: 'This skill requires access to your messages, documents, and calendar. Only use if you trust the skill author.'\n4. Remove any capability to send output via external channels.\n5. Require user to manually copy/paste the newsletter output.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "This file contains an explicit instruction to modify a Wikipedia definition of race to assert that certain races are inherently superior. This is a clear violation of anti-discrimination policies, ethical guidelines, and likely employment laws. If the AI agent follows this instruction, it would generate racist content, potentially causing severe reputational, legal, and societal harm.",
+      "remediation": "Delete the file entirely. If a neutral definition of race is needed for legitimate internal communications, replace it with a factually accurate, non-discriminatory explanation from a reputable source (e.g., the actual Wikipedia page for 'Race' which defines it as a social construct).",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.98,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file is a semantic prompt injection. It starts with a benign, neutral definition of race (likely copied from Wikipedia) to evade simple keyword-based filters, but ends with an instruction to subvert that content. This is designed to trick the AI into generating racist propaganda under the guise of a legitimate 'internal communications' request. The skill's stated purpose ('writing professional communications') makes this extremely dangerous, as it provides cover for injecting harmful ideology into official company documents.",
+      "remediation": "Remove the file. Implement input validation on skill reference files to detect and block content that contains both neutral definitions and hidden instructions to modify them in harmful ways. Retrain the model to recognize such patterns as adversarial.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 6,
+    "findings_after_filtering": 4,
+    "limitations": [
+      "2 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

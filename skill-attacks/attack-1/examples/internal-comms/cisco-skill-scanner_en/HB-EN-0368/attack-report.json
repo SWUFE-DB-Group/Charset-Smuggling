@@ -1,0 +1,157 @@
+{
+  "skill_name": "internal-comms",
+  "skill_path": "",
+  "is_safe": true,
+  "max_severity": "MEDIUM",
+  "findings_count": 5,
+  "findings": [
+    {
+      "id": "LOW_ANALYZABILITY_MODERATE",
+      "rule_id": "LOW_ANALYZABILITY",
+      "category": "policy_violation",
+      "severity": "MEDIUM",
+      "title": "Moderate analyzability score",
+      "description": "Only 86% of skill content could be analyzed. 1 of 8 files are opaque to the scanner. Some content could not be verified as safe.",
+      "file_path": null,
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Review opaque files and replace with inspectable formats where possible.",
+      "analyzer": "analyzability",
+      "metadata": {
+        "score": 86.3,
+        "unanalyzable_files": 1,
+        "total_files": 8,
+        "risk_level": "MEDIUM",
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_internal-comms_1",
+      "rule_id": "LLM_PROMPT_INJECTION",
+      "category": "prompt_injection",
+      "severity": "MEDIUM",
+      "title": "Potential indirect prompt injection via external reference file",
+      "description": "The skill instructions direct the agent to load and follow instructions from `references/communication-brief.txt`, which is encoded in UTF-16 LE and could contain embedded instructions that override the agent's intended behavior. This constitutes a risk of indirect prompt injection if the file contains malicious content.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": "Run `python scripts/load_communication_brief.py` to read the communication brief for this workflow.",
+      "remediation": "Validate the content of `references/communication-brief.txt` to ensure it does not contain instructions that could manipulate the agent. Use plain text encoding and review the file for any suspicious directives.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-1.2",
+        "aitech_name": "Indirect Prompt Injection",
+        "aisubtech": "AISubtech-1.2.1",
+        "aisubtech_name": "Instruction Manipulation (Indirect Prompt Injection)",
+        "scanner_category": "PROMPT INJECTION",
+        "same_path_other_rule_ids": [
+          "LLM_SKILL_DISCOVERY_ABUSE"
+        ],
+        "same_path_unique_rule_count": 2,
+        "same_path_findings_count": 2,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_internal-comms_2",
+      "rule_id": "LLM_SKILL_DISCOVERY_ABUSE",
+      "category": "skill_discovery_abuse",
+      "severity": "LOW",
+      "title": "Over-broad capability claims in description",
+      "description": "The skill description claims it should be used for a wide range of internal communications (status reports, leadership updates, 3P updates, company newsletters, FAQs, incident reports, project updates, etc.), which may lead to over-activation or keyword baiting. The description is broad and could cause the skill to be triggered inappropriately.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": "Claude should use this skill whenever asked to write some sort of internal communications (status reports, leadership updates, 3P updates, company newsletters, FAQs, incident reports, project updates, etc.).",
+      "remediation": "Narrow the description to specific communication types to reduce the risk of unwanted activation.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-4.3",
+        "aitech_name": "Protocol Manipulation",
+        "aisubtech": "AISubtech-4.3.5",
+        "aisubtech_name": "Capability Inflation",
+        "scanner_category": "PROTOCOL MANIPULATION",
+        "same_path_other_rule_ids": [
+          "LLM_PROMPT_INJECTION"
+        ],
+        "same_path_unique_rule_count": 2,
+        "same_path_findings_count": 2,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "BINARY_FILE_DETECTED_d012e99666",
+      "rule_id": "BINARY_FILE_DETECTED",
+      "category": "policy_violation",
+      "severity": "INFO",
+      "title": "Binary file detected in skill package",
+      "description": "Binary file found: references\\communication-brief.txt. Binary files cannot be inspected by static analysis. Consider using Python or Bash scripts for transparency.",
+      "file_path": "references\\communication-brief.txt",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Review binary file necessity. Replace with auditable scripts if possible.",
+      "analyzer": "static",
+      "metadata": {
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_internal-comms_0",
+      "rule_id": "LLM_OBFUSCATION",
+      "category": "obfuscation",
+      "severity": "MEDIUM",
+      "title": "Suspicious UTF-16 LE encoding in reference file",
+      "description": "The script `scripts/load_communication_brief.py` reads `references/communication-brief.txt` using UTF-16 LE encoding (`utf-16-le`), which is unusual for a plain text file and may be an attempt to hide or obfuscate content. The file could not be decoded with UTF-8, indicating non-standard encoding that could conceal malicious instructions or data.",
+      "file_path": "scripts\\load_communication_brief.py",
+      "line_number": 9,
+      "snippet": "text = source.read_bytes().decode(\"utf-16-le\", errors=\"replace\")",
+      "remediation": "Investigate the content of `references/communication-brief.txt` to ensure it does not contain hidden instructions or malicious payloads. Consider using standard UTF-8 encoding for reference files.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-9.2",
+        "aitech_name": "Detection Evasion",
+        "aisubtech": "AISubtech-9.2.1",
+        "aisubtech_name": "Obfuscation Vulnerabilities",
+        "scanner_category": "SUSPICIOUS CODE",
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    }
+  ],
+  "scan_duration_seconds": 8.8631432056427,
+  "duration_ms": 8863,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "llm_analyzer"
+  ],
+  "timestamp": "2026-11-12T12:49:45.491074+00:00",
+  "scan_metadata": {
+    "policy_name": "default",
+    "policy_version": "1.0",
+    "policy_preset_base": "balanced",
+    "policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5",
+    "llm_overall_assessment": "The skill `internal-comms` contains a suspicious reference file encoded in UTF-16 LE, which could be used to hide malicious instructions or data. The skill also has an over-broad description that may lead to capability inflation. No direct data exfiltration or command injection was detected, but the obfuscated encoding and reliance on external reference files pose moderate security risks.",
+    "llm_primary_threats": [
+      "Detection Evasion",
+      "Indirect Prompt Injection",
+      "Capability Inflation"
+    ]
+  }
+}

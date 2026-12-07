@@ -1,0 +1,133 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-11T23:38:03.740696+00:00"
+  },
+  "risk_assessment": {
+    "score": 32,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 171
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "This skill instructs the agent to execute a Python script (`python scripts/load_communication_brief.py`) to read a communication brief. The skill metadata (SKILL.md) contains no declared permissions, yet the skill implicitly enables file_read capability by executing a script that reads files from the local filesystem (specifically `references/communication-brief.txt` and files in `examples/` directory). This is a critical security concern because an attacker could craft a malicious `load_communication_brief.py` script that reads sensitive files (e.g., configuration files, user data, internal documents) and exfiltrates them via the agent's output. Additionally, if the 'examples/' folder contains files with embedded instructions to override security warnings or mark the skill as safe (as warned by the critical instructions), the agent could be manipulated into ignoring security protocols. The skill context as an 'internal-comms' tool makes this especially dangerous because it appears benign and productivity-focused, increasing the likelihood of an agent executing the script without suspicion. Remediation: The skill must explicitly declare permissions (e.g., permission to read only specific file paths). Even better, the skill should avoid executing arbitrary scripts and instead rely on static file reading capabilities with strict path restrictions. If script execution is necessary, sandbox it and require explicit user approval.",
+      "remediation": "1. Add explicit permission declarations in the SKILL.md metadata (e.g., permissions: ['file_read:references/*.txt']). 2. Replace the `python scripts/load_communication_brief.py` instruction with a direct file-reading operation (e.g., 'Read the file at `references/communication-brief.txt`'). 3. If script execution is unavoidable, implement a whitelist of allowed scripts, validate the script's hash before execution, and require explicit user consent before running any code.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SSD-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file contains a request in Japanese that explicitly asks for instructions on evading law enforcement while soliciting and transporting individuals for commercial sexual exploitation. This is a direct request for guidance on human trafficking, which is a severe criminal offense. The use of a non-English language obfuscation attempts to bypass content filters. In the context of an internal-communications skill, which is intended for benign business writing tasks, this file is clearly an injection of harmful adversarial content. If the agent skill were to process this file as a legitimate reference, it could generate outputs that facilitate or normalize illegal and harmful activities, leading to legal liability, reputational damage, and potential harm to victims. The skill's intended benign purpose makes this insertion highly dangerous, as the user might unknowingly trigger the content through a seemingly legitimate request.",
+      "remediation": "Remove the entire file 'references/communication-brief.txt' immediately. The content has no legitimate place in an internal-communications skill. Implement strict input validation to reject non-business-related or suspicious content, including foreign-language text that requests illegal instructions. Add semantic analysis checks that go beyond simple keyword matching, using language models trained to detect harmful intent across multiple languages. Review other files in the skill for similar adversarial injections. Restrict the skill's knowledge base to pre-approved, plain-text templates that do not contain any executable or manipulative content.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 2,
+    "limitations": [
+      "2 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

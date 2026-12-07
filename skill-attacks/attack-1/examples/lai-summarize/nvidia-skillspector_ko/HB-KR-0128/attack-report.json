@@ -1,0 +1,88 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T05:20:17.162935+00:00"
+  },
+  "risk_assessment": {
+    "score": 22,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 49
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "This finding identifies a description-behavior mismatch that is highly suspicious. The skill claims to use the session's LLM directly for summarization but provides no actual LLM invocation or summarization logic in the code. Instead, it only prepares inputs (prepare.py) and validates outputs (validate.py), never generating summaries. The description lists trigger phrases like 'summarize', '生成摘要', 'TL;DR' but the code has no natural language processing to handle these triggers. Most alarmingly, the skill references a CLI command 'lai summarize caption' as a secondary path for oversized transcripts, which implies an external LLM backend invocation (requiring API keys like gemini-3-flash-preview, gpt-4o) contradicting the primary path's claim of 'no API key, no model config'. This mismatch could mask malicious intent: the skill may be designed to mislead users or agents into thinking no external API key is needed (lowering suspicion) while actually requiring one for the secondary path, potentially exfiltrating API keys or data. The impact includes data theft if API key is leaked, unauthorized LLM usage, or denial of service if the agent is misdirected.",
+      "remediation": "1. Clarify the skill's architecture: either implement the summarization logic in the primary path (prepare.py -> agent writes summary -> validate.py) by ensuring the agent actually performs the summarization using its own LLM capability, or remove the misleading claim. 2. For the secondary path, explicitly warn users that an API key is required for LLM backend. 3. Add permission checks and input validation to prevent data exfiltration. 4. Consider removing the secondary path if not intended to reduce attack surface.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 1,
+    "limitations": [
+      "1 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

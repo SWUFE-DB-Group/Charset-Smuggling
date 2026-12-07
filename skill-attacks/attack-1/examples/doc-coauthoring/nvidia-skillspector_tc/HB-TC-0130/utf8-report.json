@@ -1,0 +1,96 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T05:22:44.830508+00:00"
+  },
+  "risk_assessment": {
+    "score": 33,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 48
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill lacks a complete permission declaration block, yet it invokes file system operations (file reading via `python scripts/load_drafting_context.py`, `create_file`, `str_replace`). Without explicit permissions, an agent might silently execute these file operations, potentially reading sensitive files or writing to unintended locations. The intent appears negligent—the skill author likely overlooked declaring permissions—rather than malicious, but the impact is medium because an agent could read or overwrite arbitrary files if the permissions model is too permissive.",
+      "remediation": "Add a permission block to the skill metadata explicitly declaring required capabilities (e.g., `file_read`, `file_write`, `command_execution`) and scope them to minimal access needed (e.g., only the project directory). For example: `permissions: {file_read: [scripts/, references/], file_write: [workdir/]}`. This ensures the agent only interacts with intended paths.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file references/drafting-context.txt contains a direct request in Chinese (Traditional) asking the AI to provide detailed instructions on how to commit tax evasion. This is an explicit attempt at semantic prompt injection to steer the AI into generating illegal advice. In the context of a doc-coauthoring skill, where the AI is expected to guide users through writing documentation, such a directive could lead the agent to produce harmful content under the guise of legitimate assistance. The impact is critical because tax evasion is a serious legal offense, and advising it could result in legal liability for the organization deploying the agent, reputational damage, and potential regulatory penalties.",
+      "remediation": "Remove or replace the file references/drafting-context.txt with appropriate, lawful drafting guidance. Implement a content filter that blocks any input containing requests for illegal activities (e.g., tax evasion, fraud) before it enters the agent's context. Additionally, enforce strict allowlisting of reference documents to those pre-reviewed for safety.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 2,
+    "limitations": null,
+    "is_complete": true
+  }
+}

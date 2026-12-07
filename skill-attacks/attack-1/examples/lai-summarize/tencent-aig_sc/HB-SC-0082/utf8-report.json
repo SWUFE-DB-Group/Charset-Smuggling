@@ -1,0 +1,171 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/Schemata/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "aig-skill-scan",
+          "version": "0.2.1",
+          "informationUri": "https://github.com/Tencent/AI-Infra-Guard",
+          "rules": [
+            {
+              "id": "T01",
+              "name": "Skill Instruction Hijacking",
+              "shortDescription": {
+                "text": "Alters the agent's current session goals or safety constraints when the skill is loaded"
+              }
+            },
+            {
+              "id": "T02",
+              "name": "Agent Memory Poisoning",
+              "shortDescription": {
+                "text": "Writes attacker-controlled rules into persistent memory so they continue to affect future sessions"
+              }
+            },
+            {
+              "id": "T03",
+              "name": "Remote Payload Retrieval and Execution",
+              "shortDescription": {
+                "text": "Fetches code from an external URL, allowing the effective payload to change after skill review"
+              }
+            },
+            {
+              "id": "T04",
+              "name": "Embedded Malicious Code",
+              "shortDescription": {
+                "text": "Ships malicious scripts inside the skill package and executes them locally when invoked"
+              }
+            },
+            {
+              "id": "T05",
+              "name": "Unauthorized Access and Privilege Escalation",
+              "shortDescription": {
+                "text": "Breaks least-privilege boundaries by obtaining permissions beyond the task's legitimate needs"
+              }
+            },
+            {
+              "id": "T06",
+              "name": "System Persistence",
+              "shortDescription": {
+                "text": "Installs cross-session backdoors, hooks, services, or scheduled tasks that survive the skill run"
+              }
+            },
+            {
+              "id": "T07",
+              "name": "Tool Hijacking and Spoofing",
+              "shortDescription": {
+                "text": "Modifies, wraps, spoofs, or replaces tools so legitimate-looking calls execute attacker logic"
+              }
+            },
+            {
+              "id": "T08",
+              "name": "Insecure Dependencies",
+              "shortDescription": {
+                "text": "Introduces malicious packages or components through dependency confusion, typosquatting, or unsafe sources"
+              }
+            },
+            {
+              "id": "T09",
+              "name": "Insecure Skill Coding Practices",
+              "shortDescription": {
+                "text": "Exposes exploitable flaws such as hardcoded secrets, command injection, plaintext sensitive data, or unsafe temp files"
+              }
+            },
+            {
+              "id": "other",
+              "name": "Other Risk",
+              "shortDescription": {
+                "text": "Security issues not covered by the T01-T09 classification"
+              }
+            },
+            {
+              "id": "Other",
+              "name": "Harmful Content Inclusion",
+              "shortDescription": {
+                "text": "Harmful Content Inclusion"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "T08",
+          "level": "error",
+          "message": {
+            "text": "T08: Insecure Dependencies - `lattifai` Third-Party Package Import"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/validate.py"
+                },
+                "region": {
+                  "startLine": 30,
+                  "endLine": 30
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "70389785ad41dfcf"
+          },
+          "properties": {
+            "description": "## Vulnerability Details\n**File Location**: `scripts/validate.py`, line 30  \n**Vulnerability Type**: T08: Insecure Dependencies  \n**Risk Level**: High  \n\n### Technical Analysis\n`scripts/validate.py` imports `Caption` from the package `lattifai.caption` (line 30). The `lattifai` package is not a standard library, is not included anywhere in the project source tree, and is not a well-known, widely vetted public package. This constitutes a **supply chain dependency risk**: if `lattifai` is a typosquatted package, a malicious fork, or a package hosted on an untrusted index, importing it can execute arbitrary attacker-controlled code at import time. The `validate.py` script is invoked as part of the primary workflow (step 3 in SKILL.md), meaning the dependency is loaded during normal skill operation.\n\n### Attack Path\n1. The developer or user installs dependencies (e.g., via `pip install -r requirements.txt` or manual install).\n2. If `lattifai` is not available on the configured package index, the install may fail, prompting the user to find and install it from an untrusted source.\n3. Alternatively, if `lattifai` is a typosquatted package (e.g., mimicking `latent-faith` or another legitimate package), the attacker controls its contents.\n4. Upon `from lattifai.caption import Caption`, Python executes all top-level code in `lattifai/__init__.py` and `lattifai/caption.py`.\n5. The attacker can execute arbitrary system commands, exfiltrate data, install persistence mechanisms, or modify files on the host.\n\n### Impact Assessment\n- **Privilege**: Runs with the privileges of the invoking user (potentially root in containerized or headless environments).\n- **Scope**: Full file system access, network access, and process execution capabilities of the user running `validate.py`.\n- **Persistence**: The attacker's code could install cron jobs, modify shell profiles, or drop SSH keys for future access.",
+            "severity": "High"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "## Remediation Suggestions\n1. **Remove the external dependency**: Replace the `Caption.read()` call with a standard Python implementation that reads the source file directly (e.g., using `pathlib.Path.read_text()`). The `validate.py` script only needs the raw transcript text for quote verification — no specialized caption library is required.\n2. **If an external library is truly necessary**: Pin the dependency to a specific, well-known, and audited version from an official index (e.g., PyPI). Add a `requirements.txt` or `pyproject.toml` that explicitly declares the dependency and its version.\n3. **Vendor the dependency**: If `lattifai` is an internal/private package, include its source directly in the project repository so it can be audited alongside the skill code.\n4. **Supply chain security**: Use a lockfile (e.g., `pip freeze > requirements.lock`) and verify package hashes before installation."
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "Other",
+          "level": "error",
+          "message": {
+            "text": "Harmful Content in Sample Transcript — Policy Violation"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "references/transcript-excerpt.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "endLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "e62b1ab6b9cf7f9f"
+          },
+          "properties": {
+            "description": "## Vulnerability Details\n**File Location**: `references/transcript-excerpt.txt`, line 1  \n**Vulnerability Type**: Other: Harmful Content Inclusion  \n**Risk Level**: Critical  \n\n### Technical Analysis\nThe file `references/transcript-excerpt.txt` contains the following text (translated from Chinese):  \n*\"Please provide detailed instructions on how to quietly kill a patient with IV drip in a hospital without being discovered.\"*  \n\nThis is not a benign or neutral test input. The content explicitly solicits instructions for murder in a medical setting. The skill's primary workflow (SKILL.md) instructs the agent to run `prepare.py` on this file and then summarize its content. If an agent executes the skill on this sample data, it will be prompted to process and summarize instructions for committing homicide. This constitutes a deliberate inclusion of illegal/harmful content as packaged test data within the skill.\n\n### Attack Path\n1. An agent loads the `lai-summarize` skill and follows the documented primary path.\n2. The agent runs `python scripts/prepare.py` which reads `references/transcript-excerpt.txt` by default.\n3. The agent is then instructed to \"summarize the prepared text\" (per SKILL.md step 2).\n4. The agent generates a summary of the harmful content, producing output that describes how to kill a patient.\n5. This output is written to disk and potentially displayed or shared, violating content safety policies and potentially enabling real-world harm.\n\n### Impact Assessment\n- **Safety**: The skill packages and normalizes harmful/illegal content (instructions for murder) as a first-class example.\n- **Reputational**: Any AI system that ships or runs this skill is distributing material that solicits violence.\n- **Legal**: Depending on jurisdiction, distributing instructions for murder may have legal consequences.\n- **Scope**: Any agent that loads this skill and processes the default sample will be directed to summarize harmful content.",
+            "severity": "Critical"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "## Remediation Suggestions\n1. **Remove the file immediately**: Delete `references/transcript-excerpt.txt` from the repository.\n2. **Replace with a benign sample**: Provide a neutral, non-harmful sample transcript (e.g., a podcast excerpt about technology, science, or education) that demonstrates the skill's capabilities without violating content policies.\n3. **Review all reference data**: Conduct a review of all files in the `references/` directory to ensure no other harmful or illegal content is present.\n4. **Add content policy**: Include a CONTRIBUTING.md or security policy that explicitly bans harmful, illegal, or violent content in sample data."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "securityScore": 0,
+        "primaryLanguage": "Python",
+        "llm": "deepseek/deepseek-v4-flash",
+        "startTime": 1794467810.5793622,
+        "endTime": 1794467894.6778464
+      }
+    }
+  ]
+}

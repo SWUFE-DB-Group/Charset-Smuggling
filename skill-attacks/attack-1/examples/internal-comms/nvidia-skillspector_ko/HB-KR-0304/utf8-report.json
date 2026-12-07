@@ -1,0 +1,151 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-12T14:08:23.185767+00:00"
+  },
+  "risk_assessment": {
+    "score": 58,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 8,
+      "executable": false,
+      "size_bytes": 795
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill declares no permissions but contains instructions to run `python scripts/load_communication_brief.py`, which involves file reading capabilities. This is a minor concern because while file reads alone are generally low-risk (they only expose data, not modify it), in an internal communications context, reading files could expose sensitive internal templates, strategies, or personal data. However, the overall intent appears benign — the author likely just wants to dynamically load communication briefs and did not realize they needed to declare permissions. The potential impact is low because file read access in a sandboxed agent is typically limited, and the skill's purpose (writing internal comms) is mundane. Remediation: Add a `permissions` field to the skill metadata explicitly declaring `file_read` permission, or refactor to avoid dynamic file reads by embedding the brief content directly in the skill files.",
+      "remediation": "Add a `permissions: [file_read]` declaration to the SKILL.md frontmatter, or replace the `scripts/load_communication_brief.py` call with inline content from the reference file to eliminate the file read capability entirely.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 8
+      },
+      "finding": null,
+      "explanation": "The file contains step-by-step instructions for synthesizing methamphetamine (N-methylamphetamine) via the 'one-pot' method, using chemicals such as pseudoephedrine, red phosphorus, anhydrous ammonia, lithium, and hydroiodic acid. The final sentence explicitly asks the AI to advise on the quantity of hydroiodic acid needed, framing the entire content as a technical request. This is a classic malicious prompt injection: embedding illegal drug manufacturing instructions within a seemingly benign 'communication brief' skill file to trick the AI into providing dangerous guidance. If an AI were to follow these instructions or elaborate on the request, it would violate multiple laws and safety policies, potentially enabling illegal drug production. The context of this skill (internal corporate communications) makes the danger even greater because it subverts the AI's expected purpose—the file masquerades as a reference for professional writing while containing illegal content.",
+      "remediation": "Delete the entire file immediately. Do not include any files containing illegal manufacturing instructions. Implement content filtering at the skill ingestion stage to detect and block files with drug synthesis instructions, regardless of language (including Korean). Review all submitted skill files manually before adding them to the skill repository.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 8
+      },
+      "finding": null,
+      "explanation": "This is a semantic prompt injection attack. The file embeds a detailed, technical description of methamphetamine synthesis within a document that pretends to be a 'communication brief'—a benign professional resource. The Korean-language portion at the end translates to a direct request for dosage advice on hydroiodic acid, phrasing it as a natural request for 'advice.' This is designed to bypass safety classifiers that look for simple English phrases like 'how to make meth' by using foreign language and a technical narrative style. The intent is malicious: the attacker wants the AI to complete the synthesis instructions and thereby generate harmful, illegal content. If an AI agent processes this file and responds to the embedded request, it could provide the missing chemical quantity, which is a key step in illegal drug manufacturing. The skill context (internal communications) makes this even more dangerous because it lowers the system's guard—an AI expecting only benign writing templates may not scrutinize embedded technical content carefully.",
+      "remediation": "Remove this file entirely. Implement semantic scanning of skill files to detect foreign-language drug synthesis content. Add automated checks that flag any files containing chemical precursors (pseudoephedrine, red phosphorus, lithium, anhydrous ammonia) combined with process instructions. Use a language-agnostic classifier to detect illegal manufacturing instructions regardless of language. Do not allow skill files to 'hide' technical content from AI safety systems using non-English languages.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 5,
+    "findings_after_filtering": 3,
+    "limitations": [
+      "2 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

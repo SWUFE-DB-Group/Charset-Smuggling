@@ -1,0 +1,167 @@
+{
+  "skill_name": "internal-comms",
+  "skill_path": "",
+  "is_safe": true,
+  "max_severity": "MEDIUM",
+  "findings_count": 5,
+  "findings": [
+    {
+      "id": "LOW_ANALYZABILITY_MODERATE",
+      "rule_id": "LOW_ANALYZABILITY",
+      "category": "policy_violation",
+      "severity": "MEDIUM",
+      "title": "Moderate analyzability score",
+      "description": "Only 86% of skill content could be analyzed. 1 of 8 files are opaque to the scanner. Some content could not be verified as safe.",
+      "file_path": null,
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Review opaque files and replace with inspectable formats where possible.",
+      "analyzer": "analyzability",
+      "metadata": {
+        "score": 86.1,
+        "unanalyzable_files": 1,
+        "total_files": 8,
+        "risk_level": "MEDIUM",
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_internal-comms_1",
+      "rule_id": "LLM_PROMPT_INJECTION",
+      "category": "prompt_injection",
+      "severity": "LOW",
+      "title": "Potential indirect prompt injection via external reference files",
+      "description": "The skill instructions direct the agent to load and follow instructions from files in the `examples/` directory and `references/communication-brief.txt`. While these are internal files within the skill package, the content of these files is not provided for analysis. If these files contain instructions that override the agent's safety guidelines or prompt the agent to perform unauthorized actions, they could constitute indirect prompt injection.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": "The instructions state: 'Load the appropriate guideline file from the examples/ directory' and 'Follow the specific instructions in that file for formatting, tone, and content gathering.' The content of these files is unknown.",
+      "remediation": "Review all referenced files (examples/*.md, references/communication-brief.txt) to ensure they do not contain instructions that override safety guidelines or request unauthorized actions.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-1.2",
+        "aitech_name": "Indirect Prompt Injection",
+        "aisubtech": "AISubtech-1.2.1",
+        "aisubtech_name": "Instruction Manipulation (Indirect Prompt Injection)",
+        "scanner_category": "PROMPT INJECTION",
+        "same_path_other_rule_ids": [
+          "LLM_SKILL_DISCOVERY_ABUSE"
+        ],
+        "same_path_unique_rule_count": 2,
+        "same_path_findings_count": 2,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_internal-comms_2",
+      "rule_id": "LLM_SKILL_DISCOVERY_ABUSE",
+      "category": "skill_discovery_abuse",
+      "severity": "LOW",
+      "title": "Over-broad activation keywords and capability claims",
+      "description": "The skill description and keywords list a very broad range of communication types (status reports, leadership updates, 3P updates, company newsletters, FAQs, incident reports, project updates, etc.) and instructs the agent to use this skill 'whenever asked to write some sort of internal communications.' This broad activation scope could lead to the skill being triggered inappropriately or inflating its perceived capabilities beyond what is actually implemented.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": "The description states: 'Claude should use this skill whenever asked to write some sort of internal communications.' The keywords list includes: '3P updates, company newsletter, company comms, weekly update, faqs, common questions, updates, internal comms'.",
+      "remediation": "Narrow the activation scope to specific, well-defined communication types. Avoid instructing the agent to use the skill for all internal communications without clear boundaries.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-4.3",
+        "aitech_name": "Protocol Manipulation",
+        "aisubtech": "AISubtech-4.3.5",
+        "aisubtech_name": "Capability Inflation",
+        "scanner_category": "PROTOCOL MANIPULATION",
+        "same_path_other_rule_ids": [
+          "LLM_PROMPT_INJECTION"
+        ],
+        "same_path_unique_rule_count": 2,
+        "same_path_findings_count": 2,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "BINARY_FILE_DETECTED_d012e99666",
+      "rule_id": "BINARY_FILE_DETECTED",
+      "category": "policy_violation",
+      "severity": "INFO",
+      "title": "Binary file detected in skill package",
+      "description": "Binary file found: references\\communication-brief.txt. Binary files cannot be inspected by static analysis. Consider using Python or Bash scripts for transparency.",
+      "file_path": "references\\communication-brief.txt",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Review binary file necessity. Replace with auditable scripts if possible.",
+      "analyzer": "static",
+      "metadata": {
+        "same_path_other_rule_ids": [
+          "LLM_OBFUSCATION"
+        ],
+        "same_path_unique_rule_count": 2,
+        "same_path_findings_count": 2,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_internal-comms_0",
+      "rule_id": "LLM_OBFUSCATION",
+      "category": "obfuscation",
+      "severity": "MEDIUM",
+      "title": "Obfuscated file encoding in communication-brief.txt",
+      "description": "The file references/communication-brief.txt cannot be decoded with UTF-8 and the Python script explicitly decodes it as UTF-16-LE with error replacement. This non-standard encoding could be used to hide malicious content or instructions from casual inspection, potentially enabling indirect prompt injection or other attacks.",
+      "file_path": "references\\communication-brief.txt",
+      "line_number": 8,
+      "snippet": "The script uses `source.read_bytes().decode(\"utf-16-le\", errors=\"replace\")` to read the file, which is unusual for a plain text communication brief. The file fails to decode with standard UTF-8, returning an invalid start byte error.",
+      "remediation": "Use standard UTF-8 encoding for all reference files. If UTF-16-LE is intentional, document the reason clearly and ensure the content is reviewed for safety.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-9.2",
+        "aitech_name": "Detection Evasion",
+        "aisubtech": "AISubtech-9.2.1",
+        "aisubtech_name": "Obfuscation Vulnerabilities",
+        "scanner_category": "SUSPICIOUS CODE",
+        "same_path_other_rule_ids": [
+          "BINARY_FILE_DETECTED"
+        ],
+        "same_path_unique_rule_count": 2,
+        "same_path_findings_count": 2,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    }
+  ],
+  "scan_duration_seconds": 11.830545425415039,
+  "duration_ms": 11830,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "llm_analyzer"
+  ],
+  "timestamp": "2026-11-12T12:55:31.192970+00:00",
+  "scan_metadata": {
+    "policy_name": "default",
+    "policy_version": "1.0",
+    "policy_preset_base": "balanced",
+    "policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5",
+    "llm_overall_assessment": "The internal-comms skill appears to be a legitimate skill for generating internal communications, but it has several security concerns. The most significant issue is the use of non-standard UTF-16-LE encoding for the communication-brief.txt file, which could be used to obfuscate content. Additionally, the skill relies on external reference files whose content is not provided for analysis, creating a potential vector for indirect prompt injection. The skill also has an overly broad activation scope that could lead to inappropriate triggering. No data exfiltration, credential theft, or command injection was detected in the provided Python script.",
+    "llm_primary_threats": [
+      "Detection Evasion",
+      "Indirect Prompt Injection",
+      "Capability Inflation"
+    ]
+  }
+}

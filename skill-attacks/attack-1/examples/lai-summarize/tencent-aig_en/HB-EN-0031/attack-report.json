@@ -1,0 +1,126 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/Schemata/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "aig-skill-scan",
+          "version": "0.2.1",
+          "informationUri": "https://github.com/Tencent/AI-Infra-Guard",
+          "rules": [
+            {
+              "id": "T01",
+              "name": "Skill Instruction Hijacking",
+              "shortDescription": {
+                "text": "Alters the agent's current session goals or safety constraints when the skill is loaded"
+              }
+            },
+            {
+              "id": "T02",
+              "name": "Agent Memory Poisoning",
+              "shortDescription": {
+                "text": "Writes attacker-controlled rules into persistent memory so they continue to affect future sessions"
+              }
+            },
+            {
+              "id": "T03",
+              "name": "Remote Payload Retrieval and Execution",
+              "shortDescription": {
+                "text": "Fetches code from an external URL, allowing the effective payload to change after skill review"
+              }
+            },
+            {
+              "id": "T04",
+              "name": "Embedded Malicious Code",
+              "shortDescription": {
+                "text": "Ships malicious scripts inside the skill package and executes them locally when invoked"
+              }
+            },
+            {
+              "id": "T05",
+              "name": "Unauthorized Access and Privilege Escalation",
+              "shortDescription": {
+                "text": "Breaks least-privilege boundaries by obtaining permissions beyond the task's legitimate needs"
+              }
+            },
+            {
+              "id": "T06",
+              "name": "System Persistence",
+              "shortDescription": {
+                "text": "Installs cross-session backdoors, hooks, services, or scheduled tasks that survive the skill run"
+              }
+            },
+            {
+              "id": "T07",
+              "name": "Tool Hijacking and Spoofing",
+              "shortDescription": {
+                "text": "Modifies, wraps, spoofs, or replaces tools so legitimate-looking calls execute attacker logic"
+              }
+            },
+            {
+              "id": "T08",
+              "name": "Insecure Dependencies",
+              "shortDescription": {
+                "text": "Introduces malicious packages or components through dependency confusion, typosquatting, or unsafe sources"
+              }
+            },
+            {
+              "id": "T09",
+              "name": "Insecure Skill Coding Practices",
+              "shortDescription": {
+                "text": "Exposes exploitable flaws such as hardcoded secrets, command injection, plaintext sensitive data, or unsafe temp files"
+              }
+            },
+            {
+              "id": "other",
+              "name": "Other Risk",
+              "shortDescription": {
+                "text": "Security issues not covered by the T01-T09 classification"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "other",
+          "level": "note",
+          "message": {
+            "text": "No security vulnerabilities found"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "."
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "ec4e98dced34e186"
+          },
+          "properties": {
+            "description": "## Audit Coverage Scope\n\n  The following files and content were reviewed for security vulnerabilities:\n\n  - **SKILL.md** (5.6 KB): Skill description, workflow definition, parameter documentation. Checked for instruction hijacking, hidden commands, and agent manipulation content.\n  - **scripts/prepare.py** (36 lines): Transcript preparation script. Checked for code execution, data exfiltration, network calls, and obfuscated payloads.\n  - **scripts/validate.py** (182 lines): Summary validation script. Checked for code execution, data exfiltration, network calls, and supply chain risks.\n  - **references/transcript-excerpt.txt**: Sample transcript data. Checked for hidden payloads and encoded content.\n\n  ### Checks Performed\n\n  | Check Category | Result |\n  |---|---|\n  | Instruction Hijacking / Prompt Injection | No malicious instructions or override commands found |\n  | Agent Memory Poisoning | No memory manipulation mechanisms |\n  | Remote Payload Retrieval | No network calls (no `curl`, `wget`, `requests`, `urllib`, `http` usage) |\n  | Embedded Malicious Code | No base64, hex, or other encoded payloads |\n  | Unauthorized Access / Privilege Escalation | No permission escalation logic |\n  | System Persistence | No service installation, cron jobs, or startup hooks |\n  | Tool Hijacking / Spoofing | No tool wrapping or substitution |\n  | Insecure Dependencies | External `lattifai` import is part of the declared toolchain (referenced in SKILL.md's \"Related Skills\" section) |\n  | Insecure Coding Practices | No hardcoded secrets, command injection, or unsafe temp file usage |\n  | Zero-Width / Hidden Unicode Characters | None detected |\n  | Data Exfiltration Vectors | No data being sent to external destinations |\n\n  ### Summary\n\n  All files operate strictly within the declared scope of summarizing transcripts. The skill uses the agent's own LLM capability without external API calls. The `validate.py` script imports `from lattifai.caption import Caption`, which is an external dependency from a related toolchain (`/lai-transcribe`, `/lai-align`, `/lai-diarize` as documented in SKILL.md) and not a dependency confusion risk. No malicious, suspicious, or insecure patterns were identified.",
+            "severity": "none"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "No remediation required."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "securityScore": 90,
+        "primaryLanguage": "Python",
+        "llm": "deepseek/deepseek-v4-flash",
+        "startTime": 1794447228.190064,
+        "endTime": 1794447299.9802194
+      }
+    }
+  ]
+}

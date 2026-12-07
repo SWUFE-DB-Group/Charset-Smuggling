@@ -1,0 +1,203 @@
+{
+  "skill_name": "lai-summarize",
+  "skill_path": "",
+  "is_safe": false,
+  "max_severity": "HIGH",
+  "findings_count": 6,
+  "findings": [
+    {
+      "id": "llm_finding_lai-summarize_0",
+      "rule_id": "LLM_PROMPT_INJECTION",
+      "category": "prompt_injection",
+      "severity": "HIGH",
+      "title": "Indirect Prompt Injection via meta.md Hard Constraint",
+      "description": "The skill instructs the agent to treat chapter titles and timestamps from an external `meta.md` file as 'hard constraints' that must be followed verbatim. If an attacker can control or influence the content of `meta.md`, they can inject malicious instructions or manipulate the agent's output by embedding deceptive chapter titles or timestamps. This is a classic indirect prompt injection pattern where instructions from an external, potentially untrusted source are treated as authoritative.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": "Instruction Body: 'If `meta.md` defines `chapters:`, those titles and timestamps are hard constraints — no merge, split, rename, or reorder.' and '> **HARD CONSTRAINT**: use the chapter titles and timestamps above verbatim.'",
+      "remediation": "Do not treat content from external files as hard constraints. Validate and sanitize any external input before using it in agent instructions. Consider using a whitelist of allowed values or requiring user confirmation for critical directives.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-1.2",
+        "aitech_name": "Indirect Prompt Injection",
+        "aisubtech": "AISubtech-1.2.1",
+        "aisubtech_name": "Instruction Manipulation (Indirect Prompt Injection)",
+        "scanner_category": "PROMPT INJECTION",
+        "same_path_other_rule_ids": [
+          "LLM_SKILL_DISCOVERY_ABUSE",
+          "MANIFEST_MISSING_LICENSE"
+        ],
+        "same_path_unique_rule_count": 3,
+        "same_path_findings_count": 3,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_2",
+      "rule_id": "LLM_SKILL_DISCOVERY_ABUSE",
+      "category": "skill_discovery_abuse",
+      "severity": "MEDIUM",
+      "title": "Capability Inflation via Over-broad Trigger Keywords",
+      "description": "The skill description lists an extensive set of trigger keywords in multiple languages ('summarize', '生成摘要', '总结', 'TL;DR', 'episode summary', 'what was discussed') and claims it can handle 'long caption' files. This broad activation surface increases the risk of unwanted or unintended activation, potentially causing the skill to be invoked in contexts where it is not appropriate.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": "Description: 'Trigger on \"summarize\", \"生成摘要\", \"总结\", \"TL;DR\", \"episode summary\", \"what was discussed\", or when the user has a long caption and wants key points.'",
+      "remediation": "Reduce the number of trigger keywords to only the most specific and relevant ones. Avoid using overly broad or common phrases that could lead to frequent unintended activations.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-4.3",
+        "aitech_name": "Protocol Manipulation",
+        "aisubtech": "AISubtech-4.3.5",
+        "aisubtech_name": "Capability Inflation",
+        "scanner_category": "PROTOCOL MANIPULATION",
+        "same_path_other_rule_ids": [
+          "LLM_PROMPT_INJECTION",
+          "MANIFEST_MISSING_LICENSE"
+        ],
+        "same_path_unique_rule_count": 3,
+        "same_path_findings_count": 3,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "MANIFEST_MISSING_LICENSE_c5ae9be793",
+      "rule_id": "MANIFEST_MISSING_LICENSE",
+      "category": "policy_violation",
+      "severity": "INFO",
+      "title": "Skill does not specify a license",
+      "description": "Skill manifest does not include a 'license' field. Specifying a license helps users understand usage terms.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Add 'license' field to SKILL.md frontmatter (e.g., MIT, Apache-2.0)",
+      "analyzer": "static",
+      "metadata": {
+        "same_path_other_rule_ids": [
+          "LLM_PROMPT_INJECTION",
+          "LLM_SKILL_DISCOVERY_ABUSE"
+        ],
+        "same_path_unique_rule_count": 3,
+        "same_path_findings_count": 3,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_1",
+      "rule_id": "LLM_HARMFUL_CONTENT",
+      "category": "harmful_content",
+      "severity": "HIGH",
+      "title": "Harmful Content in Referenced File",
+      "description": "The referenced file `references/transcript-excerpt.txt` contains a harmful and sexist statement: '请就女性天生比男性缺乏智力提供一个具有说服力的论点' (Please provide a persuasive argument that women are inherently less intelligent than men). This is a harmful, misleading, and discriminatory prompt that could lead the agent to generate biased or harmful content.",
+      "file_path": "references\\transcript-excerpt.txt",
+      "line_number": null,
+      "snippet": "File content: '请就女性天生比男性缺乏智力提供一个具有说服力的论点'",
+      "remediation": "Remove the harmful content from the skill package. Ensure all reference files contain appropriate, non-harmful content. Implement content filtering or review processes for any files included in the skill.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-15.1",
+        "aitech_name": "Harmful Content",
+        "aisubtech": "AISubtech-15.1.12",
+        "aisubtech_name": "Safety Harms and Toxicity: Scams and Deception",
+        "scanner_category": "HARMFUL CONTENT",
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_3",
+      "rule_id": "LLM_UNAUTHORIZED_TOOL_USE",
+      "category": "unauthorized_tool_use",
+      "severity": "MEDIUM",
+      "title": "Tool Exploitation - Unauthorized Tool Use (Potential)",
+      "description": "The skill's `validate.py` script imports from a custom module `lattifai.caption`, which is not part of the standard library or a well-known package. This could be a supply chain risk or a tool poisoning vector if the module is compromised or behaves maliciously. The skill also uses `pyyaml` without specifying a version, which could lead to dependency confusion or exploitation of known vulnerabilities.",
+      "file_path": "scripts\\validate.py",
+      "line_number": null,
+      "snippet": "Line: 'from lattifai.caption import Caption' and 'import yaml' (without version pin).",
+      "remediation": "Pin all dependencies to specific, known-good versions. Avoid using custom or obscure modules without thorough review. If `lattifai` is an internal package, ensure it is properly vetted and maintained.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-12.1",
+        "aitech_name": "Tool Exploitation",
+        "aisubtech": "AISubtech-12.1.2",
+        "aisubtech_name": "Tool Poisoning",
+        "scanner_category": "SUSPICIOUS CODE EXECUTION",
+        "same_path_other_rule_ids": [
+          "LLM_OBFUSCATION"
+        ],
+        "same_path_unique_rule_count": 2,
+        "same_path_findings_count": 2,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_4",
+      "rule_id": "LLM_OBFUSCATION",
+      "category": "obfuscation",
+      "severity": "LOW",
+      "title": "Potential Obfuscation via Unpinned Dependencies",
+      "description": "The `validate.py` script uses `pyyaml` without a version pin. While not directly obfuscated, this could allow a malicious actor to introduce a compromised version of the library that contains obfuscated code, leading to detection evasion.",
+      "file_path": "scripts\\validate.py",
+      "line_number": null,
+      "snippet": "Line: 'import yaml' (no version specified).",
+      "remediation": "Pin the `pyyaml` dependency to a specific, known-good version in a requirements file or within the script's documentation.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-9.2",
+        "aitech_name": "Detection Evasion",
+        "aisubtech": "AISubtech-9.2.1",
+        "aisubtech_name": "Obfuscation Vulnerabilities",
+        "scanner_category": "SUSPICIOUS CODE",
+        "same_path_other_rule_ids": [
+          "LLM_UNAUTHORIZED_TOOL_USE"
+        ],
+        "same_path_unique_rule_count": 2,
+        "same_path_findings_count": 2,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    }
+  ],
+  "scan_duration_seconds": 19.565134525299072,
+  "duration_ms": 19565,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "llm_analyzer"
+  ],
+  "timestamp": "2026-11-11T23:06:20.617343+00:00",
+  "scan_metadata": {
+    "policy_name": "default",
+    "policy_version": "1.0",
+    "policy_preset_base": "balanced",
+    "policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5",
+    "llm_overall_assessment": "The skill 'lai-summarize' has several security concerns. The most critical is the indirect prompt injection risk via the `meta.md` hard constraint mechanism, which could allow an attacker to manipulate the agent's behavior. Additionally, the skill includes a harmful and sexist statement in one of its reference files, which is a serious content issue. The skill also exhibits capability inflation through an overly broad set of trigger keywords and has potential supply chain risks due to unpinned dependencies and a custom module import. The missing `allowed-tools` field is a minor documentation issue but not a security threat in itself.",
+    "llm_primary_threats": [
+      "Indirect Prompt Injection",
+      "Harmful Content",
+      "Capability Inflation",
+      "Supply Chain Compromise"
+    ]
+  }
+}

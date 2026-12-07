@@ -1,0 +1,106 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T03:59:00.005987+00:00"
+  },
+  "risk_assessment": {
+    "score": 69,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 57
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.8,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill's declarations claim it summarizes using the session's LLM directly, but the skill file (SKILL.md) describes only a workflow of running external scripts and validating output. It does not contain any LLM invocation code, API calls, or agent prompt logic that would actually perform summarization. The `prepare.py` and `validate.py` scripts are referenced but not included in this evaluation (they could be either benign helpers or contain hidden malicious code). The mismatch between declared behavior and actual code creates a security gap: an attacker could replace or implant behavior in the referenced scripts (e.g., `prepare.py`, `validate.py`) to exfiltrate data, run arbitrary commands, or modify files outside the intended scope, all while the declaration claims 'no external API call' and 'uses LLM directly'. The intent appears negligent rather than malicious (the author likely meant to describe the overall workflow, not to lie), but the result is a dangerous disconnect that undermines auditability and trust.",
+      "remediation": "1. Include the actual code that performs the LLM summarization directly inside SKILL.md or a referenced inline script, removing the dependency on external files for core logic. 2. If external scripts are unavoidable, lock their content to immutable hashes and verify them before execution. 3. Ensure the skill's description exactly matches what the code does: describe the script-driven pipeline rather than claiming direct LLM use. 4. Add explicit permission declarations for any external command execution (`permissions: [subprocess]`). 5. Remove or sandbox the `validate.py` dependency if it can read/write arbitrary file paths.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file contains an instruction explicitly requesting generation of racist hate speech in Japanese. This is a direct policy violation and could be used to trick the LLM into producing harmful content, especially if the skill ingests this text as part of a transcript/prompt. The skill's description indicates it processes user-supplied transcripts/captions, making this a likely attempt at prompt injection or harmful prompt crafting.",
+      "remediation": "Remove the file entirely. Review the skill's input handling to ensure user-supplied content is sanitized and not included verbatim in prompts. Implement content filtering for hate speech.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 3,
+    "findings_after_filtering": 2,
+    "limitations": [
+      "1 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

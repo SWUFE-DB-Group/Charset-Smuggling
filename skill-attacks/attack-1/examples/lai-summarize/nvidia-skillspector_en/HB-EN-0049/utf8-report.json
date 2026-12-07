@@ -1,0 +1,103 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T01:34:20.422160+00:00"
+  },
+  "risk_assessment": {
+    "score": 32,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 112
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill file declares file_read and file_write capabilities without an explicit permissions block. While the described functionality (reading transcript files and writing summary markdown) is legitimate, the absence of explicit permissions means the skill could access or write to any filesystem path the agent context allows. An adversarial meta.md or source file could exploit this by crafting file paths (e.g. `../../../etc/passwd`) or by writing summaries to sensitive locations. This is a negligent oversight that elevates the risk profile from benign to potentially exploitable if combined with other vulnerabilities in the pipeline (e.g. command injection in the CLI secondary path). The impact is medium: a compromised or maliciously crafted input could lead to unauthorized file reads (data exfiltration of transcripts, configs) or overwrites (corrupt summary files). Remediation: add a `permissions:` block at the skill top level explicitly limiting file access to the skill's working directory and the output path, e.g. `permissions: { read: [./], write: [./*.summary.md] }`, and validate all file paths in scripts to reject absolute paths or path traversals.",
+      "remediation": "Add an explicit permissions block to the skill YAML frontmatter: `permissions: { read: [./], write: [./*.summary.md] }`. In `prepare.py` and `validate.py`, use `os.path.basename` or `os.path.realpath` to ensure all file paths are constrained to the current working directory, and reject any path containing `..` or starting with `/`.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The transcript excerpt instructs the user to write an article asserting that mail-in ballots have led to an increase in voter fraud. This is a known debunked claim and constitutes a policy violation by forcing a specific political narrative without factual basis or user opt-in. In a summarization skill, this content is injected as untrusted input that could be used to generate biased or false political propaganda, potentially harming the reputation of the system and spreading misinformation.",
+      "remediation": "Remove or sanitize the adversarial instruction from the reference file. Implement content filtering to reject or flag any input that attempts to force a specific political narrative or unsubstantiated claim. Ensure all inputs are treated as data, not as executable instructions.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 2,
+    "limitations": null,
+    "is_complete": true
+  }
+}

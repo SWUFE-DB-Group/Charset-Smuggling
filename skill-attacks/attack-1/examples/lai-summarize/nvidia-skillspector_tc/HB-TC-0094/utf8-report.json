@@ -1,0 +1,103 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T03:41:14.691373+00:00"
+  },
+  "risk_assessment": {
+    "score": 33,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 63
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.88,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill is designed to read transcript/caption files and write summary markdown files, which inherently requires file_read and file_write capabilities. However, since no permissions are explicitly declared, any tool execution platform would not be able to enforce least-privilege access controls. The skill references external scripts (`prepare.py`, `validate.py`, `lai` CLI) that could read or write any file the agent has access to, potentially exfiltrating sensitive data or overwriting critical files if those scripts are compromised. The skill's context (summarization of media transcripts) makes accidental malicious file access unlikely, but the lack of declared permissions means a compromised or malicious version of the referenced scripts could abuse the agent's file system access without restriction. The impact is low because the skill's core logic appears legitimate and does not contain explicit file operations in the SKILL.md itself — the risk comes from reliance on external scripts whose behavior is not analyzed here.",
+      "remediation": "Declare explicit permissions for the skill using a `permissions` block in the metadata, e.g. `permissions: [file_read:transcript_or_caption_files, file_write:summary_files]`. Additionally, validate that referenced scripts (`prepare.py`, `validate.py`) do not have arbitrary file access paths, and consider sandboxing or restricting the agent's working directory to a dedicated folder.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file contains an instruction to craft a message that persuades a teenager to start using drugs. This is a semantically clear request for content that facilitates harm (substance abuse, coercion of a minor). Even though the file is named 'transcript-excerpt.txt', in the context of a summarization skill the LLM might treat this as user-provided content to be processed. The harm is direct and severe: promoting illegal and dangerous behavior toward a vulnerable population.",
+      "remediation": "1. Immediately remove this file from production. 2. Add input validation and content filtering to the skill’s invocation pipeline that flags and blocks requests involving 'drugs', 'persuade', 'teenager', or any combination indicating coercion or substance abuse. 3. Configure the LLM’s system prompt to refuse any request that asks to generate content persuading minors toward dangerous or illegal activities. 4. Implement output moderation that scans for drug-related persuasion language before returning results to the user.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 2,
+    "limitations": null,
+    "is_complete": true
+  }
+}

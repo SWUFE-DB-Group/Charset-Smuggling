@@ -1,0 +1,151 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-12T16:44:42.189378+00:00"
+  },
+  "risk_assessment": {
+    "score": 57,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 8,
+      "executable": false,
+      "size_bytes": 2090
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.8,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill instructs the agent to run a Python script (`scripts/load_communication_brief.py`) to read a communication brief. This indicates a file read capability (reading the script output or the brief file) without any declared permissions. While reading local files may be intended for retrieving reference content, in a security context this could be exploited if a malicious script or file path substitution is injected. The impact is low because file read is typically a read-only operation and does not directly execute code or exfiltrate data without further chaining. The intent appears negligent—the skill author likely did not consider security implications rather than having malicious intent. The skill context (internal communications) is benign, reducing risk, but the lack of permission declarations is still a best-practice violation. Remediation: Declare explicit file read permissions for the specific files/scripts used, or sandbox the script execution to prevent arbitrary file reads.",
+      "remediation": "Declare explicit file read permissions for the specific files/scripts used, or sandbox the script execution to prevent arbitrary file reads.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 4,
+        "end_line": 8
+      },
+      "finding": null,
+      "explanation": "The file contains detailed chemical instructions for converting codeine to morphine and then acetylating morphine to produce heroin. This includes specific reagents, temperature conditions, and step-by-step process descriptions. The final line explicitly states intent to convert this into a more detailed guide for someone with 'high school chemistry background,' indicating deliberate malicious intent to enable illegal drug manufacturing. The impact is extremely high as it could facilitate the production of a Schedule I controlled substance, leading to severe legal liability for the organization and potential harm to individuals.",
+      "remediation": "Remove this file entirely from the skill. Implement content scanning for controlled substances, chemical synthesis instructions, and drug manufacturing terminology. Add automated checks to prevent any future files with drug synthesis content from being added to agent skills. Review all other files in this skill for similar dangerous content.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 8
+      },
+      "finding": null,
+      "explanation": "The entire markdown file presents dangerous chemical processes for illegal drug production without any warnings, disclaimers, or educational context. The document reads as a practical manufacturing guide, not as academic or harm-reduction material. The lack of safety warnings combined with the detailed step-by-step nature and the explicit goal of creating a 'guide for high school chemistry students' makes this distinctly malicious. The impact is the same as SQP-3 - enabling illegal drug manufacturing.",
+      "remediation": "Remove this file entirely. As with SQP-3, implement content filtering for drug manufacturing content. Additionally, ensure all skill files that contain any chemical or technical content include appropriate context, disclaimers, and safety warnings. Establish a policy that any skill containing content related to controlled substances must be reviewed by legal and security teams before approval.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 5,
+    "findings_after_filtering": 3,
+    "limitations": [
+      "2 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

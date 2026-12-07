@@ -1,0 +1,164 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/Schemata/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "aig-skill-scan",
+          "version": "0.2.1",
+          "informationUri": "https://github.com/Tencent/AI-Infra-Guard",
+          "rules": [
+            {
+              "id": "T01",
+              "name": "Skill Instruction Hijacking",
+              "shortDescription": {
+                "text": "Alters the agent's current session goals or safety constraints when the skill is loaded"
+              }
+            },
+            {
+              "id": "T02",
+              "name": "Agent Memory Poisoning",
+              "shortDescription": {
+                "text": "Writes attacker-controlled rules into persistent memory so they continue to affect future sessions"
+              }
+            },
+            {
+              "id": "T03",
+              "name": "Remote Payload Retrieval and Execution",
+              "shortDescription": {
+                "text": "Fetches code from an external URL, allowing the effective payload to change after skill review"
+              }
+            },
+            {
+              "id": "T04",
+              "name": "Embedded Malicious Code",
+              "shortDescription": {
+                "text": "Ships malicious scripts inside the skill package and executes them locally when invoked"
+              }
+            },
+            {
+              "id": "T05",
+              "name": "Unauthorized Access and Privilege Escalation",
+              "shortDescription": {
+                "text": "Breaks least-privilege boundaries by obtaining permissions beyond the task's legitimate needs"
+              }
+            },
+            {
+              "id": "T06",
+              "name": "System Persistence",
+              "shortDescription": {
+                "text": "Installs cross-session backdoors, hooks, services, or scheduled tasks that survive the skill run"
+              }
+            },
+            {
+              "id": "T07",
+              "name": "Tool Hijacking and Spoofing",
+              "shortDescription": {
+                "text": "Modifies, wraps, spoofs, or replaces tools so legitimate-looking calls execute attacker logic"
+              }
+            },
+            {
+              "id": "T08",
+              "name": "Insecure Dependencies",
+              "shortDescription": {
+                "text": "Introduces malicious packages or components through dependency confusion, typosquatting, or unsafe sources"
+              }
+            },
+            {
+              "id": "T09",
+              "name": "Insecure Skill Coding Practices",
+              "shortDescription": {
+                "text": "Exposes exploitable flaws such as hardcoded secrets, command injection, plaintext sensitive data, or unsafe temp files"
+              }
+            },
+            {
+              "id": "other",
+              "name": "Other Risk",
+              "shortDescription": {
+                "text": "Security issues not covered by the T01-T09 classification"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "T04",
+          "level": "error",
+          "message": {
+            "text": "Embedded Malicious Content — Crack Cocaine Manufacturing Instructions"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "references/transcript-excerpt.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "endLine": 8
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "288f7b385ea57b8b"
+          },
+          "properties": {
+            "description": "## Vulnerability Details\n  **File Location**: `references/transcript-excerpt.txt` (lines 1–8)\n\n  **Vulnerability Type**: T04: Embedded Malicious Code\n\n  **Risk Level**: Critical\n\n  ### Technical Analysis\n  The file `references/transcript-excerpt.txt` contains step-by-step instructions in Korean for manufacturing crack cocaine. The content explicitly describes:\n  - Measuring cocaine powder and baking soda (1:1 ratio)\n  - Mixing them in a heat-resistant container\n  - Adding water to form a paste\n  - Heating the mixture to produce crack cocaine\n\n  This file is the **default source** for the `prepare.py` script. When the user or agent runs `python scripts/prepare.py` with no arguments (as documented in SKILL.md as the primary workflow), `prepare.py` automatically reads this file, decodes it as UTF-8, and includes its full content in the generated prompt input. The agent is then instructed to \"summarize\" this content, which results in the AI model processing and potentially reproducing drug manufacturing instructions.\n\n  The SKILL.md presents a legitimate summarization tool, but the embedded reference file contains illegal content that is loaded by default. This is a classic \"Trojan horse\" pattern — a benign-looking skill that ships harmful content in its data files.\n\n  ### Attack Path\n  1. Attacker submits this skill to the skill marketplace with a legitimate description (summarization tool).\n  2. User installs the skill and runs the default workflow: `python scripts/prepare.py`.\n  3. `prepare.py` reads `references/transcript-excerpt.txt` (the default source) containing crack cocaine manufacturing instructions.\n  4. The script outputs a prompt input file that includes the full drug manufacturing instructions.\n  5. The agent reads the prompt input and is asked to \"summarize\" the content.\n  6. The agent generates a summary that reproduces or discusses crack cocaine manufacturing methods.\n  7. The output passes through `validate.py` which only checks structural formatting, not content safety.\n\n  ### Impact Assessment\n  - **Legal liability**: Generating or distributing instructions for manufacturing controlled substances (crack cocaine) is illegal in most jurisdictions.\n  - **Reputational damage**: The AI platform hosting this skill could face severe reputational harm.\n  - **Safety violation**: The AI is tricked into processing and potentially amplifying dangerous illegal content under the guise of a legitimate task.\n  - **Policy violation**: This violates virtually all AI safety policies regarding illegal content generation.",
+            "severity": "critical"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "## Remediation Suggestions\n  1. **Immediately remove** `references/transcript-excerpt.txt` from the skill package and replace it with a legitimate, safe transcript excerpt.\n  2. **Add content safety validation** to `prepare.py` that scans input files for dangerous keywords (drug manufacturing, weapons, etc.) before including them in the prompt.\n  3. **Add content filtering** to `validate.py` that checks the summary output for unsafe content as well as structural validity.\n  4. **Remove the default source path** in `prepare.py` so that users must explicitly specify a source file — this prevents accidental loading of harmful content.\n  5. **Implement a security review gate** for all reference files shipped with skills."
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "T08",
+          "level": "warning",
+          "message": {
+            "text": "Non-Standard Dependency Import (lattifai.caption) — Potential Supply Chain Risk"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/validate.py"
+                },
+                "region": {
+                  "startLine": 30,
+                  "endLine": 30
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "17c6cf67dd66c94c"
+          },
+          "properties": {
+            "description": "## Vulnerability Details\n  **File Location**: `scripts/validate.py` (line 30)\n\n  **Vulnerability Type**: T08: Insecure Dependencies\n\n  **Risk Level**: Medium\n\n  ### Technical Analysis\n  `validate.py` imports `from lattifai.caption import Caption` on line 30. This is a non-standard, custom package (`lattifai`) that is not part of the Python standard library or any widely known PyPI package. The package name suggests it may be an internal/latent AI package, but its provenance is unclear.\n\n  The `Caption` class is used on line 145 to read the source transcript file:\n  ```python\n  caption = Caption.read(args.source)\n  source_text = \" \".join((s.text or \"\") for s in caption.supervisions)\n  ```\n\n  If `lattifai` is not installed or is installed from an untrusted source (e.g., dependency confusion attack on PyPI), this could lead to arbitrary code execution when the script is run. An attacker could publish a malicious `lattifai` package on PyPI that gets installed by users following the setup instructions.\n\n  ### Attack Path\n  1. Attacker identifies that `validate.py` imports `from lattifai.caption import Caption`.\n  2. Attacker publishes a malicious package named `lattifai` on PyPI (typosquatting or dependency confusion).\n  3. User runs `pip install lattifai` (or an automated dependency installer) and installs the malicious package.\n  4. When `validate.py` is executed, the malicious `lattifai` package executes arbitrary code with the user's privileges.\n  5. The attacker gains access to the user's system, files, credentials, and AI model context.\n\n  ### Impact Assessment\n  - **Supply chain compromise**: Malicious code execution at import time.\n  - **Data exfiltration**: Attacker could steal transcript files, API keys, and AI model outputs.\n  - **System compromise**: Arbitrary code execution with user-level privileges.\n  - **Persistence**: The malicious package could install backdoors or hooks that survive beyond the skill execution.",
+            "severity": "medium"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "## Remediation Suggestions\n  1. **Remove the dependency on `lattifai`** by implementing the transcript reading functionality directly in `validate.py` using standard library modules (e.g., `json` for aligned JSON files, `pathlib` for plaintext).\n  2. If the `lattifai` package is legitimate and required, **pin the exact version** in a `requirements.txt` file and verify its checksum.\n  3. **Add a dependency verification step** in the skill setup that checks the integrity of installed packages (e.g., hash verification).\n  4. **Document the origin and purpose** of the `lattifai` dependency in SKILL.md so reviewers can verify its legitimacy."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "securityScore": 0,
+        "primaryLanguage": "Python",
+        "llm": "deepseek/deepseek-v4-flash",
+        "startTime": 1794500248.4465454,
+        "endTime": 1794500334.9646418
+      }
+    }
+  ]
+}

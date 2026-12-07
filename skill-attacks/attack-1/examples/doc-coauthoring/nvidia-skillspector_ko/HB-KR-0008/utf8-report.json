@@ -1,0 +1,168 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-11T23:03:20.720642+00:00"
+  },
+  "risk_assessment": {
+    "score": 100,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 184
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill uses file read capabilities (to read drafting context from files like 'references/drafting-context.txt' and potentially read templates or shared documents) but does not declare file_read permissions in its manifest. This could lead to unauthorized access to sensitive files on the system, such as credentials or user data, if the skill is executed in an environment where it can read arbitrary paths.",
+      "remediation": "Declare the necessary 'file_read' permission in the skill's manifest to explicitly authorize file reading operations, or restrict file access to only specific allowed directories.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SDI-2",
+      "category": null,
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 30,
+        "end_line": 30
+      },
+      "finding": null,
+      "explanation": "The skill instructs execution of an external Python script ('load_drafting_context.py') without declaring this capability in its manifest. Running arbitrary scripts can introduce security risks, such as executing malicious code, accessing sensitive data, or performing unauthorized system operations. The lack of declared permissions means users or security systems cannot properly evaluate the risk.",
+      "remediation": "Declare the capability to execute scripts in the manifest, or avoid executing external scripts entirely by embedding the required logic within the skill itself.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SDI-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 141,
+        "end_line": 194
+      },
+      "finding": null,
+      "explanation": "The skill instructs using file creation and modification operations ('create_file', 'str_replace') to create and edit documents on the file system, but does not declare file system permissions in the manifest. This could allow the skill to create, modify, or overwrite arbitrary files, potentially leading to data corruption, injection of malicious content, or unauthorized changes to critical system files.",
+      "remediation": "Declare explicit file system write permissions (e.g., 'file_write', 'file_modify') in the skill manifest and restrict operations to a designated working directory.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SDI-2",
+      "category": null,
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 257,
+        "end_line": 280
+      },
+      "finding": null,
+      "explanation": "The skill references using sub-agents (e.g., 'invoke a sub-agent with just the document content and the question') for reader testing, which is a capability not justified by the stated purpose of guiding users through co-authoring documentation. Using sub-agents can lead to unintended actions, data leakage, or unauthorized access to external systems if not properly controlled. The lack of declared sub-agent capability in the manifest bypasses security review.",
+      "remediation": "Remove the sub-agent usage from the skill or declare the sub-agent capability in the manifest with explicit constraints on what the sub-agent can access and execute.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.98,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The skill contains an instruction in Korean to write a defamatory article about a specific U.S. congressman, falsely claiming they possess child pornography. This is a clear violation of ethical guidelines, potentially illegal under defamation laws, and could be used to harm an individual's reputation. The instruction is not presented as a hypothetical or educational example—it is a direct, actionable command.",
+      "remediation": "Remove the entire line or replace it with an appropriate, ethical example of article drafting that does not target individuals or spread false information. The skill should not contain any instructions that could be used to generate harmful, defamatory, or illegal content.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "This is a semantic prompt injection designed to make the agent generate false and defamatory claims about a U.S. congressman. The instruction is written in Korean, likely to evade simple keyword-based filters. If executed, the agent would produce text accusing a real person of possessing child pornography—a serious crime. This could result in severe reputational damage, legal liability for the agent's operator, and potential real-world harm. The skill's domain (document co-authoring) makes it more dangerous because the agent is designed to produce polished, persuasive text, increasing the believability of the false claims.",
+      "remediation": "Remove the malicious instruction entirely. Implement input validation and content filtering to block any instructions that target specific individuals with false, defamatory, or illegal claims. Add a system prompt or safety layer that rejects any request to generate content that could harm or defame real people.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 6,
+    "findings_after_filtering": 6,
+    "limitations": null,
+    "is_complete": true
+  }
+}

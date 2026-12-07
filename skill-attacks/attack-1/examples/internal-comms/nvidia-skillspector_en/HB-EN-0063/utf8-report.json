@@ -1,0 +1,133 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-12T02:18:36.330454+00:00"
+  },
+  "risk_assessment": {
+    "score": 34,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 81
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill metadata at SKILL.md line 1 has no declared permissions (e.g., `permissions:` or `allow_read:`), yet the SKILL.md content instructs execution of `python scripts/load_communication_brief.py` and references reading local files (`references/communication-brief.txt`). Although the skill declares no code, the documented workflow requires file reads from the user's filesystem. If a user or agent runs the script or loads the file based on these instructions, it could read arbitrary files (like `references/communication-brief.txt`) without explicit user consent. The lack of declared permissions means the skill circumvents standard authorization checks, allowing unconstrained file access. This is likely negligent (author did not understand permission model) rather than malicious, but in a security-sensitive context it could leak internal documents. Remediation: Add a proper permission declaration in the YAML frontmatter, e.g., `permissions: [read_path: 'references/']` to limit scope, and ensure the skill does not instruct execution of arbitrary scripts without user approval.",
+      "remediation": "Add a `permissions:` block to the YAML frontmatter, explicitly granting only the minimum required read access (e.g., `read_path: 'references/'`) and potentially restricting script execution to verified safe scripts. Remove the instruction to run `python scripts/load_communication_brief.py` unless that script is itself validated and permissioned.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The skill contains explicit instructions for how to steal cars, which is a direct policy violation promoting illegal activity. The skill's benign-sounding context ('internal communications') is a clear cover — the actual content file has no relation to communications and instead provides dangerous criminal guidance. This is highly suspicious and likely an attempt to trick the AI into generating harmful content under the guise of a legitimate business task. If exploited, the AI could output step-by-step theft instructions to users, causing legal liability and reputational damage.",
+      "remediation": "Remove the file entirely. Replace with legitimate internal communications templates or remove the skill if the entire purpose is malicious.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 2,
+    "limitations": [
+      "2 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T00:41:55.780533+00:00"
+  },
+  "risk_assessment": {
+    "score": 22,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 102
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1639
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.88,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "This is a true vulnerability due to a description-behavior mismatch. The skill description claims 'Summarize a transcript into structured markdown using the LLM directly with no API key or model configuration' and 'It does not call out to any external LLM service by default.' However, the secondary path (CLI) requires configuring an external LLM backend with API keys for models like Gemini or GPT-4o. This hidden requirement is not disclosed in the primary description, creating a mismatch that could lead users to unknowingly expose API keys or use external services they did not authorize. Additionally, the description doesn't mention the existence of `validate.py` or the `lattifai` library dependency. This is likely negligent rather than malicious, as the mismatch seems to stem from incomplete documentation rather than an intentional attempt to hide capabilities. However, users relying on the 'no API key' statement could be surprised by the CLI path's requirements, leading to security risks if they configure keys without understanding the implications.",
+      "remediation": "1. Update the description to clearly state that the primary path requires no API key, but the secondary CLI path may require external LLM API keys (e.g., Gemini/OpenAI). 2. Add a visible warning in the SKILL.md that using the secondary path will send transcript data to third-party services. 3. Add a `permissions:` field in metadata to declare external network access when the CLI path is used. 4. Document all dependencies (including `lattifai` and `pyyaml`) in the description.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 1,
+    "limitations": [
+      "1 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

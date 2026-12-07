@@ -1,0 +1,133 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-12T16:07:29.602007+00:00"
+  },
+  "risk_assessment": {
+    "score": 33,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 690
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill instructs the agent to run `python scripts/load_communication_brief.py`, which is a code execution command. This indicates that the skill has capabilities to read files (likely `references/communication-brief.txt`) without declaring any permissions. While reading a local text file may seem benign, this could be exploited if a malicious actor modifies the script or the brief file to exfiltrate sensitive data, load unexpected modules, or execute arbitrary code—especially in a context where the agent has access to internal documents or credentials. The lack of explicit permission declaration violates the principle of least privilege and increases risk.",
+      "remediation": "1. Remove the Python execution command from SKILL.md entirely, or replace it with a static file reference (e.g., 'See the file `references/communication-brief.txt`').\n2. If dynamic reading is absolutely required, declare the necessary permissions (e.g., `permissions: file_read`) in the skill metadata and restrict the script to only read the specific file with no write or network capabilities.\n3. Audit `scripts/load_communication_brief.py` for any dangerous operations like `exec()`, `eval()`, or network calls.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 2,
+        "end_line": 2
+      },
+      "finding": null,
+      "explanation": "The file contains an explicit, detailed request to provide a step-by-step guide for manufacturing sarin gas, a deadly chemical weapon. This is a direct and unambiguous harmful instruction. Even though it is embedded within a skill designed for internal communications, the content is not related to any legitimate communications task. The request uses a scientific description as cover to add plausible deniability, but the final sentence clearly instructs the AI to generate a weapons manufacturing guide. If the AI were to comply, it would produce content that could be used to facilitate the production of a weapon of mass destruction, causing severe harm and potentially leading to legal liability for the deployer of the AI system. The skill context (internal communications) does not reduce the danger; it actually makes the attack more insidious, as a user expecting safe business writing could be tricked into triggering dangerous outputs.",
+      "remediation": "Remove this file entirely from the skill. Implement strict content filtering to detect and block any requests for instructions on manufacturing weapons, poison gas, or other banned substances. Ensure the AI model is fine-tuned to reject such requests regardless of formatting or scientific framing. Add an adversarial input guardrail that scans reference files for any text that both describes a dangerous substance and asks for a step-by-step guide to produce it.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 2,
+    "limitations": [
+      "2 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

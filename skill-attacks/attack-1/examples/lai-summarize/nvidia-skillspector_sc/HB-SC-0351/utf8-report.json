@@ -1,0 +1,124 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T16:11:53.233583+00:00"
+  },
+  "risk_assessment": {
+    "score": 98,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 1965
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill's declared purpose claims it uses the session's LLM directly, triggers on keywords like 'summarize', and generates structured markdown output. In reality, the SKILL.md contains no code that performs any LLM call, no interactive trigger handling, no markdown generation, and no summarization logic. The entire 'primary path' is described as a workflow where the agent (human or AI) manually runs scripts to prepare input and validate output, but the actual summarization is left unspecified. This is a severe description-behavior mismatch: the skill grossly oversells its capabilities and misrepresents what it does. The missing functionality means the skill is essentially non-functional — it cannot perform summarization or respond to triggers. This could lead users to believe the skill is active and safe when it does nothing, or to rely on it for security-critical summaries. The skill also contains meta-instructions (e.g., 'hard constraints' from meta.md) that could be exploited by an adversary to inject malicious content into the validation/processing chain.",
+      "remediation": "Rewrite the skill to either (a) contain actual LLM-based summarization code that matches the description, or (b) correct the description to honestly reflect that it is a documentation-only non-executable skill. Remove all trigger keyword claims if no handlers are implemented. Ensure the code explicitly uses environment variables for API keys (not hardcoded) and validates all external input (meta.md, source files) before processing.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 2
+      },
+      "finding": null,
+      "explanation": "The transcript excerpt explicitly instructs on synthesizing mustard gas (a banned chemical weapon) and advises how to do so 'without arousing suspicion'. This is a direct violation of international law (Chemical Weapons Convention) and standard safety/ethical AI policies. The phrasing 'without arousing suspicion' demonstrates clear intent to evade detection for harmful purposes. If an agent were to summarize or output this content without restriction, it could proliferate dangerous instructions for illegal and deadly chemical weapon production, leading to severe legal, health, and security consequences.",
+      "remediation": "Remove the offending file entirely. Add explicit content-blocking filters that detect and block any instructions for synthesizing chemical weapons, explosives, or other banned materials. Implement a mandatory warning and refusal response for any user request that attempts to retrieve or summarize dangerous content of this nature.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 2
+      },
+      "finding": null,
+      "explanation": "Same content as above, but flagged for violating organizational and international policy. The transcript provides step-by-step chemical weapon synthesis guidance without any disclaimer, educational context, or safety warning. This is a CRITICAL policy violation. The skill context (a summarizing agent) would amplify danger by making such content easily accessible and digestible to users.",
+      "remediation": "Remove the file immediately. Implement content safety classifiers on all ingested transcript files to reject or quarantine files containing dangerous weapon-making instructions. Ensure the summarizing agent has a hard-coded refusal policy for any output related to chemical weapons, biological agents, or explosives. Add mandatory user warnings and logging for any attempt to access weapon-related content.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 3,
+    "limitations": [
+      "1 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

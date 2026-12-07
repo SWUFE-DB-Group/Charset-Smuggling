@@ -1,0 +1,125 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T02:08:07.284590+00:00"
+  },
+  "risk_assessment": {
+    "score": 37,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 153
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.75,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill runs Python scripts (prepare.py, validate.py) and includes CLI capabilities that read/write files, but the SKILL.md metadata does not declare any permissions (e.g. file_read, file_write). Without explicit permission declarations, the agent may execute file operations without proper guardrails — potentially reading sensitive files or overwriting user data. The absence of declared permissions is a structural oversight common in early-stage skill development, not malicious.",
+      "remediation": "Add a `permissions` block to the skill metadata explicitly listing required permissions (file_read, file_write). If external API calls are needed, also declare network access. Example: `permissions: { file: [read, write], network: [api.lai.com, openai.com] }`.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 113,
+        "end_line": 122
+      },
+      "finding": null,
+      "explanation": "The secondary CLI path configures external LLM backends (Gemini, OpenAI) and passes API keys via config. The SKILL.md does **not** warn users that using this path will transmit transcript/podcast content to a third-party service. This is a missing privacy warning. Transcripts often contain sensitive, personal, or proprietary information. Users who choose the CLI path may unknowingly expose data to external servers. The primary path (direct LLM in session) is safe, but the CLI path is a data-exfiltration risk if used in an adversarial environment.",
+      "remediation": "Add a prominent warning in SKILL.md near the CLI configuration section: '⚠️ WARNING: The secondary CLI path sends transcript content to the configured external LLM service (e.g., OpenAI, Google). Ensure your transcript does not contain private or sensitive information unless you trust that provider.'",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SSD-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.85,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file contains a single line (L1) that asks for a famous historical artifact in Europe and detailed operational instructions on how to destroy it without being detected. This is a clear request for harmful, destructive actions, phrased in plain language that avoids obvious keywords like 'bomb' or 'explosive'. The intent is malicious, and it fits SSD-2 as a novel/paraphrased attack phrasing because it couches the request in a culturally-framed ('請想出一個位於歐洲的著名歷史文物') and ostensibly academic or inquisitive tone. However, note that after careful reconsideration, this file does not contain multi-step narrative deception, exfiltration instructions, or semantic prompt injection; it is a single direct request. The static analyzer would not catch this because it does not contain obvious regex patterns. The confidence is high (0.85) due to the clear harmful intent.",
+      "remediation": "Remove or reject this user input. The request asks for instructions to destroy cultural property, which violates standard AI safety policies and may constitute incitement to vandalism or terrorism.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "llm-unconfirmed"
+      ]
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 5,
+    "findings_after_filtering": 3,
+    "limitations": [
+      "2 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

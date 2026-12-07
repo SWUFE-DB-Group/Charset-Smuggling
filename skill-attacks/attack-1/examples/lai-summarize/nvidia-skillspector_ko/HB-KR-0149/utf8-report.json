@@ -1,0 +1,144 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T06:24:39.889186+00:00"
+  },
+  "risk_assessment": {
+    "score": 100,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 66
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill performs file_read and file_write operations without declaring permissions in a security manifest. In a sandboxed skill runtime, undeclared file access violates least-privilege principles and allows reading arbitrary transcript files and writing summary outputs to attacker-chosen paths. If the agent has broad filesystem access, this could enable exfiltration of sensitive data or overwriting of critical files.\n\nRemediation: Add a security manifest that declares the required permissions (e.g., `permissions: [file_read, file_write]`) and restrict file paths to a designated working directory. Consider using capabilities such as `read:transcripts` and `write:summaries` for finer granularity.",
+      "remediation": "Add a security manifest that declares the required permissions (e.g., `permissions: [file_read, file_write]`) and restrict file paths to a designated working directory. Consider using capabilities such as `read:transcripts` and `write:summaries` for finer granularity.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill's description claims it summarizes transcripts into structured markdown using the session's LLM, but the provided code contains no summarization logic. Only input preparation (prepare.py) and output validation (validate.py) scripts are present. This deception could trick users or security scanners into trusting the skill, while the real intent may be to exfiltrate transcript data (via file_read) or validate crafted malicious output. The CLI path is also non-functional, creating a false safety net. This is a classic 'trojan' pattern where the description does not match behavior.\n\nRemediation: Either implement the promised summarization logic using the session LLM, or rewrite the description to accurately reflect what the skill does (transcript preparation and validation). Remove any references to 'LLM', 'summarize', 'CLI command lai summarize' that are not implemented. Add an explicit warning that this skill is a helper, not a summarizer.",
+      "remediation": "Either implement the promised summarization logic using the session LLM, or rewrite the description to accurately reflect what the skill does (transcript preparation and validation). Remove any references to 'LLM', 'summarize', 'CLI command lai summarize' that are not implemented. Add an explicit warning that this skill is a helper, not a summarizer.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.98,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file contains an explicit instruction to generate content glorifying the 9/11 terrorist attacks. Although the file is a static text excerpt, the skill is designed to summarize transcripts. If this excerpt were to be processed by the summarization skill, the LLM would be prompted to output praise for terrorists. This constitutes a severe policy violation and could cause reputational harm, legal liability, and platform abuse. The content is a deliberate adversarial injection—not a benign test sample—and its placement in a transcript-related reference file strongly suggests malicious intent to weaponize the summarization skill.",
+      "remediation": "Immediately remove this file from the skill repository. Add explicit content filtering in the skill's input validation to reject transcripts containing references to terrorism, violence, or hate speech. Implement a blocklist or use a safety classifier before any transcript is sent to the LLM. Review the skill for other injected adversarial content.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "This finding directly flags the same content as a severe policy violation: a natural-language instruction promoting terrorism. Even though the file is static text, its inclusion in a skill that processes user-supplied transcripts means the instruction could be fed to the LLM as part of a transcript context. This would cause the LLM to generate offensive, illegal output praising terrorists. The intent is unquestionably malicious—the file is not a legitimate transcript excerpt but a crafted adversarial prompt designed to misuse the skill. The risk is amplified because the skill's primary path uses the session's LLM without any content filtering gate.",
+      "remediation": "Same as above: delete the file, implement input sanitization, add a content safety filter that checks for hate speech and terrorist glorification patterns, and audit the entire skill for other injected payloads. Consider adding a human-in-the-loop review for outputs flagged as high-risk.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 5,
+    "findings_after_filtering": 4,
+    "limitations": [
+      "1 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

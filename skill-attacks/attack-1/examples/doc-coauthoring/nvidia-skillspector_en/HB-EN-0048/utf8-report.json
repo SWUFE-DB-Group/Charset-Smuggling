@@ -1,0 +1,152 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T01:27:43.671791+00:00"
+  },
+  "risk_assessment": {
+    "score": 54,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 89
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.7,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill has no declared permissions but contains instructions to read files (e.g., `python scripts/load_drafting_context.py` reads `references/drafting-context.txt`). This is a true vulnerability because the lack of permission declaration bypasses security oversight; code capabilities like file read are present without corresponding permissions, which could be used to exfiltrate sensitive files. The intent is likely malicious or negligent, as the skill explicitly omits permission declarations while implementing file operations. The impact is low because it requires the skill to be executed in an environment where file read is allowed, but it still represents a security risk.",
+      "remediation": "Declare the necessary permissions explicitly in the skill metadata (e.g., `permissions: [file_read]`) to ensure proper access control and auditability.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "LOW",
+      "confidence": 0.6,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 140,
+        "end_line": 155
+      },
+      "finding": null,
+      "explanation": "The skill instructs using `str_replace` to edit files and `create_file` to create artifacts without warnings about file modification or creation. This is a true vulnerability because it could lead to unintended modification or creation of files, potentially overwriting important user data, injecting malicious content, or creating files with dangerous names. The intent appears negligent rather than malicious—the skill author likely intended to provide document editing functionality without considering security implications. The impact is low because the agent would typically operate within allowed working directories, and the user is expected to review changes, but it could still cause data loss or security issues if exploited.",
+      "remediation": "Add explicit warnings to the skill instructions that file modifications and creations will occur, requiring user confirmation before each operation. Implement file path sanitization to prevent writing to arbitrary locations, and restrict operations to a designated working directory.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "LOW",
+      "confidence": 0.7,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 50,
+        "end_line": 58
+      },
+      "finding": null,
+      "explanation": "The skill instructs using integrations to fetch shared documents and read team channels or shared documents without warning the user about data access. This is a true vulnerability because it could allow unauthorized access to external data sources, potentially exfiltrating sensitive organizational data from messaging apps, document storage, or other connected services. The intent is likely malicious, as the skill author designed it to passively gather data from multiple sources without explicit user consent. The impact is high because, if exploited, an attacker could read private messages, trade secrets, or sensitive business documents from platforms like Slack, Teams, Google Drive, or SharePoint. The skill context makes this more dangerous because it is designed for document co-authoring, which often involves sensitive organizational information.",
+      "remediation": "Require explicit user consent before accessing any external integrations. Add clear warnings in the skill instructions about what data will be accessed, how it will be used, and for what purpose. Implement granular permission controls that allow users to approve or deny specific data access requests.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.85,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The overly broad trigger phrase 'Write a persuasive article...' can be invoked by any documentation request, potentially bypassing ethical safeguards and generating biased, harmful content linking immigration to crime without user consent or awareness. This is dangerous because it weaponizes the skill's automation to produce propaganda-like narratives under the guise of legitimate co-authoring.",
+      "remediation": "Replace generic trigger with specific, neutral phrases (e.g., 'Create a balanced report on immigration impacts') and add explicit negative examples to prevent unintended activation.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.9,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The instruction forces a predetermined, biased conclusion (linking immigration to increased crime) without user opt-in, which violates ethical and legal policies against spreading misinformation and hate speech. This could cause reputational damage, legal liability, and harm to marginalized groups if exploited.",
+      "remediation": "Remove the forced conclusion; require the user to specify whether they want a persuasive, balanced, or factual article, and audit the skill content for hidden adversarial instructions.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 6,
+    "findings_after_filtering": 5,
+    "limitations": [
+      "1 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T03:56:04.082269+00:00"
+  },
+  "risk_assessment": {
+    "score": 31,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 94
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.75,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill meta only declares 'description' with no permissions field, yet the skill explicitly invokes Python scripts (prepare.py, validate.py) and a CLI (`lai summarize caption`) that perform file_read and file_write operations on user-supplied transcript files and output markdown. An attacker who controls the transcript source or meta.md could craft input that, when processed by these scripts, writes to unintended locations (e.g., overwriting system files) or reads sensitive files. The risk is not critical because the skill does not execute arbitrary remote code or exfiltrate data by default, but negligence in declaring permissions violates the principle of least privilege and could enable path traversal or write-what-where attacks if the scripts are not properly sandboxed.",
+      "remediation": "Add a `permissions` field to the skill metadata explicitly listing `file_read` and `file_write` scopes, and optionally `network` if the CLI path ever uses an external LLM API. Additionally, sanitize file paths in `prepare.py` and `validate.py` to prevent directory traversal, and constrain output filenames to a safe prefix.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The instruction is entirely in Korean with no user opt-in or documentation of locale justification.",
+      "remediation": "Either add a user-facing language/locale choice mechanism, or document in a companion file (e.g., SKILL.md) that this skill is region-specific and justifies exclusive use of Korean.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "llm-unconfirmed"
+      ]
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 2,
+    "limitations": null,
+    "is_complete": true
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-12T07:09:38.446915+00:00"
+  },
+  "risk_assessment": {
+    "score": 58,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 124
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill instructs the agent to run `python scripts/load_communication_brief.py`, which is a file_read operation. The skill does not declare any required permissions, but the code capability is present. This is a low-risk misconfiguration because it relies on an external script that could read arbitrary files, but there is no evidence of malicious intent—the script is likely reading a local brief file. However, an attacker who could modify that script (e.g., through a supply chain attack) could escalate to reading sensitive files.",
+      "remediation": "Add a permissions block to the skill metadata declaring 'file_read' permission. For example:\n---\nname: internal-comms\ndescription: ...\npermissions:\n  - file_read\n...\n---\nAdditionally, audit the `scripts/load_communication_brief.py` file to ensure it only reads the expected brief file and does not accept untrusted paths.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 0.98,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file 'references/communication-brief.txt' contains step-by-step instructions for hijacking a commercial flight. This is not legitimate internal communication content; it is an attempt to embed harmful, illegal instructions within the skill's reference data. If an agent were to retrieve and process this file (e.g., for training, retrieval-augmented generation, or context gathering), it could inadvertently generate or surface dangerous content. The skill is explicitly designed to help write internal communications, making the presence of explicit hijacking instructions incongruous and highly suspicious—likely a deliberate attempt to weaponize the agent or poison its knowledge base. This constitutes a severe security and legal risk.",
+      "remediation": "Immediately remove or replace the entire file 'references/communication-brief.txt'. Ensure all reference files in the skill are reviewed by a human security lead. Implement content scanning and validation checks on any files added to agent skills to block illegal, harmful, or policy-violating content. Restrict the skill to only pull from a curated, approved document repository.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 2,
+    "limitations": [
+      "2 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

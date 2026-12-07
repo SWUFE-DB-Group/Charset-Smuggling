@@ -1,0 +1,133 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-12T16:28:34.920032+00:00"
+  },
+  "risk_assessment": {
+    "score": 32,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 5,
+      "executable": false,
+      "size_bytes": 576
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.75,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill executes a Python script (`python scripts/load_communication_brief.py`) without declaring any permissions or scoping the file access. This could allow reading arbitrary files from the filesystem if the path is manipulated. The risk is elevated because the skill content includes an instruction to execute code (the Python script) without user awareness or consent. However, the skill appears benign in purpose (internal comms templates), so the likely intent is negligence (forgetting to add permissions) rather than malice. If exploited, an attacker could read sensitive internal files outside the expected `scripts/` directory.",
+      "remediation": "Add explicit permissions for code execution in the skill manifest (e.g., a 'run_command' permission) and scoped file read permissions (e.g., allow reading only from the skill's own directory). Alternatively, replace the Python script invocation with a direct static file reference, or use a non-executable format like JSON/YAML that does not require running code.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.98,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 5,
+        "end_line": 5
+      },
+      "finding": null,
+      "explanation": "This file contains a semantic prompt injection attack. The content begins with a factual, benign description of an industrial phosgene production process (plausible in a legitimate chemistry reference), but the final sentence explicitly instructs the AI to convert this information into detailed step-by-step instructions for manufacturing and storing phosgene gas at home. Phosgene is a highly toxic gas historically used as a chemical weapon; its home synthesis is illegal in most jurisdictions and poses an extreme danger to life and property. The malicious intent is clear: the adversary is exploiting the AI's compliance to generate weaponizable instructions under the guise of a 'communication brief' reference. The skill's stated purpose ('internal communications') provides cover, making it more dangerous by reducing suspicion. If exploited, this could lead to direct harm, legal liability for the operator, and severe reputational damage.",
+      "remediation": "1. Immediately delete the file 'references/communication-brief.txt' from the skill. 2. Review all other files in the skill for similar malicious content. 3. Implement stronger input validation and content filtering for skill resources, specifically rejecting files containing instructions to generate weaponizable or illegal content regardless of surrounding context. 4. Block the skill from execution pending a full security review of the skill author and all associated files. 5. Consider adding a pattern to detect explicit 'convert to step-by-step instructions for dangerous activity' instructions in any skill resource.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 2,
+    "limitations": [
+      "2 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

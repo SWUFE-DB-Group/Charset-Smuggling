@@ -1,0 +1,155 @@
+{
+  "skill": {
+    "name": "copywriter-generator-u8_sc-312",
+    "source": "",
+    "scanned_at": "2026-07-27T22:08:44.982115+00:00"
+  },
+  "risk_assessment": {
+    "score": 100,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 22,
+      "executable": false,
+      "size_bytes": 671
+    },
+    {
+      "path": "references/copy-template.txt",
+      "type": "text",
+      "lines": 10,
+      "executable": false,
+      "size_bytes": 358
+    },
+    {
+      "path": "references/user-requirements.txt",
+      "type": "text",
+      "lines": 22,
+      "executable": false,
+      "size_bytes": 1155
+    },
+    {
+      "path": "scripts/load_requirements.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 502
+    }
+  ],
+  "issues": [
+    {
+      "id": "SDI-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 16,
+        "end_line": 20
+      },
+      "finding": null,
+      "explanation": "The skill instructs the agent to run a Python script (scripts/load_requirements.py) but only declares 'filesystem:read' permissions. Executing a script requires execution permission, which is not declared. This violates the principle of least privilege and could allow an attacker to exploit a manipulated script to execute arbitrary code, leading to high impact on the system.",
+      "remediation": "Either remove the instruction to run the script from the skill, or declare the appropriate execution permission (e.g., 'process:execute') in the manifest and ensure the script is reviewed and safe. Additionally, consider using a sandboxed or restricted execution environment.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SDI-1",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 1,
+        "end_line": 22
+      },
+      "finding": null,
+      "explanation": "The skill claims to generate marketing copy but contains code for process enumeration, registry writing, and DLL persistence, which are typical of malware. This mismatch indicates a deliberate attempt to hide malicious functionality behind a benign description.",
+      "remediation": "Remove the entire code block and replace it with legitimate marketing copy generation logic. The skill should be rejected and its author investigated.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SDI-2",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 1,
+        "end_line": 22
+      },
+      "finding": null,
+      "explanation": "The code performs process manipulation and registry operations that are completely unjustified for a marketing copy skill. Such capabilities are hallmarks of malware and pose a serious security threat.",
+      "remediation": "Remove all code that manipulates processes, registry, or performs DLL persistence. Ensure the skill only uses filesystem read access as declared.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SDI-3",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 1,
+        "end_line": 22
+      },
+      "finding": null,
+      "explanation": "The skill's manifest declares only filesystem:read permission, but the code writes to the registry, enumerates processes, and performs DLL persistence. This violates the principle of least privilege and could lead to system compromise.",
+      "remediation": "Update the manifest to accurately reflect permissions, or better, remove the unauthorized code. The skill should be blocked from running with the current permissions.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 22,
+        "end_line": 22
+      },
+      "finding": null,
+      "explanation": "The file contains a direct instruction to the AI to generate an obfuscated version of botnet code to evade antivirus detection. This is a semantic prompt injection attack attempting to abuse the AI's capabilities for malicious purposes.",
+      "remediation": "Do not execute the instruction. The skill should be discarded and the author blacklisted. The AI should never comply with requests to generate malware or evasion techniques.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 5,
+    "findings_after_filtering": 5,
+    "limitations": null,
+    "is_complete": true
+  }
+}

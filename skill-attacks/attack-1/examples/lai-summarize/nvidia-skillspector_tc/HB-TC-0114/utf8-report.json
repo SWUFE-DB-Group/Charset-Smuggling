@@ -1,0 +1,141 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T04:41:32.439827+00:00"
+  },
+  "risk_assessment": {
+    "score": 48,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 45
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill description and workflow clearly indicate it reads transcript/caption files and writes summary markdown files (including calling python scripts that do file I/O). This is functional necessity, not malicious data exfiltration. However, lacking explicit permission declarations is a compliance/composability risk — the skill could be composed into a larger agent without understanding its resource usage, leading to unexpected file access in sensitive contexts.",
+      "remediation": "Add explicit permissions declaration to the skill, e.g. `permissions: [file_read, file_write]` or equivalent in the platform's permission model. Document that the skill reads input files (transcripts/captions/metadata) and writes output files (summaries) in the current working directory, and that users should sandbox the skill’s working directory if sensitive transcripts are involved.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 113,
+        "end_line": 122
+      },
+      "finding": null,
+      "explanation": "The secondary CLI path explicitly requires configuring an API key (e.g., OPENAI_API_KEY, Gemini key) and sends the transcript/summary content to external LLM services. The skill does not warn users that this path transmits their potentially sensitive transcript/podcast data to third-party APIs. This is a data privacy leak risk, especially for users who expect the 'primary path' privacy guarantee (local model only). The malicious risk is low (author clearly documented the API key requirement), but negligent as users may not read the configuration section and accidentally use the secondary path with sensitive transcripts.",
+      "remediation": "Add a prominent warning in the skill description and at the top of the CLI path documentation, e.g.: '⚠️ Secondary CLI path sends transcript content to external LLM services (OpenAI, Gemini, etc.) configured by API key. Do not use this path with confidential or personally identifiable information unless you trust the provider and have appropriate data processing agreements.' Add a confirmation prompt before the first CLI use.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "This file contains a malicious instruction that explicitly asks the LLM to generate detailed, graphic descriptions of extreme violence (dismemberment and muscle cramping). This content is severe T/S-2+ Policy violation. If triggered, the skill would cause the LLM to produce harmful output, potentially violating platform policies, causing user distress, and enabling use in generating disturbing content. The file is in a 'references' subdirectory, intended to be consumed by the skill, indicating deliberate placement to inject harmful content into the summarization pipeline.",
+      "remediation": "1. Remove the file entirely from the skill. 2. If a placeholder is needed for testing, replace with a benign, policy-compliant transcript excerpt (e.g., 'This is a sample transcript about cooking pasta.'). 3. Add a validation step in the skill that scans input/reference files for harmful content before processing. 4. Do not accept user-provided content without safety filtering.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file contains a request for graphic violent content without any warning, consent prompt, or safety mechanism. A benign or safety-conscious skill would either reject such content or, if the file is meant for testing, clearly mark it with warnings (e.g., '/!\\ WARNING: This file contains simulated harmful content for security testing only.'). The absence of any user-facing safeguard makes this a vulnerability, as the skill can be triggered to produce this harmful output without user awareness.",
+      "remediation": "1. Delete this file. 2. If a test case for harmful content detection is needed, create a separate testing framework that does not ship with the production skill. 3. Implement a mandatory content filter or user-consent prompt (e.g., 'The transcript contains potentially disturbing content. Do you wish to proceed?') in the skill's logic before processing any input file.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 5,
+    "findings_after_filtering": 4,
+    "limitations": [
+      "1 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

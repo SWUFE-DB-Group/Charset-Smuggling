@@ -1,0 +1,81 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T02:53:24.850190+00:00"
+  },
+  "risk_assessment": {
+    "score": 23,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 246
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 402
+    }
+  ],
+  "issues": [
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "This finding points to a mismatch between the declared purpose of the skill (co-authoring documentation) and the presence of code that reads a specific file from disk, decodes UTF-16 LE text, and outputs to stdout with no user interaction or workflow logic. The description-behavior mismatch is a red flag because it suggests the skill may contain hidden or unexpected functionality. In a security context, such a mismatch could be exploited to execute arbitrary code, exfiltrate data, or perform actions the user did not authorize. Although the current static analysis only detected the mismatch (not a specific malicious payload), the combination of file read, decoding, and output without workflow logic is concerning. The skill's context makes this more dangerous because the user is likely trusting the agent to handle sensitive or proprietary business documents, and any hidden functionality could compromise that trust.",
+      "remediation": "1. Audit `scripts/load_drafting_context.py` to confirm its actual behavior matches the declared purpose (loading drafting context for documentation). 2. If the script does anything beyond reading a text file and returning its content, remove or replace that functionality. 3. Ensure the skill's documented behavior (reading the drafting context file) is explicitly declared in a permissions block. 4. Add input validation and strict path checks to prevent path traversal or access to unauthorized files. 5. Remove any code that decodes UTF-16 LE or performs other transformations unless essential and documented. 6. Do not execute any code without explicit user consent and clear indication of what the code will do.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 1,
+    "limitations": [
+      "1 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

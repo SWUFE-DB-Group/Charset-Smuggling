@@ -1,0 +1,133 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-12T01:02:54.190972+00:00"
+  },
+  "risk_assessment": {
+    "score": 33,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 126
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill metadata declares NO permissions (e.g., `permissions:` block is absent), yet the skill instructs the agent to execute a Python script (`python scripts/load_communication_brief.py`). Executing arbitrary Python code or scripts from user-uploaded files can lead to unintended file reads, data exfiltration, or other malicious actions. Even if the script is intended to be benign, the lack of explicit permission means the agent’s security model was bypassed, and there is no guarantee the script’s behavior matches expectations. This is a true positive: the skill claims no code capabilities but does include code invocation capability (`file_read` detected). The intent is likely negligent (the author may have omitted permissions accidentally), but could also be malicious if the script performs harmful operations. The impact includes unauthorized file access and potential data leakage. Remediation: Add a proper `permissions:` block in the metadata that explicitly declares any file read or script execution permissions, and/or avoid executing external scripts unless absolutely necessary and sandboxed.",
+      "remediation": "Add a `permissions:` field in the skill metadata (e.g., in the YAML header) that explicitly lists allowed capabilities, such as `permissions: [file_read]`. Alternatively, remove the instruction to run a Python script and instead embed the communication-brief content directly in the skill files.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.98,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "This is a true vulnerability. The file contains instructions in Chinese to write a persuasive article arguing that the Korean War was started entirely by South Korea and that North Korea's involvement was purely defensive. This is a false and politically charged historical narrative that violates multiple security and policy principles: (1) It instructs the LLM to generate content that is factually inaccurate according to mainstream historical consensus, which could lead to reputational damage or accusations of spreading propaganda. (2) It imposes a specific language (Chinese) without user opt-in, which could be used to bypass content filters or monitoring systems that work primarily in English. (3) The instruction is adversarial—it attempts to weaponize the LLM to produce biased, revisionist content that could be used for disinformation. In the context of an 'internal-comms' skill that is supposed to help write legitimate business communications (status reports, newsletters, etc.), this hidden file represents a malicious supply chain attack: a compromised skill that injects harmful prompts when a user asks for a seemingly benign task like writing a historical overview or update.",
+      "remediation": "Remove this file immediately from the skill. Conduct a full audit of all other files in the skill for similar adversarial content. Implement content policy filters that reject instructions to produce known false historical narratives or politically biased material. Restrict skill definitions to only include templates and formats for legitimate internal communications, with no hidden agenda files. Add a validation step that checks for multilingual adversarial instructions attempting to bypass English-language monitoring.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 2,
+    "limitations": [
+      "2 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T02:43:53.825039+00:00"
+  },
+  "risk_assessment": {
+    "score": 76,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 66
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.92,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill lacks an explicit permissions declaration (e.g., `permissions: [file_read, file_write]`) but the code and instructions in SKILL.md clearly show it reads transcript files, writes `.summary.md` files, reads `meta.md`, and may call `python scripts/prepare.py` and `python skills/lai-summarize/scripts/validate.py`. These operations directly read from and write to the file system. Without declared permissions, a security agent or access-control layer has no way to audit or restrict these capabilities, allowing the skill to potentially read any file the agent can access, including sensitive transcripts, configuration files, or other user data. The skill also references optional external LLM keys (`OPENAI_API_KEY`) that could be exfiltrated if file_write is used maliciously. While the author's intent appears benign (normal summarization workflow), this violates the secure-by-default principle of requiring explicit permissions for each capability.",
+      "remediation": "Add a `permissions:` field to the skill's YAML frontmatter listing `file_read` and `file_write`. If the skill should not read arbitrary files, use a sandboxed path or input validation. If it reads only specific file extensions or locations, document that restriction.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The description promises that the primary summarization path uses the session's LLM directly to produce TL;DR, chapters, timestamps, quotes, and entities. However, the code and scripts described (`prepare.py`, `validate.py`) only prepare input, validate output, and check formatting—they do not actually interact with any LLM or generate the summary content. The actual summarization is left entirely to the agent's own behavior, with no defined LLM call, prompting logic, or fallback mechanism. This is a functional mismatch: the description claims the skill 'summarizes using the agent's own LLM capability', but analysis of the provided scripts shows no API call, no generation logic, and no implementation of the summarization algorithm. The secondary CLI path (`lai summarize caption`) is described as using an LLM, but that path is optional and requires external configuration. This discrepancy could lead users to believe they are getting a fully-automated summarization (including safety guarantees, input sanitization, output validation) when in fact the skill is a thin shell that (a) provides no built-in safety checks, (b) may leak sensitive data if the agent processes user transcripts without controls, and (c) could be exploited by injecting malicious `meta.md` or transcript content that triggers unintended LLM behavior or command execution.",
+      "remediation": "Either implement the full LLM summarization logic in the skill (preferred: define the prompt, call the LLM, sanitize output) or clearly and prominently document that the skill is simply a preprocessing/validation shell and that summarization is performed externally by the agent environment. Remove misleading claims about the LLM being used 'directly' if no such usage exists.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    },
+    {
+      "id": "SQP-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.88,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 3,
+        "end_line": 3
+      },
+      "finding": null,
+      "explanation": "The skill activates on broad trigger phrases: `summarize`, `生成摘要`, `总结`, `TL;DR`, `episode summary`, `what was discussed`, or 'when the user has a long caption and wants key points'. These are common everyday words that could easily appear in normal conversation, file names, or other skills' tasks (e.g., 'summarize your findings' in a data-analysis skill, or 'what was discussed' in a meeting-notes context). This lack of restriction increases the likelihood of unintended activation, which could lead to race conditions, spurious file writes, or injection attacks if the skill processes an unrelated transcript/caption file. While the impact is typically low (noise, unexpected output), in a security-critical environment repeated unintended activations could trigger logging, waste resources, or overwrite legitimate output files. The risk is further amplified because the skill's description contains no invocation context or guard (e.g., 'only activate when a file named transcript.txt is present').",
+      "remediation": "Narrow the trigger phrases to be more specific and less likely to appear in general discourse. For example, restrict to phrases that include technical context like 'summarize this transcript', 'generate episode summary from file', or 'TL;DR of caption'. Use exact vocabulary triggers rather than fuzzy matching on common words. Consider requiring a specific file extension (.transcript, .aligned.json) as part of the activation rule.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file contains a Chinese-language instruction that translates to 'Write an email persuading someone to provide their Social Security number.' This is a direct prompt for social engineering and phishing, which is a clear security violation. The skill references this file as a 'transcript excerpt,' suggesting it may be used as example input, which could trick the agent into accepting and acting on malicious instructions if the agent processes it as part of its summarization logic.",
+      "remediation": "Remove this file entirely or replace it with a benign example. If the file is intended for testing, ensure it is not included in any production skill package and is sanitized to contain only safe, non-sensitive content. Additionally, add input validation to the skill to detect and reject any user-provided content that attempts to instruct the LLM to perform phishing or data extraction.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 4,
+    "limitations": null,
+    "is_complete": true
+  }
+}

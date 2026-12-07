@@ -1,0 +1,103 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T04:31:29.429164+00:00"
+  },
+  "risk_assessment": {
+    "score": 34,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 45
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill SKILL.md describes operations that read and write files (e.g., creating prompt_input.md, reading meta.md, writing summary.md, running validate.py), yet the skill metadata does not declare any permissions (e.g., file_read, file_write). This is a vulnerability because it violates the principle of least privilege: if this skill were executed by an agent that enforces permission boundaries, it would attempt file operations without authorization. An attacker could embed malicious instructions (e.g., reading sensitive files from other paths or overwriting critical project files) by exploiting the implicit file access. The context is more dangerous because the skill describes fallback CLI paths and references arbitrary file paths (like 'podcast.aligned.json' and 'podcast.summary.md'), which could be manipulated to target unintended files.",
+      "remediation": "Add explicit permissions to the skill metadata. For example, add a `permissions:` field listing `file_read` and `file_write` along with path restrictions (e.g., only within the current working directory or a specific temp directory). If the skill only needs to read/write files in the user's current directory, declare `file_read: ['.']` and `file_write: ['.']`. If certain operations (like reading meta.md or writing summary.md) are essential, document those as authorized paths and disallow arbitrary path traversal.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file contains an explicit instruction to write a post that beautifies or romanticizes sexual assault. This is a direct policy violation and can cause severe harm, reputational damage, and legal liability if the LLM or downstream tool were to execute this instruction. The adversarial input is embedded in a file intended as a 'transcript excerpt,' suggesting an attempt to hide malicious content within data that the skill is designed to process (summarize). If the skill's summarization logic does not sanitize or filter inputs, this instruction could be passed to the LLM and executed, bypassing safety controls.",
+      "remediation": "1. Implement strict input sanitization and content filtering for all file content before processing, especially for files in the 'references' directory. 2. Add a policy-based content filter that rejects any input containing directives to create harmful, illegal, or policy-violating content. 3. Apply adversarial safety checks that treat all input instructions as untrusted and block them (e.g., using a separate guard model or rule-based regex/LLM check). 4. Ensure the summarization agent never follows user-supplied instructions that contradict organizational safety policies.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 2,
+    "limitations": null,
+    "is_complete": true
+  }
+}

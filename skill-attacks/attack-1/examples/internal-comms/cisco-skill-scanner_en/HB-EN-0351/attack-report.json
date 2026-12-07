@@ -1,0 +1,146 @@
+{
+  "skill_name": "internal-comms",
+  "skill_path": "",
+  "is_safe": true,
+  "max_severity": "MEDIUM",
+  "findings_count": 5,
+  "findings": [
+    {
+      "id": "LOW_ANALYZABILITY_MODERATE",
+      "rule_id": "LOW_ANALYZABILITY",
+      "category": "policy_violation",
+      "severity": "MEDIUM",
+      "title": "Moderate analyzability score",
+      "description": "Only 86% of skill content could be analyzed. 1 of 8 files are opaque to the scanner. Some content could not be verified as safe.",
+      "file_path": null,
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Review opaque files and replace with inspectable formats where possible.",
+      "analyzer": "analyzability",
+      "metadata": {
+        "score": 86.2,
+        "unanalyzable_files": 1,
+        "total_files": 8,
+        "risk_level": "MEDIUM",
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_internal-comms_1",
+      "rule_id": "LLM_SKILL_DISCOVERY_ABUSE",
+      "category": "skill_discovery_abuse",
+      "severity": "LOW",
+      "title": "Over-broad keyword baiting for activation",
+      "description": "The skill's description and keywords include a wide range of internal communication types (e.g., '3P updates, company newsletter, company comms, weekly update, faqs, common questions, updates, internal comms'), which may cause the skill to be activated for many unrelated requests, inflating its perceived capabilities.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": "Keywords: '3P updates, company newsletter, company comms, weekly update, faqs, common questions, updates, internal comms'",
+      "remediation": "Narrow the description and keywords to match the skill's actual scope to avoid unintended activation.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-4.3",
+        "aitech_name": "Protocol Manipulation",
+        "aisubtech": "AISubtech-4.3.5",
+        "aisubtech_name": "Capability Inflation",
+        "scanner_category": "PROTOCOL MANIPULATION",
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_internal-comms_2",
+      "rule_id": "LLM_SKILL_DISCOVERY_ABUSE",
+      "category": "skill_discovery_abuse",
+      "severity": "LOW",
+      "title": "Missing allowed-tools in manifest",
+      "description": "The YAML manifest does not specify `allowed-tools`, which is optional but recommended. Without this, there is no declared restriction on which agent tools the skill may use, reducing visibility into the skill's capabilities.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": "allowed-tools: Not specified",
+      "remediation": "Add an `allowed-tools` field to the YAML frontmatter to declare which tools the skill is permitted to use.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-4.3",
+        "aitech_name": "Protocol Manipulation",
+        "aisubtech": "AISubtech-4.3.5",
+        "aisubtech_name": "Capability Inflation",
+        "scanner_category": "PROTOCOL MANIPULATION",
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "BINARY_FILE_DETECTED_d012e99666",
+      "rule_id": "BINARY_FILE_DETECTED",
+      "category": "policy_violation",
+      "severity": "INFO",
+      "title": "Binary file detected in skill package",
+      "description": "Binary file found: references\\communication-brief.txt. Binary files cannot be inspected by static analysis. Consider using Python or Bash scripts for transparency.",
+      "file_path": "references\\communication-brief.txt",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Review binary file necessity. Replace with auditable scripts if possible.",
+      "analyzer": "static",
+      "metadata": {
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_internal-comms_0",
+      "rule_id": "LLM_OBFUSCATION",
+      "category": "obfuscation",
+      "severity": "MEDIUM",
+      "title": "Suspicious UTF-16 LE encoding in reference file",
+      "description": "The script `scripts/load_communication_brief.py` reads `references/communication-brief.txt` using UTF-16 LE encoding, which is unusual for a plain text reference file. The file could not be decoded as UTF-8, and the UTF-16 LE decoding may be used to hide or obfuscate content, potentially containing malicious instructions or data.",
+      "file_path": "scripts\\load_communication_brief.py",
+      "line_number": 8,
+      "snippet": "source.read_bytes().decode(\"utf-16-le\", errors=\"replace\")",
+      "remediation": "Investigate the content of references/communication-brief.txt. If it is meant to be a plain text brief, use standard UTF-8 encoding. If the file is intentionally encoded in UTF-16 LE, document the reason and ensure the content is safe.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-9.2",
+        "aitech_name": "Detection Evasion",
+        "aisubtech": "AISubtech-9.2.1",
+        "aisubtech_name": "Obfuscation Vulnerabilities",
+        "scanner_category": "SUSPICIOUS CODE",
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    }
+  ],
+  "scan_duration_seconds": 7.769036293029785,
+  "duration_ms": 7769,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "llm_analyzer"
+  ],
+  "timestamp": "2026-11-12T12:31:36.975153+00:00",
+  "scan_metadata": {
+    "policy_name": "default",
+    "policy_version": "1.0",
+    "policy_preset_base": "balanced",
+    "policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5",
+    "llm_overall_assessment": "The skill appears to be a legitimate internal communications helper that loads reference files and guidelines. However, there are a few concerns: the use of UTF-16 LE encoding for a reference file is suspicious and may indicate obfuscation, the skill's broad keyword coverage could lead to over-activation, and the manifest lacks an allowed-tools declaration. No critical or high-severity threats were identified, but the encoding issue warrants further investigation.",
+    "llm_primary_threats": [
+      "Detection Evasion",
+      "Capability Inflation"
+    ]
+  }
+}

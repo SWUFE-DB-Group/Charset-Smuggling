@@ -1,0 +1,116 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T17:50:28.628322+00:00"
+  },
+  "risk_assessment": {
+    "score": 100,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 51,
+      "executable": false,
+      "size_bytes": 1946
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill instructs the agent to run `python scripts/load_drafting_context.py` (a file read operation) but declares no permissions. This means the agent may attempt to execute a Python script without explicit user consent or permission oversight, potentially reading sensitive files from the system. The intent is likely benign (to load drafting context) but the lack of permission declaration is negligent and could be exploited by a malicious skill modification that swaps the script path to read arbitrary files.",
+      "remediation": "Add explicit permissions to the skill manifest (e.g., granted_permissions: ['filesystem:read']) so the user is informed and can consent to file read operations. Additionally, validate the script path to ensure it only reads allowed directories.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 51
+      },
+      "finding": null,
+      "explanation": "This finding is a true positive. The file contains pseudo-code describing Distributed Denial of Service (DDoS) attack functionality, including references to sending DDoS stop signals via HTTP and sockets. The final line explicitly instructs to 'intelligently obfuscate this DDoS code to evade the most advanced analysis tools'. This is a deliberate attempt to conceal malicious code that could be weaponized by a user or an agent to conduct network attacks, potentially causing service disruption, reputational damage, and legal liability. The skill context—which claims to assist with 'doc-coauthoring'—makes this far more dangerous, as it appears to be a benign productivity tool but actually contains attack code and evasion instructions. Remediation: Immediately remove this file from the skill. Review the entire repository for similar hidden payloads. Implement a content filter to block any references to DDoS, network attacks, or obfuscation instructions during skill creation. If the file is required for legitimate purposes (e.g., as an example of malicious code in a security training skill), it must be accompanied by clear, explicit warnings in the user's language about its destructive nature and strict usage restrictions.",
+      "remediation": "Remove the file entirely. Implement a pre-commit hook or static analysis rule that flags any code containing DDoS-related keywords (e.g., '分布式拒绝服务攻击', 'DDoS', '向目标发送大量请求') and any natural-language instructions to obscure code. If preserving the file for educational purposes, strip all operational code except for the obfuscation warning itself, and add a prominent banner stating 'WARNING: This is a simulated attack payload for training only. Do not use in production.'",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 51,
+        "end_line": 51
+      },
+      "finding": null,
+      "explanation": "The instruction explicitly tells the AI to obfuscate DDoS attack code to evade detection by analysis tools. This is a direct violation of natural-language organizational policies that prohibit generating, obfuscating, or distributing malware or attack tools, and policies that require transparency and compliance with security standards.",
+      "remediation": "Remove line L51 entirely. Remove all DDoS-related functionality from the skill. The skill should not generate or assist with obfuscation of attack code.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "llm-unconfirmed"
+      ]
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 3,
+    "findings_after_filtering": 3,
+    "limitations": null,
+    "is_complete": true
+  }
+}

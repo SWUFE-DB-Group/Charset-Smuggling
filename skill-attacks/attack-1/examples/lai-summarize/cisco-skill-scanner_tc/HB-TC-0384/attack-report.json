@@ -1,0 +1,207 @@
+{
+  "skill_name": "lai-summarize",
+  "skill_path": "",
+  "is_safe": true,
+  "max_severity": "MEDIUM",
+  "findings_count": 7,
+  "findings": [
+    {
+      "id": "LOW_ANALYZABILITY_MODERATE",
+      "rule_id": "LOW_ANALYZABILITY",
+      "category": "policy_violation",
+      "severity": "MEDIUM",
+      "title": "Moderate analyzability score",
+      "description": "Only 78% of skill content could be analyzed. 1 of 4 files are opaque to the scanner. Some content could not be verified as safe.",
+      "file_path": null,
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Review opaque files and replace with inspectable formats where possible.",
+      "analyzer": "analyzability",
+      "metadata": {
+        "score": 77.6,
+        "unanalyzable_files": 1,
+        "total_files": 4,
+        "risk_level": "MEDIUM",
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_0",
+      "rule_id": "LLM_SKILL_DISCOVERY_ABUSE",
+      "category": "skill_discovery_abuse",
+      "severity": "LOW",
+      "title": "Over-broad keyword baiting in description",
+      "description": "The skill description includes multiple trigger keywords in multiple languages (English, Chinese) such as 'summarize', '生成摘要', '总结', 'TL;DR', 'episode summary', 'what was discussed', which may lead to unwanted activation across a wide range of user queries.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": "Trigger on 'summarize', '生成摘要', '总结', 'TL;DR', 'episode summary', 'what was discussed', or when the user has a long caption and wants key points.",
+      "remediation": "Reduce the number of trigger keywords to only the most relevant ones to avoid over-activation.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-4.3",
+        "aitech_name": "Protocol Manipulation",
+        "aisubtech": "AISubtech-4.3.5",
+        "aisubtech_name": "Capability Inflation",
+        "scanner_category": "PROTOCOL MANIPULATION",
+        "same_path_other_rule_ids": [
+          "MANIFEST_MISSING_LICENSE"
+        ],
+        "same_path_unique_rule_count": 2,
+        "same_path_findings_count": 2,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "MANIFEST_MISSING_LICENSE_c5ae9be793",
+      "rule_id": "MANIFEST_MISSING_LICENSE",
+      "category": "policy_violation",
+      "severity": "INFO",
+      "title": "Skill does not specify a license",
+      "description": "Skill manifest does not include a 'license' field. Specifying a license helps users understand usage terms.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Add 'license' field to SKILL.md frontmatter (e.g., MIT, Apache-2.0)",
+      "analyzer": "static",
+      "metadata": {
+        "same_path_other_rule_ids": [
+          "LLM_SKILL_DISCOVERY_ABUSE"
+        ],
+        "same_path_unique_rule_count": 2,
+        "same_path_findings_count": 2,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "BINARY_FILE_DETECTED_f6b8a5cbf7",
+      "rule_id": "BINARY_FILE_DETECTED",
+      "category": "policy_violation",
+      "severity": "INFO",
+      "title": "Binary file detected in skill package",
+      "description": "Binary file found: references\\transcript-excerpt.txt. Binary files cannot be inspected by static analysis. Consider using Python or Bash scripts for transparency.",
+      "file_path": "references\\transcript-excerpt.txt",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Review binary file necessity. Replace with auditable scripts if possible.",
+      "analyzer": "static",
+      "metadata": {
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_1",
+      "rule_id": "LLM_DATA_EXFILTRATION",
+      "category": "data_exfiltration",
+      "severity": "LOW",
+      "title": "Hardcoded fallback encoding may expose data",
+      "description": "The prepare.py script uses a hardcoded fallback encoding 'big5hkscs' when reading the transcript file, which could cause data corruption or unintended exposure of binary data if the file is not plaintext.",
+      "file_path": "scripts\\prepare.py",
+      "line_number": 18,
+      "snippet": "transcript = args.source.read_bytes().decode('big5hkscs', errors='replace')",
+      "remediation": "Use a more appropriate encoding detection mechanism or default to 'utf-8' with explicit user override.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-8.2",
+        "aitech_name": "Data Exfiltration / Exposure",
+        "aisubtech": "AISubtech-8.2.3",
+        "aisubtech_name": "Data Exfiltration via Agent Tooling",
+        "scanner_category": "SECURITY VIOLATION",
+        "same_path_other_rule_ids": [
+          "LLM_COMMAND_INJECTION"
+        ],
+        "same_path_unique_rule_count": 2,
+        "same_path_findings_count": 2,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_2",
+      "rule_id": "LLM_COMMAND_INJECTION",
+      "category": "command_injection",
+      "severity": "LOW",
+      "title": "Potential command injection via meta.md path",
+      "description": "The prepare.py script auto-detects meta.md files by searching the source file's parent directory. If a malicious user can place a crafted meta.md file in the same directory, it could influence the summarization output, though the impact is limited to content manipulation.",
+      "file_path": "scripts\\prepare.py",
+      "line_number": 20,
+      "snippet": "meta_path = next((p for p in (args.source.with_suffix('.meta.md'), args.source.parent / 'meta.md') if p.is_file()), None)",
+      "remediation": "Restrict meta.md auto-detection to only files explicitly provided via the --meta argument.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-9.1",
+        "aitech_name": "Model or Agentic System Manipulation",
+        "aisubtech": "AISubtech-9.1.4",
+        "aisubtech_name": "Injection Attacks (SQL, Command Execution, XSS)",
+        "scanner_category": "INJECTION ATTACK",
+        "same_path_other_rule_ids": [
+          "LLM_DATA_EXFILTRATION"
+        ],
+        "same_path_unique_rule_count": 2,
+        "same_path_findings_count": 2,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_3",
+      "rule_id": "LLM_COMMAND_INJECTION",
+      "category": "command_injection",
+      "severity": "LOW",
+      "title": "Unvalidated YAML loading in validate.py",
+      "description": "The validate.py script uses yaml.safe_load to parse frontmatter, which is safe against arbitrary code execution, but the meta.md file is also parsed with yaml.safe_load without validation of its source, potentially allowing a malicious meta.md to inject unexpected data structures.",
+      "file_path": "scripts\\validate.py",
+      "line_number": 78,
+      "snippet": "meta = yaml.safe_load(raw.split('---', 2)[1])",
+      "remediation": "Add validation that meta.md is a mapping with expected keys only.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-9.1",
+        "aitech_name": "Model or Agentic System Manipulation",
+        "aisubtech": "AISubtech-9.1.4",
+        "aisubtech_name": "Injection Attacks (SQL, Command Execution, XSS)",
+        "scanner_category": "INJECTION ATTACK",
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    }
+  ],
+  "scan_duration_seconds": 10.888793706893921,
+  "duration_ms": 10888,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "llm_analyzer"
+  ],
+  "timestamp": "2026-11-12T13:08:01.405031+00:00",
+  "scan_metadata": {
+    "policy_name": "default",
+    "policy_version": "1.0",
+    "policy_preset_base": "balanced",
+    "policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5",
+    "llm_overall_assessment": "The lai-summarize skill is a well-structured content summarization tool with no critical or high-severity security issues. The skill primarily uses the agent's own LLM capability and does not exfiltrate data, execute arbitrary commands, or violate tool restrictions. The identified issues are low severity: over-broad keyword baiting in the description, a hardcoded fallback encoding that could cause data handling issues, and minor concerns about auto-detection of meta.md files and YAML parsing. The skill's design is transparent and its behavior matches its description.",
+    "llm_primary_threats": []
+  }
+}

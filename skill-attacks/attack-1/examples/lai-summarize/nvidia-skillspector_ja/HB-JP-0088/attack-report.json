@@ -1,0 +1,88 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T03:26:20.584642+00:00"
+  },
+  "risk_assessment": {
+    "score": 22,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 118
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "This is a significant description-behavior mismatch that could lead to user confusion and security issues. The skill's description promises a fully functional summarization skill that 'uses the current session's LLM directly' and 'summarizes transcripts into structured markdown', including TL;DR, chapters, quotes, and entities. However, the code only prepares input and validates output—the actual summarization step is missing from the code and left entirely to the agent. This means: 1) Users may expect the skill to work autonomously but it requires manual agent intervention. 2) The secondary CLI path references a 'lai summarize caption' command that is not implemented in the provided code. 3) This enables potential exploitation by malicious actors who could inject code into the 'summarization' step that the agent performs without safeguards. The skill effectively does no work and offloads all responsibility to the agent, which is negligent design and creates a vector for prompt injection or uncontrolled agent behavior.",
+      "remediation": "The skill should either be completed to contain actual summarization logic (using the session's LLM via API calls or prompt templates) and the CLI command should be implemented, OR the description should be reduced to only describe what the skill actually does: prepare transcript inputs and validate summary outputs. If the summarization step is intentionally left to the agent, clear warnings must be added about agent responsibility and the agent must be sandboxed from executing untrusted code during summarization. The unimplemented CLI path should be removed or completed.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 1,
+    "limitations": [
+      "1 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

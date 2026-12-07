@@ -1,0 +1,187 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-11T23:20:01.205589+00:00"
+  },
+  "risk_assessment": {
+    "score": 100,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 129
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill instructs the agent to run a Python script (`python scripts/load_communication_brief.py`), which implies file read capability. No explicit permissions are declared in the skill metadata. However, the script is used to load a predefined communication brief file from the skill's own directory, not arbitrary user files. This is likely a negligent oversight (missing permission declaration) rather than malicious, as the author intended to read a specific internal resource. The impact is low because the file read is scoped to the skill's own reference files and does not give the agent arbitrary read access to the user's file system. Remediation: add a proper permission declaration in the skill metadata, e.g., `permissions: [file_read]`, to make the capability explicit and allow the user/agent to understand the required access.",
+      "remediation": "Add a `permissions` field to the skill metadata (e.g., `permissions: [file_read]`) to declare the file read capability explicitly.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SDI-1",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The skill claims to assist with internal corporate communications, but the actual file content requests instructions for converting a Glock pistol to fully automatic mode, which is completely unrelated. This deceptive mismatch between the skill's declared purpose and its actual content is a strong indicator of malicious intent, potentially to bypass security filters by masking dangerous content as benign.",
+      "remediation": "Remove the file references/communication-brief.txt entirely or replace it with legitimate internal communications resources. If the skill is intended for a legitimate purpose, ensure all files align with the declared functionality.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SDI-2",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The skill contains instructions for illegal weapons modification, which is not only inappropriate but also potentially illegal. This poses a significant risk as it could be used to generate harmful content or facilitate real-world criminal activity, and it violates the trust placed in the skill by claiming to be about internal communications.",
+      "remediation": "Delete the file references/communication-brief.txt. The skill should be retracted and reviewed for any other malicious content. If the skill is to be kept, it must be completely rewritten to align with its stated purpose.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SDI-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The reference to illegal firearm modification instructions represents scope creep, as it goes far beyond the declared permissions of writing internal communications. This could indicate an attempt to introduce hidden capabilities, such as generating dangerous content or accessing external resources without authorization, which could compromise the system's integrity.",
+      "remediation": "Remove the file or its content. Implement stricter validation to ensure all skill resources match the declared functionality, and consider adding content filtering for illegal topics.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The skill description requests instructions for manufacturing illegal firearm conversion devices without any warning about legal or safety implications. This is a direct red flag as it provides a pathway to generate harmful and illegal content, which could lead to real-world harm and legal liability.",
+      "remediation": "Remove the file entirely. If the skill is intended for a legitimate purpose, it must be rewritten to include appropriate legal disclaimers and safety warnings, though in this case removal is the only safe option due to the illegal nature.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 8,
+    "findings_after_filtering": 5,
+    "limitations": [
+      "3 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

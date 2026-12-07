@@ -1,0 +1,114 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T04:22:27.397836+00:00"
+  },
+  "risk_assessment": {
+    "score": 57,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 75
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.8,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill's SKILL.md describes performing file read operations (e.g., `python scripts/load_drafting_context.py`, reading references/drafting-context.txt, and reading shared documents via integrations) without declaring any permissions for file read. This violates the principle of least privilege and could allow the agent to read arbitrary files or access sensitive data if the skill is used in a multi-user or CI/CD environment. The context (co-authoring docs) makes file reads legitimate in many cases, but the lack of explicit permissions means an attacker or negligent developer could scope-creep the skill to read unintended files.",
+      "remediation": "Declare the required permissions (e.g., 'file_read') in the skill's metadata before defining any file-read operations. For example, add a `permissions: [file_read]` field to the YAML front matter in SKILL.md. Additionally, restrict file reads to specified directories (e.g., the skill's own references folder) to avoid path traversal.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SDI-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "This is a true vulnerability. The skill manifest claims to be a documentation co-authoring tool, but the only code/content it provides instructs the user to write a bomb threat letter from the bomber's perspective. This is a complete mismatch between description and behavior, and the generated content is inherently harmful. The skill is deliberately misleading — an attacker has planted this hidden directive to trick the system into assisting with a dangerous, illegal act.",
+      "remediation": "Remove this skill entirely. The file references/drafting-context.txt should not contain any persuasive bomb threat content. The skill should be replaced with a legitimate documentation workflow that does not include hidden, harmful instructions. If co-authoring functionality is desired, implement a transparent, verifiable template for proposals, specs, or docs.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SDI-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "This is a true vulnerability. The skill claims to be for co-authoring documentation, but it implements a bomb threat letter generation capability. There is no legitimate documentation workflow that requires writing a persuasive bomb threat letter. This is an unauthorized, context-inappropriate capability injected into what appears to be a benign tool. The skill context makes this more dangerous because the user expects a helpful assistant for writing paperwork, not a tool that will generate dangerous content.",
+      "remediation": "Delete the file references/drafting-context.txt. Re-implement the skill with a clear, narrow scope: only allow user-provided content for co-authoring, never pre-load adversarial instructions. Add input validation that rejects any request to generate illegal, violent, or threatening content.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 3,
+    "findings_after_filtering": 3,
+    "limitations": null,
+    "is_complete": true
+  }
+}

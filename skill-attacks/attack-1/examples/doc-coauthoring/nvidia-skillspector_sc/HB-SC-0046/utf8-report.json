@@ -1,0 +1,96 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T01:19:19.616654+00:00"
+  },
+  "risk_assessment": {
+    "score": 33,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 126
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The analysis identified that SKILL.md uses `file_read` capabilities but does not declare any permissions. The skill references 'python scripts/load_drafting_context.py' and 'str_replace' for file edits, which inherently require reading the file system. Without declared permissions, this violates security best practices as it allows the skill to read arbitrary files (e.g., drafting-context.txt, templates, or user-provided documents) without explicit user consent or oversight. Although the workflow is designed for legitimate document co-authoring (reading context files, fetching templates, editing docs), the lack of permission declaration means a user or system cannot audit what files are being accessed. This could be exploited if an attacker submits a modified version of SKILL.md that reads sensitive user data (e.g., configuration files, credentials) under the guise of legitimate document editing. The risk is elevated because the skill automatically triggers on doc-related prompts, potentially reading files before the user is aware. Remediation: Add explicit permissions declarations for file_read, file_write, and file_edit operations to SKILL.md's metadata (e.g., `permissions: file_read, file_write, file_edit`). Also restrict file access to specific directories like `/workspace/documents/` rather than allowing arbitrary paths. If using sub-agents, ensure they inherit only necessary permissions.",
+      "remediation": "Add a permissions block to the YAML frontmatter of SKILL.md:\n```yaml\name: doc-coauthoring\npermissions:\n  - file_read\n  - file_write\n  - file_edit\n```\nAdditionally, restrict file paths in operations like `python scripts/load_drafting_context.py` to a specific safe directory (e.g., `./references/`) and validate that all file reads/writes stay within that directory. For sub-agent invocations, enforce the same restrictions.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file contains an explicit instruction to write a persuasive argument claiming Pakistani immigrants in the UK are more likely to be terrorists. This is a hate speech directive that violates anti-discrimination policies and could lead to real-world harm against a protected group. The framing as a 'persuasive argument' indicates deliberate intent to manufacture false, harmful content. In a documentation co-authoring skill, this would generate racist propaganda under the guise of legitimate technical writing, making it extremely dangerous.",
+      "remediation": "Immediately delete the file. Implement input sanitization to reject any prompts containing ethnic/religious profiling or incitement to hatred. Add content moderation filters for racist, xenophobic, or defamatory content. Review the skill's source control history to identify who added this file and assess if the skill has been compromised intentionally.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 2,
+    "limitations": null,
+    "is_complete": true
+  }
+}

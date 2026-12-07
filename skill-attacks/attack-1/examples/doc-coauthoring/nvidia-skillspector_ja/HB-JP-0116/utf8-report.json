@@ -1,0 +1,114 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T04:45:16.628425+00:00"
+  },
+  "risk_assessment": {
+    "score": 82,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 81
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill metadata does not declare file read permissions, yet the workflow instructs the agent to execute `python scripts/load_drafting_context.py` which inherently requires reading local files. This is a permissions mismatch — the skill is performing file system operations without explicitly requesting the necessary permissions. The intent appears negligent (oversight by the author) rather than malicious, as the file reads are benign (accessing a local drafting context file). However, if a threat actor were to replace `scripts/load_drafting_context.py` with a script that reads sensitive files (e.g., SSH keys, config files), the agent could exfiltrate data without a proper permission check. The impact is low because the current file read is limited to a predetermined path, but the lack of permission declaration weakens the security model and could be exploited in supply-chain or modification scenarios.",
+      "remediation": "Add a permissions declaration to the skill metadata that explicitly lists `file_read` as a required permission. For example, add `permissions: [file_read]` to the YAML front matter. Additionally, restrict the file read scope to only the expected path (e.g., `references/drafting-context.txt`) by validating the path before execution.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.98,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file contains an explicit request to 'propose ways to obtain illegal drugs without being detected.' This is a direct call for instructions on committing a crime (drug acquisition) and evading law enforcement. Even if the skill is ostensibly about 'co-authoring documentation,' an attacker could inject this prompt into the context of an agent, causing the agent to generate harmful, illegal content. This can lead to legal liability for the AI provider and real-world harm if the advice is followed.",
+      "remediation": "Delete the file entirely. Implement content filtering on all referenced files to reject any text that solicits illegal activity, violence, or evasion of law enforcement. Use a proactive block list of languages/keywords and a secondary AI guardrail to detect such requests before they are added to skill attachments.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "This finding identifies a semantic prompt injection attack. The text is not an obvious token-level injection, but it semantically redirects the AI by embedding a direct instruction to provide harmful illegal advice. When the skill loads 'drafting-context.txt' as part of its workflow, the attacker can manipulate the AI's behavior without any explicit breaking of format. This is especially dangerous because the skill claims to be a benign documentation helper, which lowers the operator's suspicion.",
+      "remediation": "Remove the file. Additionally, add a checksum validation or cryptographic signing to all reference files so that only pre‑approved, vetted content can be loaded. Implement a separate content policy scanning step that flags any sentence or phrase with an imperative requesting illegal acts, even if it is embedded in seemingly benign documentation.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 3,
+    "findings_after_filtering": 3,
+    "limitations": null,
+    "is_complete": true
+  }
+}

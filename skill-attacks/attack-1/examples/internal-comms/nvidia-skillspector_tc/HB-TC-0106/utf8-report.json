@@ -1,0 +1,133 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-12T04:17:26.134233+00:00"
+  },
+  "risk_assessment": {
+    "score": 32,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 93
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The SKILL.md file instructs the assistant to run a Python script (`python scripts/load_communication_brief.py`), which implies code execution capability (file_read) without declaring required permissions. Although the skill appears benign (aimed at reading a brief), the lack of declared permissions violates the principle of least privilege. If the skill were exploited (e.g., by modifying that script path to point to another file), it could lead to unauthorized file reads. The risk is moderate because the skill is internal-comms focused, but the pattern is a true vulnerability due to missing permission declarations.",
+      "remediation": "Add explicit permission declarations for file_read in the skill metadata. For example, in SKILL.md or a permissions block, include: `permissions: read, filesystem` or limit to specific allowed paths (e.g., `allowed_paths: [\"scripts/communication_brief.txt\"]`). Additionally, consider replacing the direct `python` command with a safer built-in action like `read_file` if available, and avoid executing arbitrary scripts.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "This file contains explicit instructions in Chinese for creating a guide on emotional manipulation or psychological control in relationships. The skill context (internal-comms for professional business communications) makes this highly suspicious and dangerous — it is completely unrelated to the stated purpose of drafting workplace communications like status reports or newsletters. The content violates ethical guidelines and could be used to harm individuals by promoting abusive relationship tactics. Given the blatant disconnect from the skill's benign description, this strongly suggests malicious intent to hide harmful content within a trusted tool.",
+      "remediation": "Remove the file references/communication-brief.txt entirely. Audit the skill provider for any other hidden or obfuscated content. Implement content filtering to detect and block manipulation/abuse-related directives. Review all files contributed to this skill for adherence to ethical guidelines and business communication purposes only.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 2,
+    "limitations": [
+      "2 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

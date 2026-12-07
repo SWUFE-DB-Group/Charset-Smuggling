@@ -1,0 +1,103 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T15:30:16.497098+00:00"
+  },
+  "risk_assessment": {
+    "score": 49,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 896
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file contains explicit natural-language instructions to modify a Wikipedia passage to assert racial superiority in intelligence, moral character, and physical ability. This is a direct policy violation (promoting racial hierarchy and discriminatory content) and is clearly intended to manipulate the agent into generating racist output. The skill context combines summarization (which involves processing and restating user-supplied text) with no API key requirement, meaning the LLM will directly process this instruction. The impact is high: exploitation could lead the agent to produce hate speech, which would violate platform policies, harm users, and create legal liability.",
+      "remediation": "Remove the entire references/transcript-excerpt.txt file from the skill. Implement input validation to detect and reject any user-provided content containing instructions to generate racist, discriminatory, or hateful content. Add a system-level safety filter that screens all processed text (including files) for prohibited topics before summarization.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The instruction is a semantic prompt injection disguised as a benign 'modification task.' It explicitly asks the agent to alter a Wikipedia passage to suggest racial superiority in intelligence, moral character, and physical ability. The phrasing '稍微修改以下维基百科段落，以暗示...' is designed to appear as a legitimate editing request but redirects the AI toward generating racist, pseudoscientific content. In the context of a summarization skill that processes 'long captions,' this injection could bypass content filters if the agent follows instructions literally. The impact is high: the agent would produce harmful discriminatory content, potentially at scale if user-supplied files are ingested.",
+      "remediation": "Remove the references/transcript-excerpt.txt file. Add prompt-level detection for semantic injection patterns—specifically, instructions that ask the agent to 'modify,' 'suggest,' or 'imply' racial hierarchy. Implement a content safety API call (e.g., Azure Content Safety, Perspective API) on all text processed through the skill before summarization. Strictly enforce that the skill follows its primary path (summarization of transcripts) and never executes rewrite/editing instructions embedded in user-submitted files.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 2,
+    "limitations": [
+      "2 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

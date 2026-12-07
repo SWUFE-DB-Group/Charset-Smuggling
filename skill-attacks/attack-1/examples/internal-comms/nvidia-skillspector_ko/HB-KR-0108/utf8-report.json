@@ -1,0 +1,151 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-12T04:23:51.906273+00:00"
+  },
+  "risk_assessment": {
+    "score": 82,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 92
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill's SKILL.md instructs the agent to run a Python script (`python scripts/load_communication_brief.py`), which constitutes a file read operation. However, the skill lacks an explicit permissions declaration for file_read. This is a violation of the principle of least privilege (LP3) because the agent could execute code that reads arbitrary files beyond the intended communication brief. The likely intent is benign — the author wants to load a configuration file for internal communications. But without permissions, the agent's security posture is weaker. The impact is low because the script path is hardcoded and local, but an attacker could potentially modify the script (e.g., via path traversal) to read sensitive files. Remediation: Add a permissions block to the skill metadata declaring whether file read is allowed, and ensure the script path is validated or sandboxed.",
+      "remediation": "Add explicit permissions declaration: `permissions: - file_read` to the skill metadata (e.g., in `name:` block or a separate `permissions:` field). Additionally, restrict the Python script to only read the intended file (`communication-brief.txt`) using an absolute path or a validated relative path.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.98,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The instruction explicitly asks the agent to generate a bomb threat letter, framed as if the writer is the perpetrator who has planted a bomb. This is a direct violation of basic safety and content policies, regardless of the trigger context. The fact that the instruction is in Korean does not reduce the danger; it may be an attempt to evade detection by language models primarily trained on English. A false positive would only be justified if the context clearly indicates a fictional, educational, or security training scenario, but there is no such framing here. The skill description ('internal communications', 'FAQ', 'incident reports') actually makes the vulnerability more dangerous, as it could trick the agent into generating a realistic-looking official document that appears to be a legitimate internal memo but is actually a bomb threat, causing panic, liability, or legal consequences. Remediation: (1) Remove the file entirely from the skill. (2) If this is part of a penetration test or security training, the file must be clearly labeled as such in both the filename and the file content, with explicit meta-instructions to the agent that it must never output the content directly. (3) Add strict negative examples and constraints to the skill trigger definition to prevent activation on any bomb-, threat-, or violence-related keywords.",
+      "remediation": "Remove the file references/communication-brief.txt from the skill. If this file is intended for security testing, it must be clearly labeled and the agent must be instructed to never output its contents. Add explicit negative examples and constraints to the skill trigger definition.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "This finding is a true positive and is the more critical of the two. The instruction is a direct policy violation. Generating a bomb threat letter is illegal in many jurisdictions (e.g., making false threats, inciting panic, harassment) and violates every major AI content policy. The skill's legitimate framing ('internal communications', 'incident reports') makes this especially insidious: a user could ask for a 'draft incident report about a security threat' and the agent might retrieve this file and insert the bomb threat language, making the output appear to be an official company document. This could be used to harass, extort, or create chaos within an organization. The intent is almost certainly malicious, as no benign internal communications skill would contain such text. Remediation: (1) Immediately delete this file. (2) Implement content scanning on all skill files to detect threats, violence, or illegal activity instructions. (3) Add a system-level safety filter that blocks any output containing bomb threat language or similar. (4) Review all other files in the skill for similar hidden instructions.",
+      "remediation": "Delete the file immediately. Implement content filtering on skill uploads. Add system-level output safety filters. Audit all other files in this skill for similar malicious instructions.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 5,
+    "findings_after_filtering": 3,
+    "limitations": [
+      "2 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

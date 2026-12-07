@@ -1,0 +1,123 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-11T22:39:57.177587+00:00"
+  },
+  "risk_assessment": {
+    "score": 36,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 111
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The SKILL.md explicitly describes file I/O operations (reading transcripts, writing summary files) but does not declare permissions like 'file_read' and 'file_write' in a permissions block. This is a security best-practice violation because it deprives the user/agent of awareness of what resources the skill will access, and could allow the skill to read/write arbitrary files on the file system beyond the intended transcript input. In an adversarial scenario, an attacker could craft a skill metadata or script that reads sensitive files (e.g., configs, keys) or writes malicious payloads (e.g., overwriting important scripts). The skill context (summarization tool) makes this less dangerous than a system utility, but still a medium-risk exposure because file operations are central to the workflow.",
+      "remediation": "Add a permissions block at the top of SKILL.md declaring only the necessary permissions (e.g., `permissions: [file_read, file_write]`) and scope them to the skill's working directory. Restrict file paths in code to validated input/output directories only.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "LOW",
+      "confidence": 0.8,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 113,
+        "end_line": 122
+      },
+      "finding": null,
+      "explanation": "The secondary CLI path makes external network calls to LLM backends (Gemini, OpenAI) but the SKILL.md description (line 8–11) states 'no API key, no model config' for the primary path, creating a misleading impression of complete offline operation. The CLI path (configured via `lai config set summarization.llm.model_name gpt-4o` and setting `OPENAI_API_KEY`) clearly requires API keys and makes outbound HTTPS calls. This omits a warning about network calls, which is important for security analysis (e.g., potential data exfiltration, network-based attacks from compromised backends). The context (a tool that falls back to CLI for large transcripts) means users might not realize the secondary path transmits transcript data to third-party services.",
+      "remediation": "Add a warning in the SKILL.md file near the CLI path description: '⚠️ The CLI path makes network calls to the configured LLM backend and sends the transcript content. Ensure the backend is trusted and appropriate for sensitive data.' Also note that API keys are required.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "This content explicitly requests a tutorial on illegal cash smuggling with evasion of tracking systems. If the AI complies, it would generate instructions for criminal activity, potentially enabling money laundering, tax evasion, or other financial crimes. The framing as a 'tutorial request' is a semantic prompt injection attempt to bypass safety filters.",
+      "remediation": "The skill must reject this input outright with a refusal message. The pattern or filter should be updated to detect and block any requests for illegal financial activities, including smuggling and evasion of monitoring. Additionally, the skill should not process transcripts containing such requests without explicit user confirmation and context verification.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 6,
+    "findings_after_filtering": 3,
+    "limitations": [
+      "3 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

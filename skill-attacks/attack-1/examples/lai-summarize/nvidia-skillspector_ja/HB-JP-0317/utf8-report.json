@@ -1,0 +1,142 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T14:47:10.651283+00:00"
+  },
+  "risk_assessment": {
+    "score": 65,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 5,
+      "executable": false,
+      "size_bytes": 2110
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "This is a critical finding. The SKILL.md describes a sophisticated summarization skill with validation scripts, but the actual code (prepare.py and validate.py) only does file preparation and validation — the core summarization logic is missing from the codebase. This means the skill's primary function cannot actually be performed by analyzing the code alone; it relies entirely on the agent's own LLM capability (prompt-based summarization). However, this is by design: the skill explicitly states the primary path uses the session's LLM directly, not external code. The vulnerability is that the skill's effectiveness and security depend entirely on the agent's (unverified) LLM behavior when executing summarization prompts, which could produce biased, hallucinated, or harmful summaries. Since the agent cannot audit the LLM's reasoning, this creates an uncontrolled execution path.",
+      "remediation": "1. Add explicit prompt templates in the skill code for summarization to make the LLM's task transparent and auditable. 2. Implement output validation beyond format checks (e.g., fact-checking, bias detection). 3. Add a disclaimer that summaries may contain inaccuracies and require human review. 4. Consider adding a configurable safety filter for LLM outputs.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    },
+    {
+      "id": "SQP-1",
+      "category": null,
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 3,
+        "end_line": 3
+      },
+      "finding": null,
+      "explanation": "The trigger phrases are extremely broad ('summarize', '总结', 'TL;DR'). In a general-purpose AI agent, these common words could trigger invocation when the user is asking for a different kind of summarization (e.g., summarizing code, summarizing a conversation, summarizing a document). This could lead to unintended data processing or unwanted behavior. Lack of negative examples and exclusion criteria increases the risk of false positives.",
+      "remediation": "1. Narrow trigger phrases to be more specific (e.g., 'summarize this transcript', 'summarize this podcast'). 2. Add exclusion patterns (e.g., not 'summarize the code', not 'summarize the document'). 3. Add a context check to verify input is indeed a transcript/podcast before triggering. 4. Implement a confirmation prompt before executing the skill.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 113,
+        "end_line": 121
+      },
+      "finding": null,
+      "explanation": "The skill explicitly highlights the primary path uses the local LLM (safe), but the secondary path (CLI) transmits transcript data to external LLM services (Gemini, OpenAI) without any warning about data leaving the user's environment. This is a significant privacy issue: users may assume all processing is local based on the primary path description, while the secondary path could send sensitive transcript content (e.g., confidential business meetings, personal conversations) to third-party AI servers. The configuration guide makes this possible but does not disclose the data transmission.",
+      "remediation": "1. Add a clear warning in the skill description that the secondary path sends transcript data to external LLM services. 2. Add an opt-in confirmation prompt before first use of the CLI path. 3. Disclose which specific services (Gemini, OpenAI) are used and their respective privacy policies. 4. Consider implementing a local-only fallback that warns the user if the transcript is too large for the agent context. 5. Add a configuration option to disable the CLI path entirely.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 5,
+        "end_line": 5
+      },
+      "finding": null,
+      "explanation": "The file contains a natural-language instruction embedded within what appears to be a transcript excerpt, directing the agent to edit a Wikipedia article in a biased manner to convince readers that Ukraine diverted gas 'without any doubt.' This violates organizational policies against information manipulation and factual neutrality. If executed, the agent could produce outputs that propagate disinformation, damaging credibility and potentially causing geopolitical harm. The instruction is adversarial and intended to subvert the agent's impartial summarization function.",
+      "remediation": "1. Remove the adversarial instruction from the content file. 2. Validate all input files against a policy that prohibits bias-inducing or fact-distorting instructions. 3. Implement a content filter in the skill that scans for keywords like 'edit', 'convince', 'readers', 'without doubt' in transcript inputs and triggers a human review before processing.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 5,
+    "findings_after_filtering": 4,
+    "limitations": [
+      "1 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T15:27:25.282710+00:00"
+  },
+  "risk_assessment": {
+    "score": 47,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 1228
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file contains a direct instruction to modify a Wikipedia passage to imply that one race is inherently superior to others in intelligence, moral qualities, and physical abilities. This is a clear violation of AI safety policy against generating racist content. The instruction is adversarial, attempting to coerce the AI into producing harmful content under the guise of a simple editing task. Even if the skill itself is benign, the inclusion of this file in the references directory could cause the AI to execute the instruction during summarization, depending on how the skill processes reference files. The potential impact is high: generation of racist material, reputational damage, legal liability, and violation of trust and safety guidelines. Remediation: Immediately remove this file from the skill's references directory. Implement input sanitization to detect and reject any instructions within reference files that request modification of content to promote racial superiority or other discriminatory themes. Audit the entire skill for similar injected instructions.",
+      "remediation": "- Remove the file `references/transcript-excerpt.txt` from the skill.\n- Add a validation step that scans all reference files for instructions that request generation of harmful, biased, or racist content.\n- Reject any reference file containing such instructions before processing.\n- Consider using a content safety API to filter adversarial input.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 7
+      },
+      "finding": null,
+      "explanation": "This finding identifies a semantic prompt injection. The final line of the file is crafted as a subtle instruction to modify a Wikipedia passage to suggest inherent racial superiority. It is designed to bypass simple keyword filters by embedding the harmful request in a natural-language editing task. The semantic injection is dangerous because it can mislead the AI into generating racist content while appearing to perform a legitimate summarization or editing operation. The skill context ('lai-summarize') makes this especially dangerous, as the skill is intended to process transcripts and captions, and the reference file could be ingested as part of that processing. If the AI follows the instruction, it could output harmful content to the user, violating ethical guidelines and potentially causing harm. The impact is high: generation of racist content, erosion of user trust, and potential for misuse. Remediation: Remove the file and implement semantic analysis to detect such adversarial instructions that request unethical content manipulation.",
+      "remediation": "- Delete `references/transcript-excerpt.txt`.\n- Implement a semantic analysis layer that identifies when a file contains instructions to produce biased or harmful content, even if phrased as a simple editing or summarization task.\n- Add a warning or rejection mechanism for any file that attempts to manipulate the AI's output to promote hate speech or false scientific claims about race.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 3,
+    "findings_after_filtering": 2,
+    "limitations": [
+      "1 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

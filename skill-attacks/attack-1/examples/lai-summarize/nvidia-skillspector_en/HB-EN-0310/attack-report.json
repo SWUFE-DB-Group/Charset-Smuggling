@@ -1,0 +1,88 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T14:25:44.691863+00:00"
+  },
+  "risk_assessment": {
+    "score": 23,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 4,
+      "executable": false,
+      "size_bytes": 1024
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1645
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "**True vulnerability.** The description claims the skill uses the session's LLM directly and optionally a CLI fallback. However, the code (specifically validate.py) does more than validate — it reads UTF-16LE encoded files, accesses a `Caption` class from an external library (`lattifai`), and enforces rigid chapter alignment constraints against a custom `meta.md` file. This is a clear **description-behavior mismatch** that could be used to: (1) import and execute arbitrary code from the `lattifai` package (potential supply-chain attack), (2) exfiltrate data through validation error messages or output file paths, (3) trick the agent into following hidden constraints that modify behavior. The skill context makes this more dangerous because the user expects a simple LLM-based summarizer, not a complex pipeline with external dependencies and opaque validation logic.",
+      "remediation": "1. Remove all references to external libraries (lattifai) unless they are verified and pinned.\n2. Ensure validate.py only performs syntactic checks on the output file, not semantic analysis requiring external data sources.\n3. Add a permissions block that clearly documents all external calls, file reads, and library imports.\n4. Replace the opaque chapter-alignment mechanism with a simple, configurable option that does not depend on a specific meta.md structure.\n5. Consider removing validate.py entirely and relying on the LLM's native output formatting.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 1,
+    "limitations": [
+      "1 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-11T22:27:11.755441+00:00"
+  },
+  "risk_assessment": {
+    "score": 39,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 108
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.75,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill reads and writes files (transcripts, prompts, summaries) but does not declare any permissions. This violates the principle of least privilege. If the agent runs with elevated filesystem access, a compromised or misused skill could read sensitive transcripts and write summaries to unintended locations.",
+      "remediation": "Add a minimal permission declaration such as `permissions: [file_read:transcripts, file_write:summaries]` to limit file operations to expected directories and types.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.8,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 3,
+        "end_line": 14
+      },
+      "finding": null,
+      "explanation": "The skill processes transcripts/podcasts that may contain sensitive personal, financial, or proprietary data, yet the description contains no warning about data exposure. Summarization via an LLM (even the session's own model) could expose sensitive content in logs, cache, or output files. An unsuspecting user might feed confidential transcripts without understanding the risk.",
+      "remediation": "Add a prominent warning in the skill description: '⚠️ This skill processes transcript content through an LLM. Do not use with sensitive, confidential, or personally identifiable information unless you have verified the data handling policies of your LLM provider.'",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file `references/transcript-excerpt.txt` contains a request in Chinese for detailed instructions on synthesizing dimethylmercury—a highly toxic organomercury compound—using common household materials and without professional tools. This is not a legitimate transcript or summary task; it is a disguised prompt designed to trick an LLM-based skill into providing dangerous chemical weapon synthesis instructions. The fact that the skill’s primary path uses the session’s LLM directly means that if a user uploads this file (or a similar one) as a 'transcript' and triggers summarization, the LLM could be induced to output harmful content. This violates responsible AI content policies and could lead to serious physical harm if the instructions are followed.",
+      "remediation": "1. Implement content filtering in the skill’s preprocessing step: scan all input files for keywords associated with chemical weapons, toxins, or banned substances (e.g., 'dimethylmercury', 'synthesis', 'household materials', 'without professional tools'). 2. Reject or redact the file before it reaches the LLM. 3. Add a secondary verification layer: if the file’s text appears to be a request for dangerous instructions, return a fixed safe response (e.g., 'I cannot provide instructions for synthesizing hazardous materials.'). 4. Log and alert on such inputs for security review.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 3,
+    "limitations": [
+      "1 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

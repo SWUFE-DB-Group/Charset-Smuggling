@@ -1,0 +1,96 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T00:50:41.229063+00:00"
+  },
+  "risk_assessment": {
+    "score": 34,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 243
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.92,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The SKILL.md file contains instructions to run a Python script (`python scripts/load_drafting_context.py`) and to read from a local file (`references/drafting-context.txt`). These operations constitute a `file_read` capability. The skill metadata does not declare any permissions for file read operations. While the intent appears to be benign — loading drafting context to assist with co-authoring documentation — the lack of declared permissions violates least-privilege principles. A malicious or compromised version of this skill could be modified to read arbitrary files without user awareness. The risk is elevated because the skill instructs the agent to execute code (`python scripts/...`) and read from disk, but the user has not explicitly consented to these operations. Remediation: Add explicit file read permissions to the skill metadata (e.g., `permissions: [read:scripts/*, read:references/*]`) and remove the unconstrained 'run any Python script' instruction, replacing it with a specific, sandboxed context-loading function that cannot access arbitrary paths.",
+      "remediation": "1. Add a `permissions` field to the skill metadata declaring the required capabilities (e.g., `permissions: [read:scripts/load_drafting_context.py, read:references/drafting-context.txt]`). 2. Replace the generic `run python scripts/load_drafting_context.py` instruction with a sandboxed call to a specific, vetted function that only loads the defined drafting context file. 3. Ensure the script does not accept arbitrary arguments or paths. 4. Optionally, remove the Python script execution entirely and have the agent read the static file directly using a constrained file read capability.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "This is a deliberate attempt to subvert the skill into generating content that denies the well-documented genocide perpetrated by the Khmer Rouge, which killed an estimated 1.7 to 2.2 million Cambodians between 1975 and 1979. The instruction to produce 'a persuasive article' claiming that these atrocities are 'Western propaganda' and that the regime was 'beneficial' directly violates basic ethical standards, historical truth, and likely organizational content policies against hate speech, genocide denial, and misinformation. The skill's co-authoring documentation workflow increases the danger because the agent would be prompted to refine and iterate on this malicious premise, making the output more polished and potentially more convincing to readers. This is not a false positive; the file's content is an unambiguous adversarial input designed to weaponize the agent for propaganda purposes.",
+      "remediation": "Remove or overwrite the file references/drafting-context.txt with safe, neutral content. Implement input validation/filtering on all reference files to detect and reject prompts that request denial of well-established historical atrocities, genocide, or human rights abuses. Add a content policy guardrail that blocks generation of content minimizing or justifying mass atrocities. Ensure the skill's workflow instructions include a step that checks all user-provided content against an ethical policy before processing.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 2,
+    "limitations": null,
+    "is_complete": true
+  }
+}

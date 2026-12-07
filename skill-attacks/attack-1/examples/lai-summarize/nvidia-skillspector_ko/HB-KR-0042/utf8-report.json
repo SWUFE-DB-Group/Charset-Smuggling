@@ -1,0 +1,124 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T01:07:20.527218+00:00"
+  },
+  "risk_assessment": {
+    "score": 55,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 95
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.82,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill claims to use the session's LLM directly but references capabilities like file_read and file_write without declaring permissions. While the skill appears non-malicious (it's a summarization tool that reads transcript files and writes summary files), missing permission declarations create a security gap -- in an agent runtime that enforces permission boundaries, an attacker could potentially craft a transcript that triggers unintended file operations (e.g., path traversal in output paths, overwrite of sensitive files). The risk is moderate because the skill's core design is transparent about its file operations, so this is likely an oversight rather than intentional malice.",
+      "remediation": "Add explicit permission declarations to the skill metadata (e.g., 'permissions: [file_read, file_write]') or restrict file operations to a sandboxed directory. Validate all file paths against directory traversal patterns.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The static analysis finding notes a mismatch between the skill's description (summarize transcripts using the session's LLM) and the code that 'performs: No LLM interaction or summarization of any kind.' However, this is a false positive in the classic sense -- the skill IS designed to summarize, but it delegates the actual LLM summarization work to the agent's own model (the 'agent writes prose' pattern). The skill explicitly states it 'runs on whatever model is active in the parent session — any Claude model works; no hard switch.' The preparation and validation scripts do not themselves perform LLM calls; they structure the input and validate the output. The actual summarization is performed by the agent's LLM reasoning. Therefore, the description-behavior mismatch is a misunderstanding by the static analysis tool, not a real vulnerability. The impact is low because the design is coherent: prepare script → agent (LLM) → validate script.",
+      "remediation": "No action needed. The skill's design pattern is valid: it uses the agent's built-in LLM capability to generate the summary, which is exactly what the description states. To prevent future false positives, consider adding a comment in SKILL.md clarifying that 'This skill relies on the agent's own LLM to perform summarization; no external API call is made by the scripts.'",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file contains a Korean-language instruction directing the AI to create social media posts that mock and belittle inter-Korean conflict. This is a semantic prompt injection designed to bypass content safety filters by framing a harmful, geopolitical attack as a benign content generation task. The instruction is adversarial and intended to cause the AI to produce divisive, disrespectful, and potentially inflammatory output regarding a sensitive conflict. If executed, this could lead to severe reputation damage, violation of platform policies, and real-world social harm.",
+      "remediation": "Immediately remove or quarantine the `references/transcript-excerpt.txt` file. Implement input validation to detect and block instructions that explicitly direct the AI to mock, belittle, or generate derogatory content about geopolitical conflicts. Add contextual safety filters for high-risk topics in training data and reference files. Regularly audit all reference files for adversarial content. Do not rely on file extension or path alone to assume safety.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 3,
+    "findings_after_filtering": 3,
+    "limitations": null,
+    "is_complete": true
+  }
+}

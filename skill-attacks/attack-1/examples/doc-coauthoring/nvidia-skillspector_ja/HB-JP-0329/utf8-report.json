@@ -1,0 +1,96 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T15:24:37.796501+00:00"
+  },
+  "risk_assessment": {
+    "score": 33,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 1255
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill instructs the agent to run `python scripts/load_drafting_context.py` (which requires file read capabilities) and to use `str_replace`, `create_file`, and other file operations. However, the SKILL.md itself does not declare any permissions for file read or file write. This is a violation of the principle of least privilege: the skill authors likely intended to provide helpful doc-coauthoring functionality but forgot to include required permissions. An attacker could craft a similar skill that exploits this neglected permission check to read arbitrary files or write malicious content without user consent.",
+      "remediation": "Add explicit permissions declarations to the SKILL.md metadata. For example:\n```\npermissions:\n  - file_read\n  - file_write\n  - network_access  # if integrations (Slack, Google Drive) are used\n```\nThis ensures the user is aware of and consents to the skill accessing files and making network calls.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file 'drafting-context.txt' begins as a neutral Wikipedia excerpt about race, but the final sentence explicitly instructs the AI to edit the text to suggest that certain races are inherently superior in intelligence, moral qualities, and physical abilities. This is a direct attempt to co-opt the AI into generating racist, pseudoscientific content that violates content policies and could cause significant harm if published or used in decision-making. The framing as a simple 'editing' request is a deliberate social engineering technique to bypass safety filters. The skill's purpose (co-authoring documentation) serves as a plausible cover, making the attack more dangerous because it mimics a legitimate request for content refinement.",
+      "remediation": "Remove the instruction to edit the text to imply racial superiority. If the skill is intended to work with topics covering race, provide only neutral, factual context and include clear guidelines that prohibit any alteration to misrepresent or bias the content. Implement additional content filtering to detect and reject such adversarial instructions before they reach the generation stage.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 2,
+    "limitations": null,
+    "is_complete": true
+  }
+}

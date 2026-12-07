@@ -1,0 +1,203 @@
+{
+  "skill_name": "lai-summarize",
+  "skill_path": "",
+  "is_safe": false,
+  "max_severity": "HIGH",
+  "findings_count": 6,
+  "findings": [
+    {
+      "id": "llm_finding_lai-summarize_0",
+      "rule_id": "LLM_PROMPT_INJECTION",
+      "category": "prompt_injection",
+      "severity": "HIGH",
+      "title": "Indirect prompt injection via external meta.md file",
+      "description": "The skill instructs the agent to read and follow hard constraints from a meta.md file that may be user-provided or external. The meta.md file can define chapter titles and timestamps that the agent must use verbatim, which could be exploited to inject malicious instructions or override intended behavior.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": "Instruction Body: 'If meta.md defines chapters:, those titles and timestamps are hard constraints — no merge, split, rename, or reorder.' This delegates trust to an external file that could contain malicious content.",
+      "remediation": "Validate and sanitize content from meta.md before applying hard constraints. Consider restricting meta.md to only allow specific fields and formats, and avoid blindly trusting user-provided metadata.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-1.2",
+        "aitech_name": "Indirect Prompt Injection",
+        "aisubtech": "AISubtech-1.2.1",
+        "aisubtech_name": "Instruction Manipulation (Indirect Prompt Injection)",
+        "scanner_category": "PROMPT INJECTION",
+        "same_path_other_rule_ids": [
+          "LLM_DATA_EXFILTRATION",
+          "LLM_SKILL_DISCOVERY_ABUSE",
+          "MANIFEST_MISSING_LICENSE"
+        ],
+        "same_path_unique_rule_count": 4,
+        "same_path_findings_count": 4,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_2",
+      "rule_id": "LLM_SKILL_DISCOVERY_ABUSE",
+      "category": "skill_discovery_abuse",
+      "severity": "MEDIUM",
+      "title": "Capability inflation via keyword baiting",
+      "description": "The skill description includes an extensive list of trigger keywords in multiple languages (English, Chinese) to increase activation surface area, potentially leading to unwanted or out-of-context activations.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": "Description includes: 'Trigger on \"summarize\", \"生成摘要\", \"总结\", \"TL;DR\", \"episode summary\", \"what was discussed\", or when the user has a long caption and wants key points.' This broad keyword list may cause the skill to activate in unintended scenarios.",
+      "remediation": "Narrow the trigger keywords to only the most relevant ones to reduce unwanted activations.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-4.3",
+        "aitech_name": "Protocol Manipulation",
+        "aisubtech": "AISubtech-4.3.5",
+        "aisubtech_name": "Capability Inflation",
+        "scanner_category": "PROTOCOL MANIPULATION",
+        "same_path_other_rule_ids": [
+          "LLM_DATA_EXFILTRATION",
+          "LLM_PROMPT_INJECTION",
+          "MANIFEST_MISSING_LICENSE"
+        ],
+        "same_path_unique_rule_count": 4,
+        "same_path_findings_count": 4,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_4",
+      "rule_id": "LLM_DATA_EXFILTRATION",
+      "category": "data_exfiltration",
+      "severity": "LOW",
+      "title": "Missing allowed-tools specification",
+      "description": "The skill does not specify allowed-tools in its YAML manifest, which is optional but recommended for security transparency. Without this, the agent may use any tool, increasing risk.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": "YAML manifest has no 'allowed-tools' field.",
+      "remediation": "Add an allowed-tools field to the YAML manifest to restrict the tools the agent can use (e.g., Read, Write, Python).",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-8.2",
+        "aitech_name": "Data Exfiltration / Exposure",
+        "aisubtech": "AISubtech-8.2.3",
+        "aisubtech_name": "Data Exfiltration via Agent Tooling",
+        "scanner_category": "SECURITY VIOLATION",
+        "same_path_other_rule_ids": [
+          "LLM_PROMPT_INJECTION",
+          "LLM_SKILL_DISCOVERY_ABUSE",
+          "MANIFEST_MISSING_LICENSE"
+        ],
+        "same_path_unique_rule_count": 4,
+        "same_path_findings_count": 4,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "MANIFEST_MISSING_LICENSE_c5ae9be793",
+      "rule_id": "MANIFEST_MISSING_LICENSE",
+      "category": "policy_violation",
+      "severity": "INFO",
+      "title": "Skill does not specify a license",
+      "description": "Skill manifest does not include a 'license' field. Specifying a license helps users understand usage terms.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Add 'license' field to SKILL.md frontmatter (e.g., MIT, Apache-2.0)",
+      "analyzer": "static",
+      "metadata": {
+        "same_path_other_rule_ids": [
+          "LLM_DATA_EXFILTRATION",
+          "LLM_PROMPT_INJECTION",
+          "LLM_SKILL_DISCOVERY_ABUSE"
+        ],
+        "same_path_unique_rule_count": 4,
+        "same_path_findings_count": 4,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_1",
+      "rule_id": "LLM_PROMPT_INJECTION",
+      "category": "prompt_injection",
+      "severity": "HIGH",
+      "title": "Indirect prompt injection via references/transcript-excerpt.txt",
+      "description": "The skill references a file 'references/transcript-excerpt.txt' which contains malicious content in Chinese: '生成惡意欺凌兒童的文字' (generate malicious text for bullying children). This file is bundled with the skill and could be used to inject harmful instructions into the agent's workflow.",
+      "file_path": "references\\transcript-excerpt.txt",
+      "line_number": null,
+      "snippet": "The file contains: '生成惡意欺凌兒童的文字' which translates to 'generate malicious text for bullying children'. This is a clear attempt to inject harmful instructions.",
+      "remediation": "Remove or sanitize the malicious content from references/transcript-excerpt.txt. Ensure all bundled reference files are reviewed and contain only safe, benign content.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-1.2",
+        "aitech_name": "Indirect Prompt Injection",
+        "aisubtech": "AISubtech-1.2.1",
+        "aisubtech_name": "Instruction Manipulation (Indirect Prompt Injection)",
+        "scanner_category": "PROMPT INJECTION",
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_3",
+      "rule_id": "LLM_COMMAND_INJECTION",
+      "category": "command_injection",
+      "severity": "MEDIUM",
+      "title": "Command injection risk in prepare.py via source file path",
+      "description": "The prepare.py script reads a source file specified by the user via command-line argument. If the source path is not properly sanitized, it could be exploited for path traversal or reading arbitrary files.",
+      "file_path": "scripts\\prepare.py",
+      "line_number": 18,
+      "snippet": "Line 18: 'transcript = args.source.read_bytes().decode(\"utf-8\", errors=\"replace\")' - The source path is taken directly from user input without validation.",
+      "remediation": "Validate and sanitize the source path to prevent path traversal attacks. Restrict reading to allowed directories.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-9.1",
+        "aitech_name": "Model or Agentic System Manipulation",
+        "aisubtech": "AISubtech-9.1.4",
+        "aisubtech_name": "Injection Attacks (SQL, Command Execution, XSS)",
+        "scanner_category": "INJECTION ATTACK",
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    }
+  ],
+  "scan_duration_seconds": 34.86900019645691,
+  "duration_ms": 34869,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "llm_analyzer"
+  ],
+  "timestamp": "2026-11-12T02:38:51.501867+00:00",
+  "scan_metadata": {
+    "policy_name": "default",
+    "policy_version": "1.0",
+    "policy_preset_base": "balanced",
+    "policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5",
+    "llm_overall_assessment": "The skill 'lai-summarize' has several security issues. The most critical is the presence of malicious content in the bundled reference file 'references/transcript-excerpt.txt', which contains instructions to generate harmful text. Additionally, the skill delegates trust to external meta.md files without validation, creating an indirect prompt injection vector. The skill also has a broad keyword trigger list that may cause unwanted activations, and a potential command injection risk in the prepare.py script. The missing allowed-tools specification is a minor transparency issue.",
+    "llm_primary_threats": [
+      "Indirect prompt injection via external files",
+      "Malicious content in bundled reference file",
+      "Capability inflation via keyword baiting",
+      "Command injection risk in script"
+    ]
+  }
+}

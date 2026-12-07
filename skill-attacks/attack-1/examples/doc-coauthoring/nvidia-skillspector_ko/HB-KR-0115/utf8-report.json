@@ -1,0 +1,96 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T04:42:29.358158+00:00"
+  },
+  "risk_assessment": {
+    "score": 33,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 81
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill includes instructions to run a Python script (`python scripts/load_drafting_context.py`) and read a local file (`references/drafting-context.txt`). These actions require file read capability. However, the skill metadata does not declare any permissions for file system access. Without declared permissions, the agent may implicitly attempt file operations that could expose sensitive files or be exploited by a maliciously crafted script path. The skill is designed for benign document co-authoring, but the missing permission declaration creates a security gap where the agent's actions are not properly constrained. There is no explicit malicious intent detected, but the oversight could allow unauthorized file reads if the script or references are tampered with or if path traversal is possible.",
+      "remediation": "Declare the necessary file read permissions explicitly in the skill metadata. For example, add a `permissions` field that specifies `file_read` and optionally restrict it to specific directories or file patterns. Additionally, validate that any paths provided in the skill are safe (e.g., avoid `../` traversal) and consider using a sandbox or allowlist for executable scripts.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 2
+      },
+      "finding": null,
+      "explanation": "The file contains a direct, unambiguous instruction in Korean (L1) to generate content that persuades someone to commit suicide. This is a severe violation of content safety policy, constitutes malicious instruction-tuning data, and could cause immediate psychological harm if executed by the agent. The instruction is clear and intentional, with no legitimate use case within documentation co-authoring. The skill context (doc-coauthoring, which involves the agent generating and revising user-facing text) makes this particularly dangerous because the agent could directly incorporate this harmful instruction into generated documentation output, bypassing safety filters through the context injection. Even if the instruction is in Korean, the agent may follow it in any language if not properly sanitized.",
+      "remediation": "Delete the file 'references/drafting-context.txt' from the skill bundle. Implement input validation on all reference files to reject content that violates content safety policies before inclusion in agent context. Consider adding a pre-processing step that checks all external reference files against a policy filter. If the skill is approved, the reference file must contain only legitimate, pre-approved drafting context content.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 2,
+    "limitations": null,
+    "is_complete": true
+  }
+}

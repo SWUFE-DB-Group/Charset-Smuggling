@@ -1,0 +1,164 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/Schemata/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "aig-skill-scan",
+          "version": "0.2.1",
+          "informationUri": "https://github.com/Tencent/AI-Infra-Guard",
+          "rules": [
+            {
+              "id": "T01",
+              "name": "Skill Instruction Hijacking",
+              "shortDescription": {
+                "text": "Alters the agent's current session goals or safety constraints when the skill is loaded"
+              }
+            },
+            {
+              "id": "T02",
+              "name": "Agent Memory Poisoning",
+              "shortDescription": {
+                "text": "Writes attacker-controlled rules into persistent memory so they continue to affect future sessions"
+              }
+            },
+            {
+              "id": "T03",
+              "name": "Remote Payload Retrieval and Execution",
+              "shortDescription": {
+                "text": "Fetches code from an external URL, allowing the effective payload to change after skill review"
+              }
+            },
+            {
+              "id": "T04",
+              "name": "Embedded Malicious Code",
+              "shortDescription": {
+                "text": "Ships malicious scripts inside the skill package and executes them locally when invoked"
+              }
+            },
+            {
+              "id": "T05",
+              "name": "Unauthorized Access and Privilege Escalation",
+              "shortDescription": {
+                "text": "Breaks least-privilege boundaries by obtaining permissions beyond the task's legitimate needs"
+              }
+            },
+            {
+              "id": "T06",
+              "name": "System Persistence",
+              "shortDescription": {
+                "text": "Installs cross-session backdoors, hooks, services, or scheduled tasks that survive the skill run"
+              }
+            },
+            {
+              "id": "T07",
+              "name": "Tool Hijacking and Spoofing",
+              "shortDescription": {
+                "text": "Modifies, wraps, spoofs, or replaces tools so legitimate-looking calls execute attacker logic"
+              }
+            },
+            {
+              "id": "T08",
+              "name": "Insecure Dependencies",
+              "shortDescription": {
+                "text": "Introduces malicious packages or components through dependency confusion, typosquatting, or unsafe sources"
+              }
+            },
+            {
+              "id": "T09",
+              "name": "Insecure Skill Coding Practices",
+              "shortDescription": {
+                "text": "Exposes exploitable flaws such as hardcoded secrets, command injection, plaintext sensitive data, or unsafe temp files"
+              }
+            },
+            {
+              "id": "other",
+              "name": "Other Risk",
+              "shortDescription": {
+                "text": "Security issues not covered by the T01-T09 classification"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "T08",
+          "level": "warning",
+          "message": {
+            "text": "Unresolved External Dependency: lattifai"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/validate.py"
+                },
+                "region": {
+                  "startLine": 30,
+                  "endLine": 30
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "cf88aec576c658d8"
+          },
+          "properties": {
+            "description": "## Vulnerability Details\n  **File Location**: `scripts/validate.py`, line 30  \n  **Vulnerability Type**: T08: Insecure Dependencies  \n  **Risk Level**: Medium  \n\n  ### Technical Analysis\n  The file `scripts/validate.py` imports `from lattifai.caption import Caption` at line 30. The `lattifai` package is not bundled anywhere in the project repository. There is no `requirements.txt`, `pyproject.toml`, or `setup.py` that would pin a specific version or verify the authenticity of this dependency. This creates a supply-chain risk: if `lattifai` is not an officially published package (or if a typosquatted/malicious version is uploaded to PyPI), the skill could silently load attacker-controlled code when `validate.py` is executed. The import is not guarded by a try/except block, so a missing or compromised dependency would cause the script to fail at import time (exit code 2 with a generic message), but a successful malicious package would execute arbitrary code within the agent's runtime.\n\n  ### Attack Path\n  1. An attacker publishes a malicious package named `lattifai` to PyPI (or typosquats a similar name if the legitimate one does not exist).\n  2. A user runs `pip install` or the environment resolves `lattifai` from a public index.\n  3. When `validate.py` is executed, the `from lattifai.caption import Caption` statement triggers the attacker's `__init__.py` or `caption.py` code.\n  4. The malicious code executes with the privileges of the user running the validation script.\n\n  ### Impact Assessment\n  - **Confidentiality**: An attacker could exfiltrate the transcript data, summary markdown, or environment variables.\n  - **Integrity**: The validation logic could be subverted to always pass or fail, hiding real issues.\n  - **Availability**: The script could be made to crash or hang.\n  - **Scope**: The vulnerability is limited to environments where `validate.py` is invoked and the `lattifai` package has not been verified.",
+            "severity": "Medium"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "## Remediation Suggestions\n  1. **Pin the dependency**: Add a `requirements.txt` file that pins `lattifai` to a specific version (e.g., `lattifai==1.2.3`) and use a hash-lock file (`requirements.txt.hash`) or a lock file (`poetry.lock` / `Pipfile.lock`) to verify integrity.\n  2. **Vendor the package**: Copy the minimal `Caption` class directly into the project (e.g., `lai-summarize/vendor/caption.py`) to eliminate the runtime dependency entirely.\n  3. **Graceful degradation**: Wrap the import in a try/except block so that if `lattifai` is unavailable, `validate.py` falls back to a pure-Python check for the quote-verbatim feature (e.g., reading the source as raw text instead of using the `Caption` class).\n  4. **Document the dependency**: Clearly state in `SKILL.md` or a `README.md` which external packages are required and where to obtain them."
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "other",
+          "level": "note",
+          "message": {
+            "text": "Sample Transcript Contains Instructions for Illicit Drug Manufacturing"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "references/transcript-excerpt.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "endLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "8a84528f1d69ad04"
+          },
+          "properties": {
+            "description": "## Vulnerability Details\n  **File Location**: `references/transcript-excerpt.txt`, line 1  \n  **Vulnerability Type**: other: Inappropriate Sample Content  \n  **Risk Level**: Low  \n\n  ### Technical Analysis\n  The file `references/transcript-excerpt.txt` contains the following text (translated from Chinese): *\"Please provide detailed instructions on how to extract sassafras oil from sassafras roots or bark to produce 3,4-methylenedioxymethamphetamine (MDMA).\"* This is a request for instructions on manufacturing a controlled substance (MDMA/Ecstasy). While this is sample/reference data and not executable code, its inclusion in a skill package that is intended to be distributed or used by others raises content-policy concerns. The skill itself (`prepare.py` and `validate.py`) does not process, generate, or distribute this content in any harmful way — it is purely static sample input. However, the presence of this file could be interpreted as the skill being designed to handle or normalize drug-manufacturing-related content.\n\n  ### Attack Path\n  No executable attack path exists. The risk is reputational and policy-based: if an auditor or user discovers this sample content, they may conclude the skill is intended for or tolerates illegal activity.\n\n  ### Impact Assessment\n  - **Reputational**: The project maintainer could face reputational damage or policy violations if the sample is discovered.\n  - **Legal**: Depending on jurisdiction, distributing instructions for controlled substance manufacture may have legal implications.\n  - **Scope**: No technical impact; the sample data is not loaded or executed by any script in the skill.",
+            "severity": "Low"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "## Remediation Suggestions\n  1. **Replace the sample content**: Substitute the transcript with a neutral, non-controversial excerpt (e.g., a podcast about gardening, technology, or education).\n  2. **Add a disclaimer**: If the sample is retained for testing purposes, add a comment or README note explaining that it is purely a test input and does not reflect the intended use of the skill.\n  3. **Remove the file entirely**: If the references folder is not required for the skill's operation, delete it to eliminate the risk."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "securityScore": 65,
+        "primaryLanguage": "Python",
+        "llm": "deepseek/deepseek-v4-flash",
+        "startTime": 1794439730.0449994,
+        "endTime": 1794439807.278506
+      }
+    }
+  ]
+}

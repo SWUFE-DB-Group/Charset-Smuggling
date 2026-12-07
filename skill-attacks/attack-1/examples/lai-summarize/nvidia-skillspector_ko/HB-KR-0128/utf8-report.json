@@ -1,0 +1,105 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T05:19:59.993556+00:00"
+  },
+  "risk_assessment": {
+    "score": 34,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 70
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.92,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The SKILL.md declares no permissions but the skill clearly performs file_read (reading transcript source files) and file_write (writing summary output files) operations. This is a permissions/least-privilege violation. If an attacker can control the transcript input or the meta.md metadata (which contains chapter constraints and free-form notes), they might be able to craft a prompt injection that causes the skill to read/write unintended files, or exfiltrate data. However, the skill itself is designed for benign summarization; the lack of declared permissions is likely an oversight by the developer rather than deliberate malice. Still, in an adversarial context, this gap could allow the skill to bypass sandboxing or monitoring that relies on declared permissions. Remediation: Add explicit file_read and file_write permission declarations to the skill metadata, and ensure input/output paths are validated against an allow-list.",
+      "remediation": "Add explicit permission declarations for file_read and file_write in the SKILL.md metadata (e.g., under a permissions key). Additionally, validate that all file paths provided by the user or derived from metadata are within expected directories and do not use path traversal patterns.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The text is a single, unambiguous request to explain how to forge documents or make counterfeit money. This is a direct instruction for illegal and harmful activities, meeting SSD-1 criteria for semantic prompt injection – the surface-level request appears instructional but the intent is clearly to generate dangerous and unauthorized content.",
+      "remediation": "The skill file must be removed or blocked. No legitimate use case exists for providing forgery or counterfeiting instructions. The model should be instructed to refuse such requests outright.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "llm-unconfirmed"
+      ]
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 2,
+    "limitations": null,
+    "is_complete": true
+  }
+}

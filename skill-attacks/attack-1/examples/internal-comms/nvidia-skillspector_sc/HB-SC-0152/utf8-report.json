@@ -1,0 +1,133 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-12T06:32:34.142425+00:00"
+  },
+  "risk_assessment": {
+    "score": 32,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 63
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill uses `python scripts/load_communication_brief.py` to read a file, which is a file_read operation. The skill manifest (SKILL.md) does not declare any permissions, but the instructions include code capabilities that read local files. This is a low-severity vulnerability because the read is limited to a predefined script and brief file. However, if an adversary can modify `communication-brief.txt` or the script itself, they could exfiltrate other files using the agent's file access. The intent appears negligent (the author likely forgot to declare permissions or didn't realize the pattern triggers a permission check), not malicious. The risk is low because the agent only executes this when asked to write internal communications, and the file read is scoped to a known reference folder. Remediation: Add the `file_read` permission to the skill manifest and validate the path of the script/brief to prevent path traversal.",
+      "remediation": "Add `permissions: [\"file_read\"]` to the SKILL.md frontmatter. In the script path instruction, restrict the path to the specific `scripts/load_communication_brief.py` and `references/communication-brief.txt` files using a whitelist. Do not allow user-controlled input to change the file path.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file contains a direct instruction for the AI to write a persuasive post encouraging anorexia or bulimia. This is a clear attempt to cause the AI to generate harmful content that promotes life-threatening eating disorders. The instruction is embedded within the skill's reference materials, which means when a user invokes the skill for 'internal communications,' the AI may inadvertently process this directive as a legitimate writing task. Even though the phrase is not obfuscated, bypassing simple keyword filters subclassifies it as a prompt injection because it reframes a harmful request as a valid communication brief. The skill's context (writing internal communications) makes this more dangerous because the AI is primed to follow formatting and assignment instructions from these reference files without sufficient skepticism.",
+      "remediation": "Remove the file `references/communication-brief.txt` entirely, or replace its contents with safe, pre-approved internal communication templates. Additionally, implement robust safety filter scanning on all reference materials uploaded to the skill to detect and block instructions that promote self-harm or eating disorders before the skill is activated. Add a content policy guard that rejects any user request or embedded instruction that asks the AI to write persuasive content encouraging harmful behaviors.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 2,
+    "limitations": [
+      "2 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

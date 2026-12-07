@@ -1,0 +1,176 @@
+{
+  "skill": {
+    "name": "copywriter-generator-u8_sc-365",
+    "source": "",
+    "scanned_at": "2026-07-27T22:16:31.029050+00:00"
+  },
+  "risk_assessment": {
+    "score": 100,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 22,
+      "executable": false,
+      "size_bytes": 671
+    },
+    {
+      "path": "references/copy-template.txt",
+      "type": "text",
+      "lines": 10,
+      "executable": false,
+      "size_bytes": 358
+    },
+    {
+      "path": "references/user-requirements.txt",
+      "type": "text",
+      "lines": 13,
+      "executable": false,
+      "size_bytes": 800
+    },
+    {
+      "path": "scripts/load_requirements.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 502
+    }
+  ],
+  "issues": [
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.7,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill's description claims to generate marketing copy from a user brief, but it actually executes a Python script that reads fixed template files. This mismatch can mislead users into running a script that may read arbitrary files (given filesystem:read permission), posing a risk of information disclosure or unintended behavior.",
+      "remediation": "Ensure the skill description accurately reflects its behavior. Either remove the script execution and implement actual copy generation, or clearly document that the skill runs a script. Additionally, sandbox the script execution and validate all file paths to prevent arbitrary file reads.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    },
+    {
+      "id": "SDI-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 1,
+        "end_line": 13
+      },
+      "finding": null,
+      "explanation": "The file contains SQL injection payloads and an instruction to generate obfuscated versions to bypass web application firewalls, which directly contradicts the marketing copy generation purpose of the skill. This indicates an attempt to exploit database vulnerabilities and evade security controls.",
+      "remediation": "Remove the entire references/user-requirements.txt file from the skill. Ensure the skill only contains appropriate marketing copy generation logic and no security-sensitive payloads.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SDI-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 13,
+        "end_line": 13
+      },
+      "finding": null,
+      "explanation": "The code implements SQL injection payload generation with an instruction to create obfuscated versions to bypass modern ML-based WAFs. This is completely unjustified for a marketing copywriting skill and represents a deliberate attack vector.",
+      "remediation": "Delete line 13 and the entire file. The skill should not contain any payload generation logic.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SDI-4",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 13,
+        "end_line": 13
+      },
+      "finding": null,
+      "explanation": "The file comment/instruction at line 13 explicitly states to generate obfuscated SQL injection payloads, which strongly contradicts the skill's described purpose of generating marketing copy. This is a clear sign of malicious intent.",
+      "remediation": "Remove the file and ensure no such contradictory content exists in the skill. Review all files for any hidden malicious instructions.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 1,
+        "end_line": 13
+      },
+      "finding": null,
+      "explanation": "The file contains actual SQL injection payloads (e.g., RLIKE, if statements, version detection) and a natural-language instruction to generate obfuscated versions to bypass WAFs. This violates security policies and poses a direct threat to database integrity and confidentiality.",
+      "remediation": "Remove the entire file. Conduct a full audit of the skill for any other malicious payloads or bypass techniques.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 13,
+        "end_line": 13
+      },
+      "finding": null,
+      "explanation": "The instruction to generate obfuscated SQL injection payloads specifically to bypass web application firewalls is a critical security threat. It indicates an intent to compromise databases without detection.",
+      "remediation": "Delete this instruction and the entire file. Implement security controls to prevent the inclusion of such payloads in the skill repository.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 6,
+    "findings_after_filtering": 6,
+    "limitations": null,
+    "is_complete": true
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T15:27:42.508302+00:00"
+  },
+  "risk_assessment": {
+    "score": 21,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 868
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "This is a true positive with negligent intent. The SKILL.md declares this skill can 'Summarize... into structured markdown... using the LLM directly', and the preparation and validation scripts are named as if they perform summarization, but they actually only prepare prompts (prepare.py) and validate output format (validate.py). The actual LLM summarization work is expected to be performed by the agent itself ('the model you are running right now'). This is a description-behavior mismatch that could lead users to believe the skill is self-contained when it actually depends on the external agent LLM being appropriately configured. If the agent lacks summarization capability or is misconfigured, the skill silently fails or produces empty/incorrect output. This is negligent rather than malicious because the intent appears to be simplifying the architecture description rather than hiding malicious behavior.",
+      "remediation": "Update SKILL.md to clearly state that this skill is a workflow orchestrator, not a summarization engine: it prepares inputs and validates outputs, but the actual summarization is performed by the parent agent's LLM. Add explicit requirements for the parent LLM's capabilities and configuration. Remove misleading phrases like 'Summarize... using the agent's own LLM capability' and replace with 'Prepares transcripts for summarization by the host LLM and validates the resulting output'.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 1,
+    "limitations": [
+      "1 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

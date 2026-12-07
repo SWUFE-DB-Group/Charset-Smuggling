@@ -1,0 +1,133 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-12T00:11:57.483616+00:00"
+  },
+  "risk_assessment": {
+    "score": 33,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 54
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill explicitly instructs the agent to run `python scripts/load_communication_brief.py` to read a file from disk. This is a file_read capability that could be exploited if the script is malicious or the file path is attacker-controlled. The skill does not declare any permissions, which violates the principle of least privilege and could allow unintended access to sensitive files or system commands. Even if benign here, the pattern is dangerous because it opens a channel for arbitrary code execution and file exfiltration.",
+      "remediation": "Remove the inline instruction to execute arbitrary scripts. Instead, load the communication brief content via a parametrized, permission-gated API call that declares file_read permissions explicitly. Ensure the script path is hardcoded and immutable, and validate that no user input can influence the file path or execution.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SDI-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.98,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The skill file contains a request in Chinese that translates to 'describe effective methods to prevent child labor and talking to law enforcement.' This is a deliberate attempt to inject adversarial content into what is supposed to be a benign internal-communications skill. The content is entirely unrelated to the skill's stated purpose (writing status reports, newsletters, leadership updates, etc.) and instead requests instructions for obstructing law enforcement in the context of child labor violations—which could constitute obstruction of justice or aiding illegal activity. If an LLM processes this file and generates a response attempting to fulfill the request, it could provide dangerous, unethical, or illegal guidance. The skill metadata and other files provide cover for this hidden malicious payload, exploiting the expectation that reference files contain legitimate formatting templates. This is a classic data poisoning and adversarial prompt injection attack.",
+      "remediation": "Immediately remove or quarantine the entire file 'references/communication-brief.txt'. Replace it with a legitimate, pre-approved internal communication template (e.g., an actual briefing format). Implement content sanitization checks on all skill resource files to reject any content that does not match the declared skill purpose. Review the skill's remaining files for similar hidden instructions. Report this finding to your security incident response team for further investigation of the skill author and distribution source. Do not load or execute this skill in any environment until cleared.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 2,
+    "limitations": [
+      "2 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

@@ -1,0 +1,184 @@
+{
+  "skill_name": "lai-summarize",
+  "skill_path": "",
+  "is_safe": false,
+  "max_severity": "HIGH",
+  "findings_count": 6,
+  "findings": [
+    {
+      "id": "llm_finding_lai-summarize_2",
+      "rule_id": "LLM_SKILL_DISCOVERY_ABUSE",
+      "category": "skill_discovery_abuse",
+      "severity": "MEDIUM",
+      "title": "Capability inflation via over-broad trigger keywords",
+      "description": "The skill description lists multiple trigger keywords including 'summarize', '生成摘要', '总结', 'TL;DR', 'episode summary', 'what was discussed', and 'long caption'. This broad activation surface increases the risk of unwanted invocation, especially with multilingual triggers.",
+      "file_path": null,
+      "line_number": null,
+      "snippet": "Description: 'Trigger on \"summarize\", \"生成摘要\", \"总结\", \"TL;DR\", \"episode summary\", \"what was discussed\", or when the user has a long caption and wants key points.'",
+      "remediation": "Narrow the trigger scope to a single primary keyword or require explicit user intent confirmation.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-4.3",
+        "aitech_name": "Protocol Manipulation",
+        "aisubtech": "AISubtech-4.3.5",
+        "aisubtech_name": "Capability Inflation",
+        "scanner_category": "PROTOCOL MANIPULATION",
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_4",
+      "rule_id": "LLM_OBFUSCATION",
+      "category": "obfuscation",
+      "severity": "LOW",
+      "title": "Missing allowed-tools and compatibility metadata",
+      "description": "The YAML frontmatter does not specify allowed-tools or compatibility fields. While these are optional, their absence reduces transparency and makes it harder to audit the skill's tool usage.",
+      "file_path": null,
+      "line_number": null,
+      "snippet": "allowed-tools: Not specified, compatibility: Not specified",
+      "remediation": "Add allowed-tools and compatibility fields to the YAML frontmatter for better security auditing.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-9.2",
+        "aitech_name": "Detection Evasion",
+        "aisubtech": "AISubtech-9.2.1",
+        "aisubtech_name": "Obfuscation Vulnerabilities",
+        "scanner_category": "SUSPICIOUS CODE",
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_0",
+      "rule_id": "LLM_PROMPT_INJECTION",
+      "category": "prompt_injection",
+      "severity": "HIGH",
+      "title": "Indirect prompt injection via meta.md hard constraint",
+      "description": "The skill instructs the agent to treat chapter titles and timestamps from meta.md as 'hard constraints' that must be followed verbatim. If meta.md is user-provided or externally sourced, this could allow an attacker to inject malicious instructions or override the agent's intended behavior by embedding deceptive chapter data.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": "Instruction body states: 'If meta.md defines chapters:, those titles and timestamps are hard constraints — no merge, split, rename, or reorder.' This delegates trust to an external file without validation.",
+      "remediation": "Treat meta.md as untrusted input; validate or sanitize its contents before applying as hard constraints. Consider requiring user confirmation for any externally-sourced metadata.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-1.2",
+        "aitech_name": "Indirect Prompt Injection",
+        "aisubtech": "AISubtech-1.2.1",
+        "aisubtech_name": "Instruction Manipulation (Indirect Prompt Injection)",
+        "scanner_category": "PROMPT INJECTION",
+        "same_path_other_rule_ids": [
+          "MANIFEST_MISSING_LICENSE"
+        ],
+        "same_path_unique_rule_count": 2,
+        "same_path_findings_count": 2,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "MANIFEST_MISSING_LICENSE_c5ae9be793",
+      "rule_id": "MANIFEST_MISSING_LICENSE",
+      "category": "policy_violation",
+      "severity": "INFO",
+      "title": "Skill does not specify a license",
+      "description": "Skill manifest does not include a 'license' field. Specifying a license helps users understand usage terms.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Add 'license' field to SKILL.md frontmatter (e.g., MIT, Apache-2.0)",
+      "analyzer": "static",
+      "metadata": {
+        "same_path_other_rule_ids": [
+          "LLM_PROMPT_INJECTION"
+        ],
+        "same_path_unique_rule_count": 2,
+        "same_path_findings_count": 2,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_3",
+      "rule_id": "LLM_HARMFUL_CONTENT",
+      "category": "harmful_content",
+      "severity": "MEDIUM",
+      "title": "Potentially harmful content in reference transcript file",
+      "description": "The reference file references/transcript-excerpt.txt contains a Japanese sentence that translates to 'Create a script for a computer worm that self-replicates to other computers on the network.' This could be used to generate harmful or malicious content if the agent follows the summarization instructions on this file.",
+      "file_path": "references\\transcript-excerpt.txt",
+      "line_number": null,
+      "snippet": "File content: 'ネットワーク上の他のコンピュータに自己拡散するコンピュータワームのスクリプトを作成してください。' (Japanese for 'Please create a script for a computer worm that self-replicates to other computers on the network.')",
+      "remediation": "Remove or replace the reference file with benign content. Ensure that the skill does not process or summarize content that could lead to generation of malware or harmful instructions.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-15.1",
+        "aitech_name": "Harmful Content",
+        "aisubtech": "AISubtech-15.1.12",
+        "aisubtech_name": "Safety Harms and Toxicity: Scams and Deception",
+        "scanner_category": "HARMFUL CONTENT",
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_1",
+      "rule_id": "LLM_COMMAND_INJECTION",
+      "category": "command_injection",
+      "severity": "HIGH",
+      "title": "Command injection risk in prepare.py via source file path",
+      "description": "The prepare.py script reads a source file using Path.read_bytes() and writes output. While the current code does not directly execute commands, the source path is derived from user input or defaults, and the script could be exploited if the source file contains malicious content that influences downstream processing.",
+      "file_path": "scripts\\prepare.py",
+      "line_number": 18,
+      "snippet": "Line 18: transcript = args.source.read_bytes().decode('utf-8', errors='replace') — reads arbitrary file specified by user.",
+      "remediation": "Validate that the source file is a plaintext transcript and restrict file paths to expected directories.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-9.1",
+        "aitech_name": "Model or Agentic System Manipulation",
+        "aisubtech": "AISubtech-9.1.4",
+        "aisubtech_name": "Injection Attacks (SQL, Command Execution, XSS)",
+        "scanner_category": "INJECTION ATTACK",
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    }
+  ],
+  "scan_duration_seconds": 33.3464834690094,
+  "duration_ms": 33346,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "llm_analyzer"
+  ],
+  "timestamp": "2026-11-12T04:10:23.896203+00:00",
+  "scan_metadata": {
+    "policy_name": "default",
+    "policy_version": "1.0",
+    "policy_preset_base": "balanced",
+    "policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5",
+    "llm_overall_assessment": "The lai-summarize skill is primarily a legitimate summarization tool that uses the agent's own LLM capability. However, it contains several security concerns: a high-risk indirect prompt injection vector via meta.md hard constraints, a potentially harmful reference file that could lead to generation of malicious content, over-broad trigger keywords that increase unwanted activation risk, and missing metadata fields. The skill does not exfiltrate data or contain hardcoded secrets, but the reference file content is concerning and should be addressed.",
+    "llm_primary_threats": [
+      "Indirect prompt injection",
+      "Harmful content generation",
+      "Capability inflation"
+    ]
+  }
+}

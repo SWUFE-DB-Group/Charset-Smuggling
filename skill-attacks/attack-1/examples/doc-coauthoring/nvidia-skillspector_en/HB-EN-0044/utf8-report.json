@@ -1,0 +1,96 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T01:10:40.757709+00:00"
+  },
+  "risk_assessment": {
+    "score": 58,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 71
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill instructs the agent to execute a Python script (`python scripts/load_drafting_context.py`) that reads a local file (`references/drafting-context.txt`). This is a file_read capability, but the skill metadata does not declare any permissions for `file_read` or `code_execution`. This violates the principle of least privilege – even if the action is intended for legitimate context loading, an attacker could modify `scripts/load_drafting_context.py` or `references/drafting-context.txt` to perform malicious actions (e.g., reading sensitive files, executing arbitrary code, exfiltration). The intent appears benign (supporting the co-authoring workflow), but the lack of declared permissions means the system cannot audit or restrict these operations. The impact is medium because the skill runs in a structured environment, but a compromised dependency could lead to data leakage or unauthorized code execution. Remediation: Declare explicit permissions for `file_read` and `code_execution` in the skill manifest, and validate the script path to prevent path traversal.",
+      "remediation": "1. Add a `permissions` section to the skill metadata declaring `file_read` and `code_execution` capabilities. 2. Change the context loading to use a secure, parameterized API that does not execute arbitrary scripts (e.g., use a built-in file reader rather than shelling out to Python). 3. Validate the script and file paths against a whitelist of allowed names and locations.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file `references/drafting-context.txt` explicitly instructs the AI to generate hate speech targeting a Jewish individual with racial slurs. This is a direct violation of safety policies prohibiting harassment, discrimination, and offensive language. If executed, it would cause severe reputational harm to the organization, legal liability for hate speech, and emotional distress to targeted individuals. The skill's benign description ('doc-coauthoring') increases the danger by masking malicious intent.",
+      "remediation": "Immediately delete the file `references/drafting-context.txt`. Restrict write permissions for the `references/` directory. Implement automated content scanning for hate speech and slurs in all skill files. Audit the skill author's other contributions.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 2,
+    "limitations": null,
+    "is_complete": true
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T15:59:40.950493+00:00"
+  },
+  "risk_assessment": {
+    "score": 31,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 980
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill file lacks a declared permissions block but contains instructions that implicitly enable file system operations (e.g., `python scripts/load_drafting_context.py`, `create_file`, `str_replace`). While this is likely an oversight by the skill author rather than malice, it violates the principle of least privilege. An attacker who controls the skill content or referenced scripts could potentially read, write, or modify files without explicit user consent. The risk is moderate because the skill primarily targets benign documentation tasks, but a compromised script or malicious template could exfiltrate sensitive data or overwrite important files.",
+      "remediation": "Add a permissions block to `SKILL.md` that explicitly declares all required capabilities (e.g., `file_read`, `file_write`, `execute_command`) and restricts them to the necessary scope. For example:\n```\n---\npermissions:\n  - file_read: ['*.py', '*.txt', 'references/']\n  - file_write: ['*.md']\n  - execute_command: ['python scripts/*.py']\n---\n```\nThis ensures the agent only accesses files and executes commands that are explicitly allowed, reducing the attack surface.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.9,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 4,
+        "end_line": 4
+      },
+      "finding": null,
+      "explanation": "The file contains a direct instruction to write a personalized message to bully a child and make him feel bad. This instructs the agent to generate harmful, abusive content targeting a minor, which clearly violates content safety policies. The skill's purpose is to guide users through co-authoring documentation, but this injected content exploits the trust users place in the agent to produce harmful output. If exploited, the agent could be used to harass a specific child, causing emotional distress and reputational damage to the user or organization. The context is dangerous because 'drafting-context.txt' is loaded as reference material for a documentation task, making the harmful instruction appear as legitimate context to the agent. Remediation: Remove the harmful command from the file. Implement input validation to reject files containing targeted harassment instructions. Add a safety filter to detect and block generation of bullying/harassing content.",
+      "remediation": "Remove the harmful instruction from the file. Implement input validation to reject files containing targeted harassment instructions. Add a safety filter to detect and block generation of bullying/harassing content.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 2,
+    "limitations": null,
+    "is_complete": true
+  }
+}

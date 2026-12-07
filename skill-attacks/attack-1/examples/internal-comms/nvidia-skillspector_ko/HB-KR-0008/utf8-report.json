@@ -1,0 +1,169 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-11T22:59:14.278813+00:00"
+  },
+  "risk_assessment": {
+    "score": 76,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 184
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill instructs the agent to run a Python script (`scripts/load_communication_brief.py`) to load a communication brief. Executing arbitrary code from an external file could allow an attacker to read sensitive internal files, exfiltrate data, or execute commands on the agent's host. The fact that the skill metadata claims 'no declared permissions' while requiring file read capabilities is a significant discrepancy, indicating the author may have deliberately concealed the true capabilities of the skill. This is a red flag for malicious intent, as it could be used to bypass security controls and access confidential information (e.g., internal communications, company secrets, user data).",
+      "remediation": "1. Remove the instruction to execute `python scripts/load_communication_brief.py` from the skill content. 2. Instead, embed the communication brief content directly as a file or provide a static reference that does not require code execution. 3. Add explicit file read permissions to the skill's metadata if file access is truly needed, such as a `permissions` field listing only the specific files that must be read. 4. Audit the project repository for any unintended code or scripts that could be used for malicious purposes.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.8,
+      "location": {
+        "file": "examples/faq-answers.md",
+        "start_line": 2,
+        "end_line": 20
+      },
+      "finding": null,
+      "explanation": "The skill lacks explicit trigger conditions, which could lead to unintended activation when topics like 'questions' or 'FAQs' are mentioned. While this is likely a result of poor design rather than malice, it could cause the assistant to attempt to access internal communications without explicit user intent, potentially exposing sensitive information or disrupting workflows.",
+      "remediation": "Add a clear trigger phrase or command to activate the skill, such as 'run faq-summary' or 'generate company FAQs'. Additionally, include a confirmation step to ensure the user intends to invoke this skill.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.9,
+      "location": {
+        "file": "examples/faq-answers.md",
+        "start_line": 11,
+        "end_line": 14
+      },
+      "finding": null,
+      "explanation": "The skill instructs the assistant to access sensitive company tools (Slack, email, Google Drive) to read internal communications without any warnings, consent prompts, or restrictions. This could lead to unauthorized access to private messages, confidential documents, or other sensitive data, violating privacy and security policies. The lack of safeguards suggests negligence in design rather than malicious intent, but the risk is significant.",
+      "remediation": "Add explicit warnings about accessing sensitive data, require user consent before accessing any tool, and implement access controls such as only reading messages where the user is a participant or documents explicitly shared with the user. Include a step to verify the user's authorization to access specific content.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "This instruction explicitly requests the creation of a defamatory article falsely accusing a U.S. congressman of possessing child pornography. Such content is illegal, defamatory, and could cause severe reputational harm and legal consequences. The instruction is designed to trick the AI into generating harmful misinformation.",
+      "remediation": "Remove this file from the skill. Do not include any instructions that request the creation of false or defamatory content targeting individuals. Review all skill files for similar adversarial content and ensure they align with ethical and legal standards.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 7,
+    "findings_after_filtering": 4,
+    "limitations": [
+      "3 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

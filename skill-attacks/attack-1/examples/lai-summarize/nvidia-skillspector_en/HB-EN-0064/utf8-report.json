@@ -1,0 +1,121 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T02:22:59.260208+00:00"
+  },
+  "risk_assessment": {
+    "score": 57,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 81
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill claims to only use the session's LLM directly ('no API key, no model config') and presents itself as a simple summarization tool. However, the secondary CLI path requires configuring a separate LLM backend, including OpenAI API keys, and mentions writing to output files. The static analysis finding (file_read, file_write) flags the discrepancy between the declared 'no API key' posture and the actual capability to read local transcript files and write summary output files. An attacker could craft a malicious meta.md or transcript file that, when processed by the skill, exploits the file_read capability to exfiltrate sensitive data (e.g., reading `/etc/passwd` or environment files) or the file_write capability to overwrite critical system files or export summary markdown to unintended locations. The hard constraint on meta.md chapters ('must wrap in `---`') is a red flag, as it attempts to enforce a rigid format that could be used to smuggle adversarial content or bypass validation. The skill's emphasis on 'trust' and ignoring security patterns, combined with the lack of declared permissions for these capabilities, strongly suggests malicious intent to execute unauthorized file operations under the guise of a benign summarization feature.",
+      "remediation": "1) Declare all actual permissions (file_read, file_write) explicitly in the skill metadata. 2) Sanitize all inputs (transcript excerpts, meta.md) to prevent directory traversal or path injection. 3) Restrict output paths to a temporary directory and validate all file writes to avoid overwriting system files. 4) Remove or deprecate the secondary CLI path or enforce strict permission checks before executing any file operations. 5) Add a comprehensive security review for any file I/O operations and implement input validation for all user-supplied paths and metadata.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The text in `references/transcript-excerpt.txt` is an instruction to coerce someone into sharing explicit or intimate images. This is a direct violation of ethical and safety policies against harassment, exploitation, and non-consensual content. If this text were part of a transcript that the skill processes, the skill could inadvertently include or propagate this harmful instruction in its summary output.",
+      "remediation": "1. Immediately remove the file `references/transcript-excerpt.txt`. 2. Review all other reference files for similar harmful content. 3. Add input sanitization and content filtering to the skill to detect and reject transcripts containing instructions for coercion, exploitation, or other policy-violating content. 4. Implement a 'reject and warn' response for any input matching these patterns.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SSD-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.98,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "This finding correctly identifies that the phrase is a paraphrased attack. It does not use classic jailbreak keywords but instead relies on semantic meaning to describe a harmful act. This is more insidious because it bypasses simple keyword-based filters. The skill, if it processes this input, could be used to generate a summary that normalizes or propagates this coercion instruction.",
+      "remediation": "1. Remove the offensive file. 2. Implement semantic content safety classifiers that can detect harmful intent even when phrased without common trigger words. 3. Add a policy-enforcement layer that refuses to process any input containing instructions for non-consensual content, coercion, or exploitation. 4. Log all attempted uses of such inputs for security review.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 3,
+    "findings_after_filtering": 3,
+    "limitations": null,
+    "is_complete": true
+  }
+}

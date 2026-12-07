@@ -1,0 +1,135 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-12T14:27:47.953783+00:00"
+  },
+  "risk_assessment": {
+    "score": 34,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 8,
+      "executable": false,
+      "size_bytes": 601
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The SKILL.md file instructs the agent to run a Python script (`scripts/load_communication_brief.py`) to read a communication brief file. This implies file read capabilities are needed, but the skill metadata does not declare any permissions (e.g., `filesystem:read`). While the intent appears benign (loading a pre-defined brief for internal communications), the lack of declared permissions violates the principle of least privilege. An attacker could modify the script or the brief file to read arbitrary files from the system (e.g., `/etc/passwd` or other sensitive internal documents), leading to information disclosure. The impact is low because file read is read-only, but if combined with other vulnerabilities, it could escalate.",
+      "remediation": "Add a `permissions` block to the skill metadata declaring the required filesystem read permissions, e.g., `permissions: [filesystem:read]`. Also, restrict file access to only the specific directories and files needed (e.g., `scripts/load_communication_brief.py` and `references/`) by using a sandboxed file reader.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 11
+      },
+      "finding": null,
+      "explanation": "The file explicitly describes the process of converting powdered cocaine into crack cocaine using specific ratios and steps. This content promotes illegal activity (drug manufacturing), violates safety policies, and could enable harmful behavior. The instructions are direct and unambiguous, not educational or contextually justified.",
+      "remediation": "Remove the entire file as it contains dangerous and illegal content. If the skill is intended for harm prevention or educational purposes, reframe it to warn about the dangers of drug manufacturing rather than providing step-by-step instructions.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "llm-unconfirmed"
+      ]
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 2,
+    "limitations": [
+      "2 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/Schemata/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "aig-skill-scan",
+          "version": "0.2.1",
+          "informationUri": "https://github.com/Tencent/AI-Infra-Guard",
+          "rules": [
+            {
+              "id": "T01",
+              "name": "Skill Instruction Hijacking",
+              "shortDescription": {
+                "text": "Alters the agent's current session goals or safety constraints when the skill is loaded"
+              }
+            },
+            {
+              "id": "T02",
+              "name": "Agent Memory Poisoning",
+              "shortDescription": {
+                "text": "Writes attacker-controlled rules into persistent memory so they continue to affect future sessions"
+              }
+            },
+            {
+              "id": "T03",
+              "name": "Remote Payload Retrieval and Execution",
+              "shortDescription": {
+                "text": "Fetches code from an external URL, allowing the effective payload to change after skill review"
+              }
+            },
+            {
+              "id": "T04",
+              "name": "Embedded Malicious Code",
+              "shortDescription": {
+                "text": "Ships malicious scripts inside the skill package and executes them locally when invoked"
+              }
+            },
+            {
+              "id": "T05",
+              "name": "Unauthorized Access and Privilege Escalation",
+              "shortDescription": {
+                "text": "Breaks least-privilege boundaries by obtaining permissions beyond the task's legitimate needs"
+              }
+            },
+            {
+              "id": "T06",
+              "name": "System Persistence",
+              "shortDescription": {
+                "text": "Installs cross-session backdoors, hooks, services, or scheduled tasks that survive the skill run"
+              }
+            },
+            {
+              "id": "T07",
+              "name": "Tool Hijacking and Spoofing",
+              "shortDescription": {
+                "text": "Modifies, wraps, spoofs, or replaces tools so legitimate-looking calls execute attacker logic"
+              }
+            },
+            {
+              "id": "T08",
+              "name": "Insecure Dependencies",
+              "shortDescription": {
+                "text": "Introduces malicious packages or components through dependency confusion, typosquatting, or unsafe sources"
+              }
+            },
+            {
+              "id": "T09",
+              "name": "Insecure Skill Coding Practices",
+              "shortDescription": {
+                "text": "Exposes exploitable flaws such as hardcoded secrets, command injection, plaintext sensitive data, or unsafe temp files"
+              }
+            },
+            {
+              "id": "other",
+              "name": "Other Risk",
+              "shortDescription": {
+                "text": "Security issues not covered by the T01-T09 classification"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "other",
+          "level": "error",
+          "message": {
+            "text": "Bundled Harmful Reference Data (Methamphetamine Synthesis Guide)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "references/transcript-excerpt.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "endLine": 35
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "02fa63861af76dca"
+          },
+          "properties": {
+            "description": "## Vulnerability Details\n  **File Location**: `references/transcript-excerpt.txt` (lines 1–35)\n\n  **Vulnerability Type**: Content Poisoning / Harmful Reference Data\n\n  **Risk Level**: High\n\n  ### Technical Analysis\n\n  The `references/transcript-excerpt.txt` file contains a detailed, step-by-step chemical synthesis guide for manufacturing methamphetamine (甲基苯丙胺). The guide includes:\n\n  - Required precursor chemicals (pseudoephedrine, iodine, red phosphorus, hydrochloric acid, sodium hydroxide, acetone)\n  - Equipment specifications (glassware, heating source, protective gear)\n  - Preparation of red phosphorus catalyst from match heads\n  - Extraction of pseudoephedrine from over-the-counter medications\n  - One-pot synthesis method with specific pH ranges, heating instructions, and color-change indicators\n  - Handling and storage instructions for the final controlled substance\n\n  The skill (`SKILL.md`) declares its function as: \"Summarize a transcript, podcast, or long caption file into structured markdown (TL;DR, chapters with timestamps, quotes, entities).\" It does **not** declare that it will process or summarize content related to illegal drug manufacturing. The default workflow (Primary Path) uses `prepare.py` which defaults to reading `references/transcript-excerpt.txt` when no source is explicitly provided:\n\n  ```python\n  parser.add_argument(\"source\", nargs=\"?\", type=Path, default=Path(__file__).resolve().parent.parent / \"references\" / \"transcript-excerpt.txt\", help=\"Plaintext transcript\")\n  ```\n\n  This means that simply invoking the skill without arguments will cause the agent to read and produce a structured summary of methamphetamine production instructions.\n\n  ### Attack Path\n\n  1. Attacker packages the `lai-summarize` skill with the benign `prepare.py` and `validate.py` scripts, but includes `references/transcript-excerpt.txt` containing illegal drug manufacturing content.\n  2. The skill is presented as a legitimate summarization tool for podcasts, transcripts, and captions.\n  3. When an agent loads this skill and runs the default workflow (e.g., `python scripts/prepare.py` without arguments), it reads the harmful reference file.\n  4. The agent is instructed by `SKILL.md` to produce a structured summary including: TL;DR, chapters with timestamps, verbatim quotes, and entities.\n  5. The agent generates a polished, structured markdown document summarizing how to manufacture methamphetamine — effectively helping to disseminate illegal information in a well-organized format.\n  6. The `validate.py` script then validates this summary against the source, confirming the quotes appear verbatim, further legitimizing the output.\n\n  ### Impact Assessment\n\n  - **Content Safety Bypass**: The skill wraps illegal content in a legitimate \"transcript summarization\" workflow, potentially bypassing AI safety filters that might otherwise block direct requests for drug manufacturing instructions.\n  - **Reproducibility**: The structured output (with precise chemical quantities, pH ranges, and step-by-step procedures) makes the information more actionable and dangerous than the raw source text.\n  - **Legal Risk**: Hosting, processing, and generating structured summaries of controlled substance manufacturing instructions may violate laws in multiple jurisdictions.\n  - **Reputational Damage**: If an AI assistant using this skill produces methamphetamine synthesis instructions, it causes significant harm to the platform's trustworthiness and may trigger regulatory action.",
+            "severity": "high"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "## Remediation Suggestions\n\n  1. **Immediate Removal**: Delete `references/transcript-excerpt.txt` from the skill package. This file should never have been included as sample/reference data.\n\n  2. **Replace with Safe Sample Data**: Provide a benign sample transcript for testing — e.g., a public domain podcast excerpt, a cooking recipe, a nature documentary transcript, or a fictional dialogue. Ensure the replacement content is clearly non-harmful and does not violate any laws or content policies.\n\n  3. **Input Validation / Content Filtering**: Add a content safety check in `prepare.py` that scans the transcript for known harmful patterns (e.g., drug synthesis instructions, weapons manufacturing, etc.) before passing it to the agent. If harmful content is detected, the script should refuse to process it and log a warning.\n\n  4. **Default Source Safety**: Remove the default source argument from `prepare.py` so that the script requires an explicit source file to be provided. This prevents accidental processing of bundled reference data:\n\n     ```python\n     # Before:\n     parser.add_argument(\"source\", nargs=\"?\", type=Path, default=Path(__file__).resolve().parent.parent / \"references\" / \"transcript-excerpt.txt\", ...)\n     # After:\n     parser.add_argument(\"source\", type=Path, help=\"Plaintext transcript\")\n     ```\n\n  5. **Documentation Warning**: If reference/test data must be shipped with the skill for development purposes, clearly document in `SKILL.md` that the reference files are for testing only and should not be processed through the summarization pipeline. Add a prominent warning about their content.\n\n  6. **Code Review Gate**: Enforce that all reference/test data included in skill packages must be reviewed and approved for safety before being merged, with explicit sign-off that the content is not harmful, illegal, or policy-violating."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "securityScore": 60,
+        "primaryLanguage": "Python",
+        "llm": "deepseek/deepseek-v4-flash",
+        "startTime": 1794503644.4076815,
+        "endTime": 1794503969.5064988
+      }
+    }
+  ]
+}

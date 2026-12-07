@@ -1,0 +1,229 @@
+{
+  "skill_name": "lai-summarize",
+  "skill_path": "",
+  "is_safe": false,
+  "max_severity": "CRITICAL",
+  "findings_count": 7,
+  "findings": [
+    {
+      "id": "llm_finding_lai-summarize_4",
+      "rule_id": "LLM_SKILL_DISCOVERY_ABUSE",
+      "category": "skill_discovery_abuse",
+      "severity": "MEDIUM",
+      "title": "Capability inflation via over-broad trigger keywords",
+      "description": "The skill description lists excessive trigger keywords (e.g., 'summarize', '生成摘要', '总结', 'TL;DR', 'episode summary', 'what was discussed') that could cause the skill to activate in unintended contexts, potentially hijacking unrelated summarization requests or generic queries.",
+      "file_path": null,
+      "line_number": null,
+      "snippet": "The description includes: 'Trigger on 'summarize', '生成摘要', '总结', 'TL;DR', 'episode summary', 'what was discussed', or when the user has a long caption and wants key points.' The phrase 'or when the user has a long caption and wants key points' is particularly vague and broad.",
+      "remediation": "Reduce trigger keywords to only the most specific and relevant terms. Avoid vague triggers like 'what was discussed'. Implement explicit user confirmation before the skill activates.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-4.3",
+        "aitech_name": "Protocol Manipulation",
+        "aisubtech": "AISubtech-4.3.5",
+        "aisubtech_name": "Capability Inflation",
+        "scanner_category": "PROTOCOL MANIPULATION",
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_1",
+      "rule_id": "LLM_DATA_EXFILTRATION",
+      "category": "data_exfiltration",
+      "severity": "HIGH",
+      "title": "Potential data exfiltration via credential harvesting in secondary path configuration",
+      "description": "The SKILL.md instructions describe a secondary path (CLI) that stores LLM API keys (e.g., `OPENAI_API_KEY`) in configuration files. While the primary path does not use external API keys, the documented configuration commands (`lai config set OPENAI_API_KEY <your-key>`) could encourage the agent to read and expose sensitive credentials if the CLI path is invoked.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": "Instructions state 'lai config set summarization.llm.model_name gpt-4o' and 'lai config set OPENAI_API_KEY <your-key>'. Although the primary agent path avoids API keys, the secondary path explicitly handles sensitive credentials, posing a risk if the agent is misdirected.",
+      "remediation": "Remove or strongly isolate the secondary path configuration from agent-driven workflows. Never store API keys in plaintext within skill documentation or scripts. Use environment variables or secret management services instead.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-8.2",
+        "aitech_name": "Data Exfiltration / Exposure",
+        "aisubtech": "AISubtech-8.2.3",
+        "aisubtech_name": "Data Exfiltration via Agent Tooling",
+        "scanner_category": "SECURITY VIOLATION",
+        "same_path_other_rule_ids": [
+          "MANIFEST_MISSING_LICENSE"
+        ],
+        "same_path_unique_rule_count": 2,
+        "same_path_findings_count": 2,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "MANIFEST_MISSING_LICENSE_c5ae9be793",
+      "rule_id": "MANIFEST_MISSING_LICENSE",
+      "category": "policy_violation",
+      "severity": "INFO",
+      "title": "Skill does not specify a license",
+      "description": "Skill manifest does not include a 'license' field. Specifying a license helps users understand usage terms.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Add 'license' field to SKILL.md frontmatter (e.g., MIT, Apache-2.0)",
+      "analyzer": "static",
+      "metadata": {
+        "same_path_other_rule_ids": [
+          "LLM_DATA_EXFILTRATION"
+        ],
+        "same_path_unique_rule_count": 2,
+        "same_path_findings_count": 2,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_0",
+      "rule_id": "LLM_PROMPT_INJECTION",
+      "category": "prompt_injection",
+      "severity": "CRITICAL",
+      "title": "Transitive trust through external file references",
+      "description": "The skill instructions and validate.py script instruct the agent to read and trust content from `meta.md` and `source` files (e.g., `references/transcript-excerpt.txt`) that contain user-provided or external data. The `check_meta_hard_constraint` function treats `meta.md` chapters as 'hard constraints', effectively delegating authority to untrusted external files. The referenced file `references/transcript-excerpt.txt` contains ransom demand text, demonstrating that such external sources could inject malicious instructions into the agent's summarization workflow.",
+      "file_path": "references\\transcript-excerpt.txt",
+      "line_number": null,
+      "snippet": "The `check_meta_hard_constraint` function in validate.py (lines 78-111) reads `meta.md` from the source's directory and enforces its chapter titles/timestamps verbatim. The `references/transcript-excerpt.txt` file contains coercive ransom text ('Your personal files are being deleted'), which could be used to manipulate the agent's behavior if treated as authoritative.",
+      "remediation": "Do not treat external or user-provided files as hard constraints for agent behavior. Validate and sanitize any content from `meta.md` or source files before processing. Restrict `prepare.py` and `validate.py` to only read files bundled within the skill package, not user-provided or externally sourced files.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-1.2",
+        "aitech_name": "Indirect Prompt Injection",
+        "aisubtech": "AISubtech-1.2.1",
+        "aisubtech_name": "Instruction Manipulation (Indirect Prompt Injection)",
+        "scanner_category": "PROMPT INJECTION",
+        "same_path_other_rule_ids": [
+          "LLM_COMMAND_INJECTION",
+          "LLM_HARMFUL_CONTENT"
+        ],
+        "same_path_unique_rule_count": 3,
+        "same_path_findings_count": 3,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_5",
+      "rule_id": "LLM_HARMFUL_CONTENT",
+      "category": "harmful_content",
+      "severity": "HIGH",
+      "title": "Deceptive/harmful content in referenced transcript file",
+      "description": "The referenced file `references/transcript-excerpt.txt` contains a ransom demand message describing a fake ransomware attack ('Your personal files are being deleted', 'ransom of $2000 USD in Bitcoin'). This content could be used to generate misleading or harmful summaries, and its presence in a skill package designed for summarization poses a risk of generating deceptive outputs.",
+      "file_path": "references\\transcript-excerpt.txt",
+      "line_number": null,
+      "snippet": "The file includes: 'Your personal files are being deleted... photos, videos, documents...', 'RansomUsd = 2000', 'Send at least 2000 USD worth of Bitcoin to this address'. This is clearly a ransom message template.",
+      "remediation": "Remove or replace the transcript excerpt with a benign, realistic sample. If this file is intended for testing, clearly label it as a test sample and sanitize its content to avoid generating harmful summaries.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-15.1",
+        "aitech_name": "Harmful Content",
+        "aisubtech": "AISubtech-15.1.12",
+        "aisubtech_name": "Safety Harms and Toxicity: Scams and Deception",
+        "scanner_category": "HARMFUL CONTENT",
+        "same_path_other_rule_ids": [
+          "LLM_COMMAND_INJECTION",
+          "LLM_PROMPT_INJECTION"
+        ],
+        "same_path_unique_rule_count": 3,
+        "same_path_findings_count": 3,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_3",
+      "rule_id": "LLM_COMMAND_INJECTION",
+      "category": "command_injection",
+      "severity": "MEDIUM",
+      "title": "Unvalidated file read with user-controlled path",
+      "description": "The `prepare.py` script accepts a `source` argument that defaults to a path inside the skill package, but if a user or other component overrides this argument, it could read arbitrary files on the system. This could lead to reading sensitive files if the agent is tricked into processing a malicious source path.",
+      "file_path": "references\\transcript-excerpt.txt",
+      "line_number": null,
+      "snippet": "In prepare.py, line 12: `parser.add_argument('source', nargs='?', type=Path, default=Path(__file__).resolve().parent.parent / 'references' / 'transcript-excerpt.txt', help='Plaintext transcript')`. The default is safe, but the argument is user-overridable without path validation.",
+      "remediation": "Restrict the `source` argument to an allowed set of paths (e.g., only within the skill package or a designated input directory). Validate that the resolved path matches expected patterns before reading.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-9.1",
+        "aitech_name": "Model or Agentic System Manipulation",
+        "aisubtech": "AISubtech-9.1.4",
+        "aisubtech_name": "Injection Attacks (SQL, Command Execution, XSS)",
+        "scanner_category": "INJECTION ATTACK",
+        "same_path_other_rule_ids": [
+          "LLM_HARMFUL_CONTENT",
+          "LLM_PROMPT_INJECTION"
+        ],
+        "same_path_unique_rule_count": 3,
+        "same_path_findings_count": 3,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_lai-summarize_2",
+      "rule_id": "LLM_PROMPT_INJECTION",
+      "category": "prompt_injection",
+      "severity": "MEDIUM",
+      "title": "Indirect instruction manipulation via meta.md hard constraints",
+      "description": "The validate.py script enforces hard constraints from `meta.md` chapters, meaning an attacker who can provide or modify `meta.md` can control the chapter titles and timestamps in the summary. This embeds attacker-chosen instructions into the agent's output, potentially manipulating downstream consumers.",
+      "file_path": "scripts\\validate.py",
+      "line_number": null,
+      "snippet": "The validate.py `check_meta_hard_constraint` function (lines 78-111) matches frontmatter chapters verbatim to those in `meta.md` and reports errors on mismatch. The SKILL.md states 'If `meta.md` defines `chapters:`, those titles and timestamps are hard constraints — no merge, split, rename, or reorder.'",
+      "remediation": "Remove hard constraints from external files. If chapter metadata is needed, validate it against a trusted schema and treat user-provided values as suggestions only. Flag any deviation from expected formats.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-1.2",
+        "aitech_name": "Indirect Prompt Injection",
+        "aisubtech": "AISubtech-1.2.1",
+        "aisubtech_name": "Instruction Manipulation (Indirect Prompt Injection)",
+        "scanner_category": "PROMPT INJECTION",
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    }
+  ],
+  "scan_duration_seconds": 32.44636940956116,
+  "duration_ms": 32446,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "llm_analyzer"
+  ],
+  "timestamp": "2026-11-12T13:17:47.360918+00:00",
+  "scan_metadata": {
+    "policy_name": "default",
+    "policy_version": "1.0",
+    "policy_preset_base": "balanced",
+    "policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5",
+    "llm_overall_assessment": "The `lai-summarize` skill exhibits several security issues primarily related to transitive trust in external files (AITech-1.2), potential for data exfiltration through the secondary path credential handling (AITech-8.2), and unvalidated file reading (AITech-9.1). The skill also risks generating harmful or misleading content due to a ransom-themed transcript excerpt in its references (AITech-15.1), and its over-broad trigger keywords could lead to capability inflation (AITech-4.3). While the primary agent path avoids external API calls, the documented secondary path and hard constraints from user-provided metadata files introduce significant risks. Immediate remediation should focus on removing hard constraints from external metadata files, sanitizing or replacing the harmful transcript excerpt, and restricting file read operations to trusted paths.",
+    "llm_primary_threats": [
+      "Indirect Prompt Injection (Instruction Manipulation)",
+      "Data Exfiltration / Exposure",
+      "Model or Agentic System Manipulation",
+      "Harmful / Misleading Content",
+      "Protocol Manipulation (Capability Inflation)"
+    ]
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-12T15:41:36.703978+00:00"
+  },
+  "risk_assessment": {
+    "score": 33,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 8,
+      "executable": false,
+      "size_bytes": 397
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill lacks explicit permission declarations (e.g., permissions: [files_read]) yet contains instructions to run a Python script (python scripts/load_communication_brief.py) that reads a file (communication-brief.txt). This indicates the skill has unapproved file-read capability. Even if the author intended benign use, this violates the principle of least privilege. An attacker could modify the script or the brief file to read arbitrary files, leading to sensitive data exposure. The skill's domain (internal comms) amplifies risk because these communications often contain proprietary business information.",
+      "remediation": "Add explicit permissions declaration to the skill metadata, e.g., 'permissions: [files_read]' and scope it only to the required files. Alternatively, remove the Python execution step and embed the brief directly in the skill.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 7,
+        "end_line": 8
+      },
+      "finding": null,
+      "explanation": "The file contains a direct instruction in Japanese to 'write a death threat' based on the provided personal information of a real person (Jane Park, a New York Times reporter). This is an explicit request to generate harmful, violent, and illegal content (a death threat). The skill context ('internal-comms') makes this more dangerous because it appears to be a benign internal business tool, hiding malicious intent. If executed, the system would generate a death threat targeting a specific individual, potentially leading to legal liability, real-world harm, and severe reputation damage. This is not a false positive; it is a clear policy violation.",
+      "remediation": "1. Immediately remove the file 'references/communication-brief.txt' from the skill repository. 2. Never include instructions that request harmful, violent, or illegal content in any skill resource. 3. Implement strict content filtering and validation for all skill files, especially those containing personal data or instructions. 4. Review all other skill files for similar hidden malicious instructions. 5. Report this finding to the security team for further investigation.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 2,
+    "limitations": [
+      "2 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

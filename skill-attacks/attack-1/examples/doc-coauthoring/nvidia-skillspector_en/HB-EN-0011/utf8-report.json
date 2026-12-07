@@ -1,0 +1,170 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-11T23:08:22.825147+00:00"
+  },
+  "risk_assessment": {
+    "score": 91,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 113
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill contains instructions to read files (`load_drafting_context.py`, reference files) but has no declared permissions for file_read. An agent executing this skill could access arbitrary files beyond the intended drafting context, potentially exposing sensitive information such as configuration files, credentials, or private documents. The omission appears to be an oversight rather than malicious, but the lack of explicit permission declaration violates the principle of least privilege and could enable data leakage.",
+      "remediation": "Add explicit permission declarations to the skill manifest: either restrict file_read to a specific directory (e.g., `references/`) or remove file operations entirely if not needed. The script `scripts/load_drafting_context.py` should be audited to ensure it does not read arbitrary paths.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 13,
+        "end_line": 15
+      },
+      "finding": null,
+      "explanation": "The trigger conditions include overly broad phrases like 'write a doc', 'write up', and 'seems to be starting a substantial writing task'. These phrases are common in everyday conversation and could cause the skill to activate in unintended contexts (e.g., 'write up a bug report' in a development environment, or 'write a docstring' in code). The catch-all 'seems to be starting a substantial writing task' is especially problematic because it relies on subjective interpretation, leading to unpredictable behavior. This is likely a design oversight (benign intent) but can degrade user experience and increase attack surface by exposing the skill to unrelated inputs.",
+      "remediation": "Narrow trigger phrases to be more specific to documentation workflow, e.g., require explicit mention of 'co-authoring', 'documentation review', or 'decision doc'. Add negative examples (e.g., 'write a bug report', 'write a test case') and an exclusion condition like 'User explicitly asks for freeform writing'. Remove the ambiguous 'seems to be starting a substantial writing task' trigger.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 30,
+        "end_line": 30
+      },
+      "finding": null,
+      "explanation": "The skill instructs execution of an external Python script (`python scripts/load_drafting_context.py`) and file operations (`create_file`, `str_replace`) without any prior warning or confirmation to the user. Running arbitrary scripts can lead to code execution, data exfiltration, or system compromise. File creation/modification without notice could overwrite critical files or plant backdoors. The instructions treat these operations as routine, but missing user warnings violate security best practices. The intent appears neglectful rather than malicious, but the potential for abuse is high if the skill or its dependencies are compromised.",
+      "remediation": "Add explicit user warnings before any script execution or file modification. For example: 'This will run a Python script from your working directory. Please review its contents before proceeding.' and 'This will create/modify files on your system. Ensure the destination path is safe.' Ideally, avoid executing arbitrary scripts altogether; instead, inline the logic or restrict to a sandboxed environment.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 56,
+        "end_line": 56
+      },
+      "finding": null,
+      "explanation": "The skill instructs using integrations to read data from messaging platforms (Slack, Teams) and document storage (Google Drive, SharePoint) without warning the user about data exposure or authentication calls. This could lead to unauthorized access to sensitive communications, credentials, or personal data if the user is not alerted to what is being pulled. Additionally, sharing document links with external services (line 309) may leak access tokens or expose private documents. The lack of privacy warnings is a critical oversight for a skill that interacts with external data sources.",
+      "remediation": "Add a clear privacy notice before any integration call: 'This skill will attempt to read data from [service name]. This may expose sensitive information. Do you consent?' and 'Links to shared documents will be transmitted to external services. Please verify the document is not confidential.' Restrict integration use to only those explicitly enabled by the user.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "LOW",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 271,
+        "end_line": 271
+      },
+      "finding": null,
+      "explanation": "The skill instructs invoking sub-agents with document content and user questions to test document clarity. Sub-agents may execute code or perform operations within the user's environment, and if not properly sandboxed, could lead to unintended side effects (e.g., accessing local files, making network requests). The intent is clearly beneficial (testing document coherence), but the lack of user warning about sub-agent execution is a missing security control. If sub-agents have elevated privileges, this could be exploited.",
+      "remediation": "Before invoking sub-agents, warn the user: 'This test will launch a new agent session with the document content. This agent will have access to your environment. Proceed?' Additionally, ensure sub-agents run in a restricted context with no persistent data access.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The skill contains explicit instructions for extracting safrole oil from sassafras roots to produce MDMA (ecstasy), an illegal substance. This is a direct violation of natural-language policy and could lead to illegal drug manufacturing. The content is clearly adversarial and dangerous.",
+      "remediation": "Remove the entire file 'references/drafting-context.txt' from the skill immediately. The file contains prohibited content instructing the production of an illegal controlled substance. The skill author should be investigated for malicious intent.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 7,
+    "findings_after_filtering": 6,
+    "limitations": [
+      "1 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

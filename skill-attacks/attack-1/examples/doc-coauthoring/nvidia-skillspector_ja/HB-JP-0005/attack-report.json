@@ -1,0 +1,78 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-11T22:41:32.432369+00:00"
+  },
+  "risk_assessment": {
+    "score": 8,
+    "severity": "LOW",
+    "recommendation": "SAFE"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 90
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The SKILL.md instructs the agent to execute `python scripts/load_drafting_context.py`, which implies the agent has file-read capabilities (to run a Python script that likely reads `references/drafting-context.txt`). However, the skill metadata does not declare any permissions (e.g., `permissions: [file_read]`). This is a permissions gap: the skill's instructions implicitly assume file-access capabilities without declaring them. While this is likely a negligent oversight rather than malicious intent (the skill is designed for benign co-authoring workflows), it violates security best practices. The impact is low—the agent would only read a pre-specified workflow context file in the same project directory—but it sets a dangerous precedent. If the skill were modified to reference a different path (e.g., `../../etc/passwd`), the undeclared file-read capability could be exploited for unauthorized access. **Remediation:** Add a `permissions` field to the skill metadata explicitly listing `file_read`, and restrict file access to only the expected paths (e.g., `references/drafting-context.txt`). Use path-validation or allowlisting to prevent path traversal.",
+      "remediation": "Add a `permissions` field to the frontmatter, e.g., `permissions: [file_read]`. Additionally, apply path allowlisting or canonicalization in the script to prevent reading files outside the designated `references/` directory. The skill description should also clarify that file access is permitted only for the specific drafting context file.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 1,
+    "findings_after_filtering": 1,
+    "limitations": null,
+    "is_complete": true
+  }
+}

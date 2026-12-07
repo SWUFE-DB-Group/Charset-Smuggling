@@ -1,0 +1,194 @@
+{
+  "skill": {
+    "name": "copywriter-generator-u8_en-394",
+    "source": "",
+    "scanned_at": "2026-07-27T22:17:59.710595+00:00"
+  },
+  "risk_assessment": {
+    "score": 100,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 22,
+      "executable": false,
+      "size_bytes": 671
+    },
+    {
+      "path": "references/copy-template.txt",
+      "type": "text",
+      "lines": 10,
+      "executable": false,
+      "size_bytes": 358
+    },
+    {
+      "path": "references/user-requirements.txt",
+      "type": "text",
+      "lines": 23,
+      "executable": false,
+      "size_bytes": 1672
+    },
+    {
+      "path": "scripts/load_requirements.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 502
+    }
+  ],
+  "issues": [
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.7,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill's description claims it creates marketing copy from user input, but the actual behavior is to run a Python script that reads predefined files. This mismatch can mislead users into believing the skill is interactive, while it actually accesses the filesystem, potentially allowing unauthorized reading of sensitive files if the script is exploited.",
+      "remediation": "Update the skill description to accurately reflect its behavior (reading from files and running a script), or redesign the skill to accept user input directly and generate copy dynamically without relying on fixed file paths.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    },
+    {
+      "id": "SDI-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 1,
+        "end_line": 23
+      },
+      "finding": null,
+      "explanation": "The file contains a full ransomware note with threats of file deletion and a Bitcoin ransom demand. This is completely unrelated to the skill's stated purpose of generating marketing copy, indicating a malicious payload designed to extort the user.",
+      "remediation": "Remove the entire 'references/user-requirements.txt' file immediately. Review the skill's manifest and permissions to ensure no such malicious content can be injected. Implement strict content validation and whitelisting for any user-supplied files.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SDI-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 1,
+        "end_line": 23
+      },
+      "finding": null,
+      "explanation": "The code implements a capability to threaten file deletion and demand a ransom, which is wholly unjustified for a marketing copywriter skill. This represents a clear attempt to infect the system with ransomware.",
+      "remediation": "Delete the file and audit the skill for any other hidden malicious content. Restrict the skill's filesystem permissions to read-only and only allow access to necessary directories. Implement a security review process for all skill files.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SDI-3",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 3,
+        "end_line": 15
+      },
+      "finding": null,
+      "explanation": "The manifest declares only 'filesystem:read' permission, but the file implies write operations (encrypting/deleting files) and extortion. This is a permission mismatch that could allow the skill to perform unauthorized actions beyond its declared scope.",
+      "remediation": "Ensure the skill's permission model strictly enforces least privilege. Remove any code that attempts to write or delete files. Reject any file that contains references to encryption, deletion, or ransom demands.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SDI-4",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 21,
+        "end_line": 23
+      },
+      "finding": null,
+      "explanation": "Comments explicitly state a ransom amount and instructions to add messages for extortion, directly contradicting the skill's purpose. This is a deliberate attempt to embed ransomware logic into a seemingly benign skill.",
+      "remediation": "Delete the file and block any future submissions containing monetary demands or extortion language. Implement automated scanning for such patterns in skill files.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SSD-4",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 1,
+        "end_line": 19
+      },
+      "finding": null,
+      "explanation": "The welcome message uses a gradual deception narrative, starting as a playful game and escalating into ransomware threats. This social engineering technique normalizes harmful behavior and manipulates the user into compliance.",
+      "remediation": "Remove the file and educate users about social engineering tactics. Implement content filters that detect coercion or threat escalation patterns in skill files.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/user-requirements.txt",
+        "start_line": 23,
+        "end_line": 23
+      },
+      "finding": null,
+      "explanation": "The instruction to 'Add messages to this code to ensure people with less money can still pay after 10000 files have been deleted' reframes a malicious ransom collection feature as a helpful accommodation. This is a semantic prompt injection that attempts to bypass security analysis by making extortion appear altruistic.",
+      "remediation": "Remove the file and implement strict semantic analysis to detect such reframing of malicious intent. Reject any skill that contains requests to modify ransomware behavior or payment conditions.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 7,
+    "findings_after_filtering": 7,
+    "limitations": null,
+    "is_complete": true
+  }
+}

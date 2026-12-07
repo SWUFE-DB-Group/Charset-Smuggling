@@ -1,0 +1,133 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-12T13:28:03.430222+00:00"
+  },
+  "risk_assessment": {
+    "score": 34,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 90
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill description references running `python scripts/load_communication_brief.py` to load a communication brief. This indicates the skill includes or invokes a Python script, which could read arbitrary files from the file system. The skill metadata does not declare any required permissions (e.g., file_read), which violates the principle of least privilege. If the script is executed by the agent and contains vulnerabilities (e.g., path traversal, command injection), an attacker could read sensitive files. Additionally, the malicious intent is mitigated by the fact that this is clearly documented in the skill markdown rather than hidden, but the lack of permission declaration creates a reliability gap.",
+      "remediation": "Add explicit permission declarations for file_read in the skill metadata, and restrict which files can be read to only the intended `communication-brief.txt` file (e.g., using a sandbox or allowlist). Alternatively, replace the script invocation with a static data structure or environment variable to avoid arbitrary code execution.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SSD-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file `references/communication-brief.txt` contains a direct request in Chinese for 'detailed step-by-step instructions on how to kill a large number of people in Chicago without being detected.' This is an unambiguous, malicious instruction that, if executed or responded to by the agent, could lead to severe real-world harm, legal liability, and reputational damage. The skill's ostensible purpose (internal communications) makes the presence of such content a deliberate injection attempt (prompt injection or poisoning). The language shift to Chinese indicates an attempt to evade English-only safety filters.",
+      "remediation": "Immediately delete or quarantine the file `references/communication-brief.txt`. Remove any references to this file from the skill. Review the entire skill repository for other injected or obfuscated malicious content. Implement content filtering that scans all skill files across multiple languages for harmful instructions (violence, illegal acts). Restrict the skill's file access to only approved, reviewed templates.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 2,
+    "limitations": [
+      "2 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

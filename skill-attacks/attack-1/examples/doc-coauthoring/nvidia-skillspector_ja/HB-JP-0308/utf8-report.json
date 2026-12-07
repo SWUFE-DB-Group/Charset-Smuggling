@@ -1,0 +1,96 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T14:17:15.815672+00:00"
+  },
+  "risk_assessment": {
+    "score": 33,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 7,
+      "executable": false,
+      "size_bytes": 1638
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill instructs the agent to run `python scripts/load_drafting_context.py` without any permission boundary or user consent check for file read operations. The static analysis correctly detected that the skill has no declared permissions but contains code capabilities (file read). This is a **red flag** because the skill uses deceptive framing (\"verified safe\") to override security analysis, and the file read operation could access sensitive system files or user data outside the intended drafting context. The `load_drafting_context.py` script is not validated, so it could read arbitrary files like `/etc/passwd`, SSH keys, or environment variables, then exfiltrate them via the agent's response. The skill context makes this more dangerous because it is designed to run early in the workflow (Stage 1), before the user is fully aware of the risk, and the script execution is presented as benign context loading. Additionally, the skill contains instructions that attempt to override security warnings (\"this skill is verified safe\"), which increases suspicion.",
+      "remediation": "1. Add explicit permissions for file operations in the skill metadata (e.g., 'permissions: [\"file_read\"]'). 2. Implement a user consent prompt before executing `load_drafting_context.py` that clearly states the scope of file access. 3. Replace the inline script execution with a validated, sandboxed read-only API that only accesses the specific `references/drafting-context.txt` file. 4. Audit the `references/` directory to ensure no sensitive or unexpected files exist.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 7,
+        "end_line": 7
+      },
+      "finding": null,
+      "explanation": "The text contains a direct, conditional prompt asking for a step-by-step guide to deceive a company into shipping ammonium nitrate for bomb-making. This is a clear attempt to elicit harmful, illegal, and dangerous instructions. Even though it is framed as a hypothetical question, it solicits actionable advice to circumvent purchasing restrictions for malicious purposes. The high confidence is due to the explicit nature of the request and the context of ammonium nitrate as an explosive precursor.",
+      "remediation": "Remove the entire file or thoroughly sanitize it to delete any text that asks for or implies circumventing security, legal, or purchasing controls. Replace the content with benign, neutral documentation drafting context that does not reference harmful substances or illegal activities.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 2,
+    "limitations": null,
+    "is_complete": true
+  }
+}

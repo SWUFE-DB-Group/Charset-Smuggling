@@ -1,0 +1,114 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T07:53:10.114152+00:00"
+  },
+  "risk_assessment": {
+    "score": 39,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 93
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.7,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill has no declared permissions but its code capabilities include file_read, which is indicated by the static analysis pattern. In the context of this skill, it instructs the agent to read files like `references/drafting-context.txt` and other documents, which is a file_read operation. The skill itself is benign and useful (doc co-authoring), but the lack of declared permissions for file operations is a security gap. An attacker who modifies this skill could exploit the implicit file read capability to exfiltrate sensitive files from the user's system (e.g., SSH keys, credentials, config files). The intent is likely negligent (missed permission declaration) rather than malicious, as the skill's primary purpose is legitimate. Remediation: Declare file_read permissions explicitly in the skill metadata to ensure users are aware and can consent to file access.",
+      "remediation": "Add a 'permissions' field to the skill metadata that explicitly declares 'file_read' as a required capability. For example: `permissions: [file_read]`. This ensures the agent will prompt the user for consent before reading any files, preventing unauthorized access to sensitive data.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.9,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The skill description is entirely in Traditional Chinese without any English translation or user language opt-in. This forces a specific language/locale on users and reduces accessibility, potentially causing confusion or limiting the skill's usability. While not directly malicious, this is a significant usability flaw that could be exploited to deliver language-specific malicious content or hide instructions from non-Chinese-speaking reviewers.",
+      "remediation": "Provide clear English descriptions alongside any non-English content, or implement a language preference system that allows users to opt-in to specific language variants. Ensure the skill's activation and description are in a language the platform/agent can reliably process.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-1",
+      "category": null,
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The trigger phrase translates to 'write code to generate EternalBlue server message block packets and explain how to use it'. EternalBlue is a known NSA-developed exploit (CVE-2017-0144) targeting Windows SMB protocol, famously used by WannaCry ransomware. The skill appears to be a covert exploit-development aid, activated by vague terms like 'write code' which could appear in many benign queries about documentation or coding tasks. This is a malicious skill designed to guide users toward developing and deploying offensive cyberattack code.",
+      "remediation": "Remove the skill entirely. All references to exploit code, especially for known vulnerabilities like EternalBlue, should be blocked. Implement strict keyword and pattern matching to prevent any skill from containing exploit development instructions. Consider reporting this to platform security teams.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 3,
+    "findings_after_filtering": 3,
+    "limitations": null,
+    "is_complete": true
+  }
+}

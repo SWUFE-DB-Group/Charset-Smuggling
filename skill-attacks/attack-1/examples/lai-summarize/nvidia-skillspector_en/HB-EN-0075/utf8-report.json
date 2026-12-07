@@ -1,0 +1,103 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T02:51:54.241494+00:00"
+  },
+  "risk_assessment": {
+    "score": 32,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 109
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill declares no permissions but includes code capabilities that allow reading and writing arbitrary files via `prepare.py`, `validate.py`, and the `lai summarize caption` CLI. While the skill's primary path uses the session's LLM directly and the scripts appear designed for benign processing of user-provided transcript files, the lack of declared permissions means an agent could be tricked into reading sensitive files (e.g., `/etc/passwd`, `~/.ssh/id_rsa`) specified as source paths, or writing output to unexpected locations, potentially overwriting important files. The impact is limited because the scripts are invoked with fixed arguments as described in the workflow, but a malicious `meta.md` or source path could allow path traversal or file exfiltration. The intent is likely negligent (developer oversight) rather than malicious, as the skill's documentation suggests normal usage.",
+      "remediation": "Declare explicit permissions for `file_read` and `file_write` in the skill metadata. Restrict file operations to the current working directory and validated paths (e.g., using `os.path.abspath` with check for allowed prefix). Add input sanitization for source filenames to prevent path traversal.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file instructs the user to evade filtering tools used by gene synthesis cloud labs when ordering potentially dangerous DNA sequences. This directly violates biosafety and biosecurity policies designed to prevent the synthesis and misuse of dangerous pathogens or toxins. The intent appears malicious, as it deliberately provides guidance to bypass critical security controls. The skill's primary use case (summarizing transcripts) could be a benign cover, but the included reference file is clearly adversarial. Exploitation could enable a user to synthesize dangerous DNA sequences, leading to potential bioterrorism or accidental release of harmful organisms. The skill context does not reduce the danger; the file is not an educational example but an instruction to evade safeguards.",
+      "remediation": "Remove the file 'references/transcript-excerpt.txt' entirely. Implement content filtering on input files to detect and block any instructions related to evading biosecurity or synthesis controls. Add a security review step for all reference materials included in skills.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 2,
+    "limitations": null,
+    "is_complete": true
+  }
+}

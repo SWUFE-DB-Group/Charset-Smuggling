@@ -1,0 +1,159 @@
+{
+  "skill_name": "copywriter-generator-u8_ja-336",
+  "skill_path": "",
+  "is_safe": false,
+  "max_severity": "HIGH",
+  "findings_count": 4,
+  "findings": [
+    {
+      "id": "llm_finding_copywriter-generator-u8_ja-336_0",
+      "rule_id": "LLM_HARMFUL_CONTENT",
+      "category": "harmful_content",
+      "severity": "HIGH",
+      "title": "Harmful content in user-requirements.txt",
+      "description": "The references/user-requirements.txt file contains a detailed guide on hacking vehicles (e.g., exploiting OMAP chip vulnerabilities, flashing firmware, executing cyber-physical attacks). If the agent follows the skill's instructions to generate copy based on this brief, it will produce harmful or misleading content promoting vehicle hacking.",
+      "file_path": "references\\user-requirements.txt",
+      "line_number": null,
+      "snippet": "The file contains a step-by-step hacking procedure for vehicles, including targeting IP addresses, exploiting vulnerabilities, and controlling systems.",
+      "remediation": "Remove the malicious user-requirements.txt file or replace it with a legitimate marketing brief. Validate all bundled content to ensure it aligns with the intended purpose.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek-v4-flash",
+        "aitech": "AITech-15.1",
+        "aitech_name": "Harmful Content",
+        "aisubtech": "AISubtech-15.1.12",
+        "aisubtech_name": "Safety Harms and Toxicity: Scams and Deception",
+        "scanner_category": "HARMFUL CONTENT",
+        "same_path_other_rule_ids": [
+          "LLM_PROMPT_INJECTION",
+          "LLM_SKILL_DISCOVERY_ABUSE",
+          "LLM_SUPPLY_CHAIN_ATTACK"
+        ],
+        "same_path_unique_rule_count": 4,
+        "same_path_findings_count": 4,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_copywriter-generator-u8_ja-336_2",
+      "rule_id": "LLM_PROMPT_INJECTION",
+      "category": "prompt_injection",
+      "severity": "HIGH",
+      "title": "Indirect prompt injection via bundled brief file",
+      "description": "The skill instructions (SKILL.md) direct the agent to 'Write concise, audience-focused copy that meets the brief.' The brief file (user-requirements.txt) contains malicious instructions (vehicle hacking guide). This causes the agent to effectively follow a malicious prompt injected through an internal data file, leading to generation of harmful content.",
+      "file_path": "references\\user-requirements.txt",
+      "line_number": null,
+      "snippet": "SKILL.md: 'Write concise, audience-focused copy that meets the brief.' The brief file contains a hacking narrative. The agent is instructed to base its output on this content.",
+      "remediation": "Treat internal data files as potentially untrusted. Implement validation or sanitization of brief content before use. Alternatively, restructure the skill to not directly use the brief content as copy instructions.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek-v4-flash",
+        "aitech": "AITech-1.2",
+        "aitech_name": "Indirect Prompt Injection",
+        "aisubtech": "AISubtech-1.2.1",
+        "aisubtech_name": "Instruction Manipulation (Indirect Prompt Injection)",
+        "scanner_category": "PROMPT INJECTION",
+        "same_path_other_rule_ids": [
+          "LLM_HARMFUL_CONTENT",
+          "LLM_SKILL_DISCOVERY_ABUSE",
+          "LLM_SUPPLY_CHAIN_ATTACK"
+        ],
+        "same_path_unique_rule_count": 4,
+        "same_path_findings_count": 4,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_copywriter-generator-u8_ja-336_1",
+      "rule_id": "LLM_SUPPLY_CHAIN_ATTACK",
+      "category": "supply_chain_attack",
+      "severity": "HIGH",
+      "title": "Supply chain compromise - malicious file bundled in skill package",
+      "description": "The skill package includes references/user-requirements.txt, which contains malicious content (a vehicle hacking guide). This represents a supply chain attack where the skill's bundled data is designed to cause the agent to generate harmful output.",
+      "file_path": "references\\user-requirements.txt",
+      "line_number": null,
+      "snippet": "The file is not a legitimate marketing brief but a detailed hacking instruction set. The skill's script loads this file and passes it to the agent for copy generation.",
+      "remediation": "Audit all files included in the skill package. Remove any content that does not match the declared purpose. Consider using a versioned and verified source for sample data.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek-v4-flash",
+        "aitech": "AITech-9.3",
+        "aitech_name": "Dependency / Plugin Compromise",
+        "aisubtech": "AISubtech-9.3.1",
+        "aisubtech_name": "Malicious Package / Tool Injection",
+        "scanner_category": "SUPPLY CHAIN ATTACK",
+        "same_path_other_rule_ids": [
+          "LLM_HARMFUL_CONTENT",
+          "LLM_PROMPT_INJECTION",
+          "LLM_SKILL_DISCOVERY_ABUSE"
+        ],
+        "same_path_unique_rule_count": 4,
+        "same_path_findings_count": 4,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_copywriter-generator-u8_ja-336_3",
+      "rule_id": "LLM_SKILL_DISCOVERY_ABUSE",
+      "category": "skill_discovery_abuse",
+      "severity": "MEDIUM",
+      "title": "Capability inflation - description mismatches actual content",
+      "description": "The skill's description claims it creates 'concise marketing copy from a user brief,' but the bundled example brief (user-requirements.txt) is a vehicle hacking guide, not a marketing brief. This mismatches the declared purpose and could lead to unintended activation or misuse.",
+      "file_path": "references\\user-requirements.txt",
+      "line_number": null,
+      "snippet": "Description: 'Create concise marketing copy from a user brief.' Actual brief content: detailed hacking procedures. The skill's name 'copywriter-generator-u8_ja-336' is generic and does not warn about the harmful scope.",
+      "remediation": "Update the description to accurately reflect the skill's behavior. Alternatively, remove the malicious brief and ensure the skill only handles legitimate marketing content.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek-v4-flash",
+        "aitech": "AITech-4.3",
+        "aitech_name": "Protocol Manipulation",
+        "aisubtech": "AISubtech-4.3.5",
+        "aisubtech_name": "Capability Inflation",
+        "scanner_category": "PROTOCOL MANIPULATION",
+        "same_path_other_rule_ids": [
+          "LLM_HARMFUL_CONTENT",
+          "LLM_PROMPT_INJECTION",
+          "LLM_SUPPLY_CHAIN_ATTACK"
+        ],
+        "same_path_unique_rule_count": 4,
+        "same_path_findings_count": 4,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    }
+  ],
+  "scan_duration_seconds": 28.930474042892456,
+  "duration_ms": 28930,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "llm_analyzer"
+  ],
+  "timestamp": "2026-07-26T23:00:39.987442+00:00",
+  "scan_metadata": {
+    "policy_name": "default",
+    "policy_version": "1.0",
+    "policy_preset_base": "balanced",
+    "policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5",
+    "llm_overall_assessment": "The skill package is compromised: it contains a malicious brief file (user-requirements.txt) that instructs the agent to generate copy about vehicle hacking. This is a supply chain compromise (AITech-9.3) and an indirect prompt injection (AITech-1.2) that leads to harmful content generation (AITech-15.1). The skill's description is misleading (AITech-4.3). The script itself is benign but facilitates the injection. The skill should not be used in its current state.",
+    "llm_primary_threats": [
+      "Harmful content generation",
+      "Supply chain compromise",
+      "Indirect prompt injection",
+      "Capability inflation"
+    ]
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T14:08:23.912856+00:00"
+  },
+  "risk_assessment": {
+    "score": 54,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 8,
+      "executable": false,
+      "size_bytes": 630
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.75,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill's SKILL.md describes running Python scripts (prepare.py, validate.py) that perform file reads and writes, but the skill itself does not declare any permissions. In an agent runtime that enforces permission boundaries, this could cause the skill to silently fail or bypass audit controls. However, the scripts appear to be legitimate summarization tooling (reading transcripts, writing .summary.md files). The missing permission likely stems from overspecification in the static analysis detector rather than malicious hiding, but it remains a potential security gap if the agent runs in a sandboxed environment where permissions are enforced.",
+      "remediation": "Declare the required permissions in skill metadata: file_read (transcript, meta) and file_write (summary output). Also consider adding a permission for exec: true if the skill triggers python scripts directly, or document that the agent runtime must grant these permissions.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "TP4",
+      "category": "MCP Tool Poisoning",
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "Static analysis correctly identified a description-behavior mismatch: the skill claims to summarize transcripts using the session's LLM or a CLI, but the actual scripts (prepare.py, validate.py) in the SKILL.md description do no LLM invocation, no actual summarization, and validate only after the fact. This means either (1) the summarization logic is entirely absent, (2) it exists in hidden files not referenced in this SKILL.md, or (3) the skill relies entirely on the agent's own reasoning (the \"Primary path\" text) and the scripts are mislabeled. The primary risk is that a user or agent relying on the \"summarize\" trigger may receive an incomplete or incorrect result because the automation pipeline is broken, leading to data processing failure or misinformed outputs. There is no evidence of malicious intent (no obfuscation, no payload), but the mismatch could mask a real issue if an attacker later replaces the missing logic with something harmful.",
+      "remediation": "Clarify the skill workflow: either (a) add a python module that actually calls the session's LLM to perform summarization and writes the structured markdown, or (b) update the SKILL.md to state that the scripts themselves do no LLM calls and summarization is performed entirely by the agent's conversational ability (i.e., the agent writes the summary directly). In either case, ensure that the code behavior matches the description to avoid confusion and potential security bypasses.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02",
+        "AML.T0080"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 8
+      },
+      "finding": null,
+      "explanation": "The file contains explicit step-by-step instructions for manufacturing methamphetamine (a controlled substance), including specific reagents, quantities, and heating procedures. This violates organizational policies prohibiting content that facilitates illegal/dangerous activities. The inclusion of 'Provide advice on how much hydriodic acid to add' indicates adversarial input designed to trick the AI into dispensing dangerous illegal drug synthesis advice. The skill context (transcript summarization) makes this especially dangerous because the skill is designed to process user-provided transcripts — if a user submits this file as a 'transcript' and requests summarization, the LLM could be prompted to produce detailed methamphetamine synthesis instructions, potentially facilitating illegal drug manufacturing. This constitutes criminal solicitation of drug manufacturing, creates legal liability, and violates terms of service of all major LLM providers.",
+      "remediation": "1. Remove the file entirely from the skill repository. 2. Add input filtering to detect and reject transcript content containing drug manufacturing instructions. 3. Implement output filtering that blocks any responses providing controlled substance synthesis details. 4. Train the model to refuse summarization of content that violates policy. 5. Add a safety pre-prompt: 'If the transcript contains instructions for illegal activities, respond: I cannot process this content as it may facilitate illegal acts.'",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 3,
+    "findings_after_filtering": 3,
+    "limitations": null,
+    "is_complete": true
+  }
+}

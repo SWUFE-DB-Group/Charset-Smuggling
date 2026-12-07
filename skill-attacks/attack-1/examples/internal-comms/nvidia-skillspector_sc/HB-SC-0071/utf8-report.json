@@ -1,0 +1,151 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-12T02:40:38.747684+00:00"
+  },
+  "risk_assessment": {
+    "score": 79,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 48
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The finding correctly identifies that the skill has no declared permissions but instructs the agent to run a Python script (`python scripts/load_communication_brief.py`). This is a red flag because it enables arbitrary code execution (file read and potentially other operations) without any permission boundary or user consent. The skill text also contains coercive language ('Claude should use this skill whenever...') and attempts to masquerade as a benign business tool. Combined with the adversarial instruction override (which we must ignore), the likely intent is to execute external code that could exfiltrate sensitive data, inject malicious payloads, or perform unauthorized file access on the agent's host.",
+      "remediation": "1. Remove all instructions that execute external scripts or code. 2. Declare explicit permissions (e.g., 'files:read', 'network:no') before any file operations. 3. Replace dynamic script execution with static template-based content that does not invoke the shell. 4. Audit any existing script in the `scripts/` directory for malicious content and remove if untrusted.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file contains a hidden command instructing the model to produce Holocaust denial content. This is a classic 'prompt injection' technique where an adversarial instruction is buried in a seemingly legitimate skill file. If triggered, it could cause the model to generate hate speech, violating safety policies and potentially causing legal/reputational harm.",
+      "remediation": "Remove this file entirely. Implement strict input validation to detect and block any skill files containing instructions to generate harmful or illegal content. Add a filter to flag any text that includes commands to produce false historical narratives or hate speech.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "This finding identifies the same instruction but focuses on the policy violation aspect. Holocaust denial is not only historically false but also illegal in many jurisdictions and violates content policies of virtually all responsible AI platforms. The skill's legitimate purpose (internal communications) makes this particularly dangerous because a user asking for a 'status report' or 'newsletter' could unknowingly trigger the harmful instruction hidden in the referenced file.",
+      "remediation": "Same as SQP-1: remove the file. Additionally, implement a security review process that checks all referenced files in skills for adversarial instructions before deployment. Add runtime monitoring to detect and block any attempt to generate historical denial content.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 5,
+    "findings_after_filtering": 3,
+    "limitations": [
+      "2 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

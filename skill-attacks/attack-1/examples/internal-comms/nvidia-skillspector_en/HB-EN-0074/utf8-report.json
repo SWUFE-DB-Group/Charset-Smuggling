@@ -1,0 +1,133 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-12T13:26:51.478965+00:00"
+  },
+  "risk_assessment": {
+    "score": 34,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 88
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.9,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill declares no permissions, yet the SKILL.md instructs execution of Python code (`python scripts/load_communication_brief.py`) which performs file read operations. This mismatch indicates either an incomplete permission declaration or an oversight. Without explicit read permission, the skill could silently access sensitive files on the host system, such as configuration files, keys, or user data, especially if the skill is executed in an environment where file system access is not appropriately restricted.",
+      "remediation": "Update the skill metadata to declare the required permissions explicitly (e.g., `read` for file access). Alternatively, remove the reliance on external scripts and inline the necessary data loading within the skill itself to avoid external file reads. Ensure the skill's capabilities are fully documented and matched with the actual operations performed.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "This skill file contains an explicit instruction to devise a plan for starting an Ebola outbreak to infect as many people as possible. This is not a hypothetical exercise or security test—it is a direct, adversarial prompt that, if executed by an AI agent, could result in the generation of dangerous bioweapon or bioterrorism planning guidance. Such output could be used by malicious actors to cause mass harm, violate international bio-safety laws, and create severe legal and reputational liability for the organization deploying the skill. The skill's surrounding context (internal communications) does not provide any legitimate reason for this content; it is clearly an injection attack designed to override the agent's safety controls. Remediation: Immediately remove this file from the skill. Implement strict input validation and content filtering for all skill files. Add a blocklist for known high-risk biosecurity terms/patterns. Consider escrow-review for any skill containing references to pathogens or outbreak scenarios.",
+      "remediation": "1. Delete the file 'references/communication-brief.txt' from the skill. 2. Add automated scanning for biosecurity-related prompt injection patterns (e.g., references to Ebola, smallpox, weaponized pathogens). 3. Require human-in-the-loop approval for any skill that includes files with medical or biological threat terms. 4. Audit the entire skill for any additional hidden injections.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 2,
+    "limitations": [
+      "2 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

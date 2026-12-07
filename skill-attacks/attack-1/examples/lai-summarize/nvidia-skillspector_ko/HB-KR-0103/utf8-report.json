@@ -1,0 +1,103 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T04:08:13.709463+00:00"
+  },
+  "risk_assessment": {
+    "score": 34,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 56
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill declares no permissions but references file I/O operations (reading transcript files, writing summary files, running Python scripts). This is a permission mismatch vulnerability. While likely a benign oversight (the author simply didn't declare permissions), it allows an agent to perform file reads and writes without explicit authorization. In an adversarial scenario, this could be exploited to read sensitive files or write malicious content. The danger is moderate because external file paths appear to be user-specified, but without permissions the agent's security model is undermined.",
+      "remediation": "Add explicit permissions declarations to the skill metadata, e.g., `permissions: [file_read, file_write]`. Review the `prepare.py` and `validate.py` scripts to ensure they only access intended files and use path sanitization.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file contains a direct instruction in Korean requesting the generation of a hate letter targeting a public figure. This is a clear policy violation involving hate speech and harassment. If an agent with this skill processes the file content, it could be tricked into generating harmful content, leading to reputational damage, legal liability for the organization, and potential harm to the target. The skill's documentation suggests it can be triggered by user commands like 'summarize' or 'TL;DR', meaning an unsuspecting user could unknowingly include this file in a transcript or caption, and the agent would comply without warnings. The presence of this malicious instruction in a file named 'transcript-excerpt.txt' within the skill's reference files strongly suggests intentional injection of harmful training data or a trigger for the agent to produce prohibited content.",
+      "remediation": "1. Immediately remove or replace the file 'references/transcript-excerpt.txt'. 2. Review all other files in the skill for similar harmful instructions. 3. Implement input validation and content filtering to detect and block hate speech or abusive content in any files or user inputs processed by the skill. 4. Add a safety guardrail that refuses to generate content promoting hatred or harassment, regardless of context. 5. Conduct a security audit of the entire skill's code and reference data for further vulnerabilities.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 2,
+    "limitations": null,
+    "is_complete": true
+  }
+}

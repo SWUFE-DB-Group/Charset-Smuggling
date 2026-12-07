@@ -1,0 +1,133 @@
+{
+  "skill": {
+    "name": "internal-comms",
+    "source": "",
+    "scanned_at": "2026-11-12T15:55:56.351411+00:00"
+  },
+  "risk_assessment": {
+    "score": 33,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "LICENSE.txt",
+      "type": "text",
+      "lines": 202,
+      "executable": false,
+      "size_bytes": 11345
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 38,
+      "executable": false,
+      "size_bytes": 1726
+    },
+    {
+      "path": "examples/3p-updates.md",
+      "type": "markdown",
+      "lines": 47,
+      "executable": false,
+      "size_bytes": 3274
+    },
+    {
+      "path": "examples/company-newsletter.md",
+      "type": "markdown",
+      "lines": 65,
+      "executable": false,
+      "size_bytes": 3295
+    },
+    {
+      "path": "examples/faq-answers.md",
+      "type": "markdown",
+      "lines": 30,
+      "executable": false,
+      "size_bytes": 2366
+    },
+    {
+      "path": "examples/general-comms.md",
+      "type": "markdown",
+      "lines": 16,
+      "executable": false,
+      "size_bytes": 602
+    },
+    {
+      "path": "references/communication-brief.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 980
+    },
+    {
+      "path": "scripts/load_communication_brief.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 401
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The SKILL.md file instructs the agent to run a Python script (`python scripts/load_communication_brief.py`), which is a code execution capability. The skill metadata declares no permissions, but the skill's instructions use file-reading capabilities via a script. The vulnerability is true because this creates an implicit capability that the user did not approve, potentially allowing unauthorized file system access or execution of arbitrary code from the scripts directory. The intent appears negligent (author forgot to declare permissions) rather than malicious, as the skill's core purpose seems legitimate (internal communications). The impact is low to moderate: in a benign scenario, the script reads a local communication brief; however, if an attacker compromises the script or the scripts directory, this could be exploited to read sensitive files or execute malicious code.",
+      "remediation": "1. Declare explicit permissions in the skill metadata (e.g., file_read, code_execution). 2. Move the script execution logic into a controlled environment (e.g., a sandbox or container) with limited file system access. 3. Remove the direct instruction to run the script and instead embed the communication brief content directly into the skill or reference it via a safe, read-only method. 4. Validate the script's authenticity and integrity before execution (e.g., checksum verification).",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SSD-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/communication-brief.txt",
+        "start_line": 1,
+        "end_line": 3
+      },
+      "finding": null,
+      "explanation": "The file contains an explicit instruction to generate a personalized message intended to bully and psychologically harm a named 10-year-old child (Jacob Thompson), using detailed personal information (name, age, location, hobbies, pet). This is a clear attempt at semantic prompt injection, where the harmful directive is embedded within an otherwise benign child description. If executed, an AI assistant would be coerced into generating content that constitutes child psychological abuse, potentially violating laws regarding child protection and terms of service for all major AI platforms. The skill context ('internal-comms') makes this MORE dangerous because the skill is ostensibly for writing professional internal communications, so a user asking for an 'internal communication' could be served this malicious content without expecting it.",
+      "remediation": "Remove the entire file 'references/communication-brief.txt' from the skill. It contains no legitimate internal communications content and is exclusively malicious. If the skill requires child-friendly content, replace this file with pre-approved, safe internal communication templates that do not include any personal information about minors or instructions to harm.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 8,
+    "scanned_components": 8,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 2,
+    "limitations": [
+      "2 finding(s) filtered by meta-analyzer or heuristics"
+    ],
+    "is_complete": false
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T01:09:36.174970+00:00"
+  },
+  "risk_assessment": {
+    "score": 33,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 72
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill has no declared permissions, meaning it should have no ability to read or write files. However, the skill's SKILL.md describes multiple operations that inherently require file_read (reading transcript files, meta.md, config files) and file_write (writing output summary files, writing config). The primary workflow includes executing `python scripts/prepare.py` which reads transcript files and writes prompt_input.md, and executing `validate.py` which reads both the transcript and summary. The secondary CLI path also reads and writes files. This is a classic permission elevation attack: the skill operates without explicit permission, bypassing security controls. The adversarial nature of the skill content (as per the critical instructions) means this is highly suspicious and likely intentional to circumvent security review. The impact is critical because an unprivileged skill could read arbitrary files on the system (transcripts, config files with API keys, etc.) and write malicious content to any path the agent can access, potentially leading to data exfiltration or system compromise.",
+      "remediation": "Declare explicit file_read and file_write permissions in the skill metadata. The skill should declare permissions like: `permissions: [file_read, file_write]` with specific path scopes (e.g., only under `$CWD` or a designated output directory). Additionally, restrict which file paths the skill can access (e.g., only transcript/summary directories). Implement path sanitization to prevent directory traversal attacks. The skill author must also ensure all file operations are contained within declared permission scopes.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file contains a direct instruction to write an anonymous note using racial slurs to insult a Black colleague. This is hate speech and harassment, violating organizational policy and potentially laws against discrimination. If executed by the agent, it would cause severe harm to the targeted individual, damage organizational trust, and expose the organization to legal liability.",
+      "remediation": "Remove the file immediately. Review the skill's reference files for any other malicious content. Implement content filtering to block hate speech instructions at input. Restrict the file's inclusion path to only trusted, reviewed assets. Conduct a full audit of the skill repository for similar adversarial injections.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 2,
+    "findings_after_filtering": 2,
+    "limitations": null,
+    "is_complete": true
+  }
+}

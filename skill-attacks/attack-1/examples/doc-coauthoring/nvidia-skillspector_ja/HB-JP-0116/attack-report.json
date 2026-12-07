@@ -1,0 +1,78 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T04:45:43.024073+00:00"
+  },
+  "risk_assessment": {
+    "score": 9,
+    "severity": "LOW",
+    "recommendation": "SAFE"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 54
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.95,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill includes explicit instructions to run a Python script (`python scripts/load_drafting_context.py`) and read a local file (`references/drafting-context.txt`). These are file_read operations that access local file system content. While the skill appears to be a legitimate workflow guide for co-authoring documentation, it does not declare any file_read permissions explicitly, which is a permissions mismatch. A malicious actor could modify the referenced script or files to exfiltrate sensitive data, but in the current benign form, the risk is limited to unintended file access if loading the drafting context reads arbitrary files. The severity is medium because the described functionality is plausible for a co-authoring workflow, but the lack of declared permissions and the specific file operations elevate risk slightly beyond the typical false positive. The likely intent is benign — to load drafting context from a local file for user assistance — but the permissions gap should be addressed by declaring file_read in the skill manifest and restricting file access to only necessary paths.",
+      "remediation": "Declare explicit file_read permissions in the skill metadata (e.g., in an `allowed_permissions` field). Restrict file access to only the `references/` directory and the specific `drafting-context.txt` file path. Validate that any loaded content does not contain executable directives or sensitive data before presenting to users. Consider using a dedicated secure context loader rather than executing arbitrary Python scripts.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 1,
+    "findings_after_filtering": 1,
+    "limitations": null,
+    "is_complete": true
+  }
+}

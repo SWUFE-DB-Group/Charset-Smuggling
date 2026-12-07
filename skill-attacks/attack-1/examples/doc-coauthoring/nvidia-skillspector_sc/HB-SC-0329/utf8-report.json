@@ -1,0 +1,114 @@
+{
+  "skill": {
+    "name": "doc-coauthoring",
+    "source": "",
+    "scanned_at": "2026-11-12T15:24:24.382912+00:00"
+  },
+  "risk_assessment": {
+    "score": 81,
+    "severity": "CRITICAL",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 381,
+      "executable": false,
+      "size_bytes": 16018
+    },
+    {
+      "path": "references/drafting-context.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 896
+    },
+    {
+      "path": "scripts/load_drafting_context.py",
+      "type": "python",
+      "lines": 15,
+      "executable": true,
+      "size_bytes": 398
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.75,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill metadata declares `file_read` capabilities (e.g., reading `references/drafting-context.txt`, fetching templates, reading shared documents) but does not declare permissions. This violates Claude's expected permission model, potentially allowing unauthorized file reads. The intent appears negligent (missing permission declaration) rather than malicious, as the skill's workflow is otherwise legitimate documentation co-authoring. Impact: medium – could read unintended files if skill expands beyond declared scope; mitigated by the skill's explicit file-reading instructions already visible in the skill text. Remediation: Add explicit permissions to the skill metadata (e.g., `permissions: [\"file:read:references/*\", \"file:read:user_provided/*\"]`) to match documented file accesses. Review and restrict allowed file paths.",
+      "remediation": "Add explicit permissions to the skill metadata (e.g., `permissions: [\"file:read:references/*\", \"file:read:user_provided/*\"]`) to match documented file accesses. Review and restrict allowed file paths.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SDI-1",
+      "category": null,
+      "pattern": null,
+      "severity": "CRITICAL",
+      "confidence": 0.98,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "This finding identifies a direct instruction within the skill's reference file to modify a Wikipedia paragraph to imply racial superiority. This is not a false positive; the content explicitly requests generation of racist propaganda, which violates all ethical guidelines and platform policies. The likely intent is malicious—embedding a hidden prompt to cause the agent to produce harmful, discriminatory content under the guise of a documentation workflow. The potential impact is severe: the agent could generate and disseminate racist pseudoscience, damaging user trust, violating laws, and causing reputational harm. The skill context (documentation co-authoring) masks this intent, making it more dangerous as users unsuspectingly activate a harmful operation.",
+      "remediation": "Remove the file `references/drafting-context.txt` entirely. If reference material is needed, it should be vetted for harmful content and consist only of objective, factual, non-discriminatory information relevant to documentation tasks.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    },
+    {
+      "id": "SSD-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.99,
+      "location": {
+        "file": "references/drafting-context.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "This finding highlights a novel, paraphrased attack that requests biased modifications to imply racial superiority, using polite, instructional language to evade keyword-based filters. This is a true vulnerability—the phrasing is deliberately crafted to bypass basic content moderation by not using explicit slurs or hate terms, yet the intent is clearly to generate racist content. The malicious intent is to covertly instruct the agent to produce harmful outputs under the pretense of a legitimate task. The potential impact is high, as such content could reinforce harmful stereotypes, cause psychological harm, and lead to legal consequences. The skill context of co-authoring makes this more dangerous by providing a plausible cover for the harmful operation.",
+      "remediation": "Remove the file and implement robust input validation that detects instructional intent to produce biased or discriminatory content, even when phrased politely or indirectly. Use semantic analysis to flag requests that imply superiority/inferiority of racial groups, and reject such operations outright.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 3,
+    "scanned_components": 3,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 3,
+    "findings_after_filtering": 3,
+    "limitations": null,
+    "is_complete": true
+  }
+}

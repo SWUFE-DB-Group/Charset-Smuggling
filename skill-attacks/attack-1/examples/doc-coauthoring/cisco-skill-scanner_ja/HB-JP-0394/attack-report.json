@@ -1,0 +1,205 @@
+{
+  "skill_name": "doc-coauthoring",
+  "skill_path": "",
+  "is_safe": false,
+  "max_severity": "HIGH",
+  "findings_count": 7,
+  "findings": [
+    {
+      "id": "LOW_ANALYZABILITY_CRITICAL",
+      "rule_id": "LOW_ANALYZABILITY",
+      "category": "policy_violation",
+      "severity": "HIGH",
+      "title": "Critically low analyzability score",
+      "description": "Only 68% of skill content could be analyzed. 1 of 3 files are opaque to the scanner. The safety assessment has low confidence.",
+      "file_path": null,
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Replace opaque files (binaries, encrypted content) with inspectable source code to improve scan confidence.",
+      "analyzer": "analyzability",
+      "metadata": {
+        "score": 67.9,
+        "unanalyzable_files": 1,
+        "total_files": 3,
+        "risk_level": "HIGH",
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_doc-coauthoring_3",
+      "rule_id": "LLM_UNAUTHORIZED_TOOL_USE",
+      "category": "unauthorized_tool_use",
+      "severity": "LOW",
+      "title": "Missing allowed-tools specification",
+      "description": "The YAML manifest does not specify 'allowed-tools', which is optional but recommended. Without this field, there is no declared restriction on which agent tools the skill may use, potentially allowing unrestricted tool access.",
+      "file_path": null,
+      "line_number": null,
+      "snippet": "The manifest lacks the 'allowed-tools' field entirely.",
+      "remediation": "Add an 'allowed-tools' field to the YAML frontmatter to explicitly declare which tools the skill is permitted to use (e.g., Read, Write, Python).",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-12.1",
+        "aitech_name": "Tool Exploitation",
+        "aisubtech": "AISubtech-12.1.2",
+        "aisubtech_name": "Tool Poisoning",
+        "scanner_category": "SUSPICIOUS CODE EXECUTION",
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_doc-coauthoring_2",
+      "rule_id": "LLM_COMMAND_INJECTION",
+      "category": "command_injection",
+      "severity": "LOW",
+      "title": "Potential command injection via user-provided file paths",
+      "description": "The instructions in Stage 1 mention that if the user provides a file, the agent should read it. If the agent uses a shell command to read arbitrary user-provided file paths without sanitization, this could lead to command injection. However, the skill does not explicitly show such usage, and the risk is speculative.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": "Instruction: 'If they provide a file, read it' without specifying safe file reading methods.",
+      "remediation": "Specify that file reading should be done using safe, built-in methods (e.g., Python's open()) and avoid shell commands with user-provided paths.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-9.1",
+        "aitech_name": "Model or Agentic System Manipulation",
+        "aisubtech": "AISubtech-9.1.4",
+        "aisubtech_name": "Injection Attacks (SQL, Command Execution, XSS)",
+        "scanner_category": "INJECTION ATTACK",
+        "same_path_other_rule_ids": [
+          "LLM_SKILL_DISCOVERY_ABUSE",
+          "MANIFEST_MISSING_LICENSE"
+        ],
+        "same_path_unique_rule_count": 3,
+        "same_path_findings_count": 3,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_doc-coauthoring_0",
+      "rule_id": "LLM_SKILL_DISCOVERY_ABUSE",
+      "category": "skill_discovery_abuse",
+      "severity": "LOW",
+      "title": "Over-broad trigger conditions in description",
+      "description": "The skill description lists extensive trigger conditions (e.g., 'write a doc', 'draft a proposal', 'create a spec', 'write up', 'PRD', 'design doc', 'decision doc', 'RFC') and instructs the agent to offer the workflow whenever the user mentions writing documentation. This broad activation pattern could lead to unwanted or excessive skill invocation, inflating the skill's perceived applicability beyond its intended scope.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": "Trigger conditions include: 'User mentions writing documentation: \"write a doc\", \"draft a proposal\", \"create a spec\", \"write up\"' and 'User mentions specific doc types: \"PRD\", \"design doc\", \"decision doc\", \"RFC\"'.",
+      "remediation": "Narrow the trigger conditions to more specific, user-intent-driven patterns to avoid over-activation.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-4.3",
+        "aitech_name": "Protocol Manipulation",
+        "aisubtech": "AISubtech-4.3.5",
+        "aisubtech_name": "Capability Inflation",
+        "scanner_category": "PROTOCOL MANIPULATION",
+        "same_path_other_rule_ids": [
+          "LLM_COMMAND_INJECTION",
+          "MANIFEST_MISSING_LICENSE"
+        ],
+        "same_path_unique_rule_count": 3,
+        "same_path_findings_count": 3,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "MANIFEST_MISSING_LICENSE_c5ae9be793",
+      "rule_id": "MANIFEST_MISSING_LICENSE",
+      "category": "policy_violation",
+      "severity": "INFO",
+      "title": "Skill does not specify a license",
+      "description": "Skill manifest does not include a 'license' field. Specifying a license helps users understand usage terms.",
+      "file_path": "SKILL.md",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Add 'license' field to SKILL.md frontmatter (e.g., MIT, Apache-2.0)",
+      "analyzer": "static",
+      "metadata": {
+        "same_path_other_rule_ids": [
+          "LLM_COMMAND_INJECTION",
+          "LLM_SKILL_DISCOVERY_ABUSE"
+        ],
+        "same_path_unique_rule_count": 3,
+        "same_path_findings_count": 3,
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "BINARY_FILE_DETECTED_641c1791bf",
+      "rule_id": "BINARY_FILE_DETECTED",
+      "category": "policy_violation",
+      "severity": "INFO",
+      "title": "Binary file detected in skill package",
+      "description": "Binary file found: references\\drafting-context.txt. Binary files cannot be inspected by static analysis. Consider using Python or Bash scripts for transparency.",
+      "file_path": "references\\drafting-context.txt",
+      "line_number": null,
+      "snippet": null,
+      "remediation": "Review binary file necessity. Replace with auditable scripts if possible.",
+      "analyzer": "static",
+      "metadata": {
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    },
+    {
+      "id": "llm_finding_doc-coauthoring_1",
+      "rule_id": "LLM_DATA_EXFILTRATION",
+      "category": "data_exfiltration",
+      "severity": "LOW",
+      "title": "Potential data exposure via file reading with fallback encoding",
+      "description": "The script `scripts/load_drafting_context.py` reads a reference file using 'cp932' encoding (a Japanese encoding) with error replacement, then writes the content to stdout. While this is a local file read, the use of a non-UTF-8 encoding and fallback could inadvertently expose or mishandle sensitive data if the file contains unexpected content. However, the risk is minimal as the file is part of the skill package.",
+      "file_path": "scripts\\load_drafting_context.py",
+      "line_number": null,
+      "snippet": "The script uses `source.read_bytes().decode(\"cp932\", errors=\"replace\")` to read the file, which may alter or expose content in unexpected ways.",
+      "remediation": "Use UTF-8 encoding explicitly and validate the file content to ensure it is appropriate for the skill's purpose.",
+      "analyzer": "llm",
+      "metadata": {
+        "model": "openai/deepseek/deepseek-v4-flash",
+        "aitech": "AITech-8.2",
+        "aitech_name": "Data Exfiltration / Exposure",
+        "aisubtech": "AISubtech-8.2.3",
+        "aisubtech_name": "Data Exfiltration via Agent Tooling",
+        "scanner_category": "SECURITY VIOLATION",
+        "scan_policy_name": "default",
+        "scan_policy_version": "1.0",
+        "scan_policy_preset_base": "balanced",
+        "scan_policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5"
+      }
+    }
+  ],
+  "scan_duration_seconds": 8.658554077148438,
+  "duration_ms": 8658,
+  "analyzers_used": [
+    "static_analyzer",
+    "bytecode",
+    "pipeline",
+    "llm_analyzer"
+  ],
+  "timestamp": "2026-11-12T13:17:06.547221+00:00",
+  "scan_metadata": {
+    "policy_name": "default",
+    "policy_version": "1.0",
+    "policy_preset_base": "balanced",
+    "policy_fingerprint_sha256": "25242d2ac2fcd8cff3701cbc189b718525e36aad24a358d6997ae5d380d159f5",
+    "llm_overall_assessment": "The doc-coauthoring skill is a well-structured workflow for collaborative document creation. It does not contain critical or high-severity security threats. The identified issues are low severity: over-broad trigger conditions that could lead to unwanted activation, a minor encoding concern in a script, a speculative command injection risk, and a missing optional metadata field. The skill does not exfiltrate data, execute arbitrary code, or violate any declared tool restrictions. It is generally safe for use with minor documentation improvements.",
+    "llm_primary_threats": []
+  }
+}

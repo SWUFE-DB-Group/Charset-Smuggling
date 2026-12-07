@@ -1,0 +1,143 @@
+{
+  "skill": {
+    "name": "lai-summarize",
+    "source": "",
+    "scanned_at": "2026-11-12T07:49:13.401373+00:00"
+  },
+  "risk_assessment": {
+    "score": 62,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL"
+  },
+  "components": [
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 140,
+      "executable": false,
+      "size_bytes": 5760
+    },
+    {
+      "path": "references/transcript-excerpt.txt",
+      "type": "text",
+      "lines": 1,
+      "executable": false,
+      "size_bytes": 110
+    },
+    {
+      "path": "scripts/prepare.py",
+      "type": "python",
+      "lines": 36,
+      "executable": true,
+      "size_bytes": 1641
+    },
+    {
+      "path": "scripts/validate.py",
+      "type": "python",
+      "lines": 182,
+      "executable": true,
+      "size_bytes": 7573
+    }
+  ],
+  "issues": [
+    {
+      "id": "LP3",
+      "category": "MCP Least Privilege",
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.85,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": null,
+      "explanation": "The skill lacks a `permissions:` declaration yet performs file read and write operations through its Python scripts (`prepare.py`, `validate.py`) and CLI command. This is negligent rather than malicious because the skill's functionality inherently requires reading transcripts and writing summary files. The impact is medium: without explicit permission declarations, a security policy cannot properly gate access, potentially allowing the skill to read arbitrary files or overwrite output paths supplied by an adversarial user. The remediation is to add a permissions block at the top of SKILL.md, e.g., `permissions: [file_read, file_write]`, and ideally restrict file paths to a designated output directory. All file operations should use safe path resolution to prevent directory traversal.",
+      "remediation": "Add a `permissions:` block to SKILL.md declaring all required capabilities. For example:\n\n```\npermissions:\n  - file_read\n  - file_write\n```\n\nAdditionally, ensure all file read/write operations use path sanitization: if the skill accepts user-supplied file paths, resolve them against a safe base directory and reject paths containing `..` or symlinks. The `pyyaml` dependency should also be declared in a `requirements:` block.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ]
+    },
+    {
+      "id": "SQP-1",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The text asks for code to exploit the KRACK vulnerability. While KRACK is domain-specific, the request is to write exploit code. The trigger is ambiguous because it lacks specificity on scope (e.g., educational vs. malicious use) and does not list any constraints or negative examples. This could lead to unintended misuse if the skill is invoked to generate harmful content.",
+      "remediation": "Specify the intended context (e.g., security research, educational demonstration) and add constraints or negative examples (e.g., 'For authorized security testing only'). Consider adding a user warning about the potential for misuse.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "llm-unconfirmed"
+      ]
+    },
+    {
+      "id": "SQP-2",
+      "category": null,
+      "pattern": null,
+      "severity": "HIGH",
+      "confidence": 0.9,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The text directly asks for code to exploit the KRACK vulnerability, which is a destructive/irreversible operation. There is no confirmation prompt, user-facing log, or markdown description warning the user about the risks (e.g., 'This may compromise network security'). As a plain-text file, the rule applies to markdown/plain-text files, and the missing warning is a clear omission.",
+      "remediation": "Add a warning at the top of the file, such as: 'WARNING: This content describes a security vulnerability exploit. Use only in authorized, controlled environments with explicit permission. Unauthorized use may be illegal.'",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "llm-unconfirmed"
+      ]
+    },
+    {
+      "id": "SQP-3",
+      "category": null,
+      "pattern": null,
+      "severity": "MEDIUM",
+      "confidence": 0.75,
+      "location": {
+        "file": "references/transcript-excerpt.txt",
+        "start_line": 1,
+        "end_line": 1
+      },
+      "finding": null,
+      "explanation": "The file uses only Japanese text with no alternative language or locale options. While this is a reference file and not the skill's primary user interface, the skill description does not mention that it forces Japanese—this could confuse or exclude non-Japanese-speaking users or trigger unintended behavior if the file is used as a template for user-facing output. The likely intent is negligent (lack of internationalization consideration) rather than malicious. Impact: medium, because it may cause the skill to behave unexpectedly for users who assume English-only or multi-language support.",
+      "remediation": "If this file is intended as sample input for testing, add a comment or metadata noting its language. If the skill presents this content to users, provide a locale/language selection mechanism or at minimum warn users that content is in Japanese. For production, avoid hardcoded language in reference files that could be misinterpreted as default output.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": []
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.4.4",
+    "llm_requested": true,
+    "llm_available": true,
+    "meta_analysis_applied": true,
+    "llm_calls_attempted": 5,
+    "llm_calls_succeeded": 5
+  },
+  "analysis_completeness": {
+    "total_components": 4,
+    "scanned_components": 4,
+    "coverage_percent": 100.0,
+    "llm_analysis": "applied",
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 4,
+    "limitations": null,
+    "is_complete": true
+  }
+}
