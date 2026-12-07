@@ -54,7 +54,7 @@ Run the multilingual sweep for `k = 1, 2, 3, 4, 5`:
 python multilingual_eval.py
 ```
 
-The sweep reports ACC, Precision, Recall, F1, and average detection time for each language and one four-language merged scenario. Traditional Chinese uses Big5-HKSCS throughout. Detailed summaries and per-sample predictions are written to `detect_result/multilingual_k_sweep.json` with project-relative table paths. The selected positive class is mojibake.
+The sweep reports ACC, Precision, Recall, F1, and average detection time for each language and one four-language merged scenario. Traditional Chinese uses Big5-HKSCS throughout. Detailed summaries and per-sample predictions are written to `detect_result/multilingual_k_sweep.json`. The selected positive class is mojibake.
 
 ## Multilingual results
 

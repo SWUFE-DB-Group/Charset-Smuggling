@@ -88,7 +88,7 @@ def main():
             raise ValueError("RECORD_LIMIT must be at least 1 or None.")
         records = records[:RECORD_LIMIT]
 
-    # Model initialization is deliberately excluded from per-sample timing.
+    # Exclude one-time model loading from per-sample timing.
     model_started_ns = perf_counter_ns()
     model = replace(
         V2_MODEL,
