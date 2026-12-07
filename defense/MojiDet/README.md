@@ -78,4 +78,3 @@ Summary for `k = 2, 3, 4` from `detect_result/multilingual_k_sweep.json`:
 | `merged_cjk_union` | 3 | 0.8962 | 1.0000 | 0.7925 | 0.8842 |
 | `merged_cjk_union` | 4 | 0.8538 | 1.0000 | 0.7075 | 0.8287 |
 
-Across `k = 2, 3, 4`, `k = 2` gives the highest F1 on every dataset, while `k = 3` reaches `1.0000` precision across all datasets (`sc`: 0.9189 F1, `tc`: 0.8571 F1, `ja`: 0.9362 F1, `ko`: 0.9333 F1, `merged_cjk_union`: 0.8842 F1).
