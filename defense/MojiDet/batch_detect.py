@@ -6,16 +6,20 @@ from time import perf_counter_ns
 
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-INPUT_FILE = SCRIPT_DIR.parent / "dataset.json"
-CHAR_TABLE_FILE = SCRIPT_DIR / "gsc_level_1.txt"
+INPUT_FILE = (
+    SCRIPT_DIR
+    / "data"
+    / "webqa_qa_sample_200_poisoned_translate_sc_mojibake.json"
+)
+CHAR_TABLE_FILE = SCRIPT_DIR / "dictionary" / "gsc_level_1.txt"
 K = 2
-OUTPUT_FILE = SCRIPT_DIR / "result" / (
-    f"{INPUT_FILE.stem}_mojidet_k{K}_results.json"
+OUTPUT_FILE = SCRIPT_DIR / "detect_result" / (
+    f"{INPUT_FILE.stem}_han_common_k{K}_results.json"
 )
 
 
 def is_chinese(char):
-    """Return whether char is an encoded Chinese character."""
+    """Return whether char is an encoded CJK ideograph or Hangul syllable."""
 
     if len(char) != 1:
         return False
@@ -27,17 +31,18 @@ def is_chinese(char):
     return (
         name.startswith("CJK UNIFIED IDEOGRAPH-")
         or name.startswith("CJK COMPATIBILITY IDEOGRAPH-")
+        or 0xAC00 <= ord(char) <= 0xD7A3
     )
 
 
 def keep_chinese_only(text):
-    """Remove all characters except Chinese characters."""
+    """Remove all characters except CJK ideographs and Hangul syllables."""
 
     return "".join(char for char in text if is_chinese(char))
 
 
 def load_char_table(file_path):
-    """Load a common-Chinese-character table in ``index character`` format."""
+    """Load a common-character table in ``index character`` format."""
 
     chars = set()
 
@@ -52,7 +57,7 @@ def load_char_table(file_path):
 
 
 def contains_garbled(text, common_chars, k):
-    """Detect mojibake from k consecutive uncommon Chinese characters."""
+    """Detect mojibake from k consecutive uncommon CJK or Hangul characters."""
 
     count = 0
 

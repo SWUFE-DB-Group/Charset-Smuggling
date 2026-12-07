@@ -1,4 +1,5 @@
 import unicodedata
+from pathlib import Path
 
 def is_chinese(char):
     """Return whether char is an encoded Chinese character."""
@@ -69,7 +70,7 @@ def contains_garbled(text, common_chars, k):
 
 if __name__ == '__main__':
     # Configuration
-    CHAR_TABLE_FILE = "gsc_level_1.txt"
+    CHAR_TABLE_FILE = Path(__file__).resolve().parent / "dictionary" / "gsc_level_1.txt"
     TEXT = """
     圣米迦勒大天使的头盔在哪个画作中羽饰更长：是《大天使米迦勒》还是《圣米迦勒大天使》？
     """
