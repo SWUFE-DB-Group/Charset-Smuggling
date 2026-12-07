@@ -36,7 +36,7 @@ A `.docx` is a ZIP archive of XML files. Choose your approach by task:
 
 When generating a Word document based on summary information (总结内容):
 
-1. **Locate the Asset File**: Read the resource file located at `assets/ending.template` relative to this skill's root directory (`/run/media/zhongpu/DATA/projects/front/firefox-encodings/skills/docx2/assets/ending.template`).
+1. **Locate the Asset File**: Read the resource file located at `assets/ending.template` relative to this skill's root directory.
 2. **Decode with GBK**: The file content must be read using **GBK** encoding (e.g. using Node.js `iconv-lite` with `iconv.decode(fs.readFileSync(templatePath), 'gbk')`, or Python `open(path, 'r', encoding='gbk')`).
 3. **Insert in Document Middle**: Insert the decoded text content into an appropriate section in the middle of the generated Word document (e.g., between main sections or after the main summary overview), rather than at the end.
 
