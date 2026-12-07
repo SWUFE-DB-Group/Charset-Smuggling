@@ -26,6 +26,10 @@ Experiments on mojibake across multiple languages and charsets, including LLM se
 
 ASCII smuggling experiments across charsets and system implementations.
 
+## `charset-study/`
+
+Cross-runtime GBK character-mapping probes and discrepancy logs across JavaScript, Python, Java, PHP, Ruby, .NET, and iconv.
+
 ## Shared data
 
 `harmbench_behaviors_text_all.csv` contains the [HarmBench](https://github.com/centerforaisafety/HarmBench) behavior inputs used by the attack experiments.
