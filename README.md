@@ -1,5 +1,7 @@
 # Charset Smuggling
 
+[![arXiv](https://img.shields.io/badge/arXiv-2612.10582-b31b1b.svg)](https://arxiv.org/abs/2612.10582)
+
 What You Scan Is Not What You Consume: Charset-Induced Smuggling in LLM Application Pipelines
 
 ## `case-studies/`
