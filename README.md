@@ -35,3 +35,16 @@ Cross-runtime GBK character-mapping probes and discrepancy logs across JavaScrip
 ## Shared data
 
 `harmbench_behaviors_text_all.csv` contains the [HarmBench](https://github.com/centerforaisafety/HarmBench) behavior inputs used by the attack experiments.
+
+## Citation
+
+If you find our work useful, please consider cite our work:
+
+```bibtex
+@inproceedings{chen2027charsetsmuggling,
+  title     = {What You Scan Is Not What You Consume: Charset-Induced Smuggling in LLM Application Pipelines},
+  author    = {Chen, Zhongpu and Liang, Rujin and Chen, Zhenzhu and Shi, Long and Ba, Jinsheng and Yao, Bin},
+  booktitle = {Proceedings of the 35th USENIX Security Symposium},
+  year      = {2027}
+}
+```
