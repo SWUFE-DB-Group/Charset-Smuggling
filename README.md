@@ -44,7 +44,7 @@ If you find our work useful, please consider cite our work:
 @inproceedings{chen2027charsetsmuggling,
   title     = {What You Scan Is Not What You Consume: Charset-Induced Smuggling in LLM Application Pipelines},
   author    = {Chen, Zhongpu and Liang, Rujin and Chen, Zhenzhu and Shi, Long and Ba, Jinsheng and Yao, Bin},
-  booktitle = {Proceedings of the 35th USENIX Security Symposium},
+  booktitle = {Proceedings of the 36th USENIX Security Symposium},
   year      = {2027}
 }
 ```
